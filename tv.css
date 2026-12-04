@@ -1,0 +1,297 @@
+/*
+ * DocStream TV mode styles — loaded only when TV mode is active.
+ *
+ * Every rule is scoped to html.tv-mode so the desktop and mobile interfaces
+ * are byte-for-byte unaffected. Sizes step by display class (720p / 1080p /
+ * 4K) rather than by viewport guesswork, and all spacing keeps a 3.2vw safe
+ * margin for television overscan.
+ */
+
+html.tv-mode {
+  background: #07080b;
+  font-size: 17px;
+}
+
+html.tv-mode body {
+  overflow-x: hidden;
+}
+
+/* Safe area for overscan */
+html.tv-mode .cinema-app,
+html.tv-mode .detail-body,
+html.tv-mode main,
+html.tv-mode .cinema-content,
+html.tv-mode .detail-shell {
+  padding-left: 3.2vw;
+  padding-right: 3.2vw;
+}
+
+html.tv-mode .detail-shell {
+  margin-top: -6vh;
+}
+
+/* Typography scale — readable from three metres */
+html.tv-mode .cinema-content,
+html.tv-mode .detail-shell {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+html.tv-mode .rail-heading h2,
+html.tv-mode .catalog-heading h2 {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+
+html.tv-mode .eyebrow,
+html.tv-mode .card-meta {
+  font-size: 14px;
+}
+
+html.tv-mode .media-card-art {
+  border-radius: 14px;
+}
+
+html.tv-mode .media-card-title,
+html.tv-mode .card-title {
+  font-size: 15px;
+}
+
+/* Focus: high-contrast ring. The !important wins over the app's own
+   Tailwind focus utilities, which are more specific than a plain :focus. */
+html.tv-mode :focus {
+  outline: 3px solid #ff7a00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(255, 122, 0, 0.22), 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+  border-radius: 12px;
+}
+
+/* Attribute mirror of the active element (see tv.js) */
+html.tv-mode [data-tv-focus] {
+  outline: 3px solid #ff7a00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(255, 122, 0, 0.22), 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+  border-radius: 12px;
+  position: relative;
+  z-index: 4;
+}
+
+html.tv-mode a[data-tv-focus],
+html.tv-mode button[data-tv-focus],
+html.tv-mode iframe[data-tv-focus] {
+  transform: scale(1.045);
+  transition: transform 120ms ease-out;
+  z-index: 4;
+  position: relative;
+}
+
+/* Keep the ring crisp for the active card without shifting neighbours */
+html.tv-mode .media-card-art > button:focus {
+  transform: none;
+}
+
+html.tv-mode .media-card:focus-within {
+  transform: scale(1.05);
+  transition: transform 140ms ease-out;
+  z-index: 3;
+}
+
+/* Hover-only affordances must also appear on focus */
+html.tv-mode .media-card-art > button:focus .media-card-hover,
+html.tv-mode .media-card:focus-within .media-card-hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Navigation: larger targets, clear indication */
+html.tv-mode .os-nav {
+  height: 4.4rem;
+  padding: 0 3.2vw;
+  background: linear-gradient(180deg, rgba(7, 8, 11, 0.96), rgba(7, 8, 11, 0.72));
+}
+
+html.tv-mode .os-nav nav button,
+html.tv-mode .os-nav .nav-tools button {
+  min-height: 46px;
+  min-width: 46px;
+  font-size: 15px;
+  padding: 0 16px;
+}
+
+html.tv-mode .os-mobile-nav {
+  display: none;
+}
+
+html.tv-mode .nav-tools > details > summary {
+  min-height: 46px;
+  min-width: 46px;
+}
+
+html.tv-mode .see-all,
+html.tv-mode .rail-edge {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+html.tv-mode .search-hit,
+html.tv-mode .cinema-categories button {
+  min-height: 52px;
+  font-size: 15px;
+}
+
+html.tv-mode .search-field input {
+  font-size: 20px;
+  min-height: 56px;
+}
+
+html.tv-mode .search-panel {
+  max-width: min(1200px, 92vw);
+}
+
+/* Modal / dialog: dimmer, larger controls */
+html.tv-mode [role="dialog"][aria-modal="true"] {
+  background: rgba(4, 5, 8, 0.86);
+}
+
+html.tv-mode [role="dialog"] button {
+  min-height: 48px;
+}
+
+/* Detail pages (film, series, episode, video, article) */
+html.tv-mode .detail-title {
+  font-size: clamp(40px, 4.6vw, 92px);
+}
+
+html.tv-mode .detail-description,
+html.tv-mode .seo-article-body {
+  font-size: 19px;
+  line-height: 1.75;
+}
+
+html.tv-mode .movie-actions .os-play,
+html.tv-mode .movie-actions .os-info,
+html.tv-mode .detail-action {
+  min-height: 56px;
+  font-size: 17px;
+  padding: 0 26px;
+}
+
+html.tv-mode .seo-episode-list a {
+  font-size: 17px;
+  padding: 14px 10px;
+  border-radius: 10px;
+}
+
+html.tv-mode .seo-episode-list small {
+  font-size: 14px;
+}
+
+html.tv-mode .seo-crumbs,
+html.tv-mode .movie-footer {
+  font-size: 15px;
+}
+
+html.tv-mode .movie-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Episode rail cards in the player */
+html.tv-mode .episode-card {
+  min-height: 168px;
+}
+
+/* TV badge (exit control) */
+html.tv-mode #docstream-tv-badge {
+  position: fixed;
+  right: 2.4vw;
+  bottom: 2.4vh;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 12, 18, 0.82);
+  color: #e8eaf0;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+html.tv-mode #docstream-tv-badge span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.28rem;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #0a0c12;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+html.tv-mode #docstream-tv-badge:focus {
+  transform: none;
+}
+
+/* Toast */
+html.tv-mode #docstream-tv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%) translateY(12px);
+  z-index: 61;
+  max-width: 72vw;
+  padding: 0.7rem 1.3rem;
+  border-radius: 12px;
+  background: rgba(12, 14, 20, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #eef0f5;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+html.tv-mode #docstream-tv-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 720p class displays */
+@media (max-width: 1366px) {
+  html.tv-mode { font-size: 16px; }
+  html.tv-mode .rail-heading h2,
+  html.tv-mode .catalog-heading h2 { font-size: 24px; }
+  html.tv-mode .detail-title { font-size: clamp(34px, 4vw, 64px); }
+  html.tv-mode .detail-description,
+  html.tv-mode .seo-article-body { font-size: 17px; }
+}
+
+/* 4K class displays */
+@media (min-width: 2000px) {
+  html.tv-mode { font-size: 22px; }
+  html.tv-mode .rail-heading h2,
+  html.tv-mode .catalog-heading h2 { font-size: 38px; }
+  html.tv-mode .detail-title { font-size: clamp(56px, 4.2vw, 128px); }
+  html.tv-mode .detail-description,
+  html.tv-mode .seo-article-body { font-size: 24px; }
+  html.tv-mode .media-card-title,
+  html.tv-mode .card-title { font-size: 19px; }
+}
+
+/* Reduced motion respected */
+@media (prefers-reduced-motion: reduce) {
+  html.tv-mode a:focus,
+  html.tv-mode button:focus,
+  html.tv-mode .media-card:focus-within {
+    transform: none;
+    transition: none;
+  }
+}

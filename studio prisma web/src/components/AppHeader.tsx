@@ -45,6 +45,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
               <button type="button" className="nav-discover" onClick={() => onSelect('Discover')}><Compass size={15} />აღმოაჩინე</button>
               <button type="button" onClick={() => onSelect('Watchlist')}><Bookmark size={15} />შენახული</button>
               <button type="button" onClick={() => onSelect('History')}><Clock size={15} />ისტორია</button>
+              <button type="button" onClick={() => window.dispatchEvent(new Event('docstream:tv-mode'))}><Tv size={15} />TV რეჟიმი</button>
             </div>
           </details>
         </div>

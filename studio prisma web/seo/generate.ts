@@ -841,6 +841,7 @@ function documentHtml(options: {
 ${options.body}
 <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide&&window.lucide.createIcons()"></script>
 ${options.scripts || ''}
+<script src="/tv.js?v=14" defer></script>
 </body>
 </html>
 `;
@@ -974,8 +975,8 @@ function episodePage(media: Media, episode: Episode): string {
     </dl>
   </section>
   ${(previous || next) ? `<nav class="movie-section" aria-label="ეპიზოდების ნავიგაცია"><div class="seo-crumbs">
-    ${previous ? `<a href="${esc(previous.path)}">← ს${previous.season} · ე${previous.number} ${esc(previous.title)}</a>` : ''}
-    ${next ? `<a href="${esc(next.path)}">${esc(next.title)} · ს${next.season} ე${next.number} →</a>` : ''}
+    ${previous ? `<a href="${esc(previous.path)}" data-tv-prev>← ს${previous.season} · ე${previous.number} ${esc(previous.title)}</a>` : ''}
+    ${next ? `<a href="${esc(next.path)}" data-tv-next>${esc(next.title)} · ს${next.season} ე${next.number} →</a>` : ''}
   </div></nav>` : ''}
   ${footerHtml()}
 </main>`;
