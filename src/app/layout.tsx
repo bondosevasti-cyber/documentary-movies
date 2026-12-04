@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({
         <Header />
         <main className="pt-20">{children}</main>
         <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={'{"token": "5cde59b674a44d51ae71192e79c6dac6"}'} />
+        <Analytics />
       </body>
     </html>
   );
