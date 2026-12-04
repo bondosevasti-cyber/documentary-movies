@@ -31,9 +31,9 @@ export const BRAND = {
   social: {
     siteName: 'DocStream',
     locale: 'ka_GE',
-    image: '/images/official_badge.png',
-    imageWidth: 1024,
-    imageHeight: 1024,
+    image: '/images/og/docstream-og-1200x630.png',
+    imageWidth: 1200,
+    imageHeight: 630,
     handle: '',
   },
   /** Brand mark used as favicon, app icon and in Organization.logo. */

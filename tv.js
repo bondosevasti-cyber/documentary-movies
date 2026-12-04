@@ -284,8 +284,18 @@
     return el && visible(el) ? el : null;
   }
 
+  /* The player exposes its state on the stage as data-playing, so Play and
+     Pause can be explicit rather than both being a blind toggle. */
+  function isPlaying() {
+    var stage = document.querySelector('#watch-shell .watch-stage') || document.querySelector('#watch-shell > *');
+    return Boolean(stage && stage.hasAttribute('data-playing'));
+  }
+
   function transport(kind) {
-    var names = { toggle: 'play', play: 'play', stop: 'back', seekback: 'rewind', seekfwd: 'forward', prev: 'previous', next: 'next' };
+    var names = { toggle: 'play', play: 'play', pause: 'play', stop: 'back', seekback: 'rewind', seekfwd: 'forward', prev: 'previous', next: 'next' };
+    var playing = isPlaying();
+    if (kind === 'play' && playing) { toast('უკვე უკრავს'); return; }
+    if (kind === 'pause' && !playing) { toast('ამჟამად პაუზაზეა'); return; }
     var control = watchControl(names[kind]);
     if (control) { control.click(); return; }
     /* Until the Rumble panel reports playback, the player keeps its transport
@@ -295,7 +305,7 @@
        control. Nothing here fabricates a player command. */
     var shell = document.querySelector('#watch-shell');
     var surface = shell && !shell.hidden ? shell.querySelector('[data-watch="surface"]') : null;
-    if (surface && (kind === 'toggle' || kind === 'play')) { surface.click(); return; }
+    if (surface && (kind === 'toggle' || kind === 'play' || (kind === 'pause' && playing))) { surface.click(); return; }
     if (kind === 'play' || kind === 'toggle') {
       var play = pagePlay();
       if (play) { play.click(); return; }
@@ -388,7 +398,7 @@
     ArrowLeft: 'left', Left: 'left', ArrowRight: 'right', Right: 'right',
     Enter: 'ok', Select: 'ok', Accept: 'ok', OK: 'ok', Spacebar: 'ok', ' ': 'ok',
     Escape: 'escape', Esc: 'escape', Back: 'back', BrowserBack: 'back', GoBack: 'back',
-    MediaPlayPause: 'toggle', MediaPlay: 'play', MediaPause: 'toggle', MediaStop: 'stop',
+    MediaPlayPause: 'toggle', MediaPlay: 'play', MediaPause: 'pause', MediaStop: 'stop',
     MediaRewind: 'seekback', MediaFastForward: 'seekfwd',
     MediaTrackPrevious: 'prev', MediaTrackNext: 'next'
   };
@@ -397,7 +407,7 @@
   var CODES = {
     37: 'left', 38: 'up', 39: 'right', 40: 'down',
     13: 'ok', 27: 'escape', 461: 'back', 8: 'back', 10009: 'back',
-    415: 'toggle', 19: 'toggle', 179: 'toggle', 178: 'stop', 176: 'next',
+    415: 'toggle', 19: 'play', 179: 'toggle', 178: 'stop', 176: 'next',
     412: 'seekback', 417: 'seekfwd'
   };
 
@@ -476,7 +486,7 @@
     cssLoaded = true;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/tv.css?v=14';
+    link.href = '/tv.css?v=16';
     link.id = 'docstream-tv-style';
     document.head.appendChild(link);
   }
@@ -527,6 +537,9 @@
     badge = null;
     var liveToast = document.getElementById('docstream-tv-toast');
     if (liveToast && liveToast.parentNode) liveToast.parentNode.removeChild(liveToast);
+    var style = document.getElementById('docstream-tv-style');
+    if (style && style.parentNode) style.parentNode.removeChild(style);
+    cssLoaded = false;
     window.dispatchEvent(new CustomEvent('docstream:tv-mode-off'));
     store(STORAGE_KEY, 'off');
   }

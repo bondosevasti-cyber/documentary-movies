@@ -539,6 +539,9 @@ function renderHead(options: HeadOptions): string {
     `<meta property="og:description" content="${esc(options.description)}">`,
     `<meta property="og:url" content="${esc(options.canonical)}">`,
     `<meta property="og:image" content="${esc(options.image)}">`,
+    `<meta property="og:image:type" content="image/png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(options.imageAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(options.title)}">`,
@@ -841,7 +844,7 @@ function documentHtml(options: {
 ${options.body}
 <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide&&window.lucide.createIcons()"></script>
 ${options.scripts || ''}
-<script src="/tv.js?v=14" defer></script>
+<script src="/tv.js?v=16" defer></script>
 </body>
 </html>
 `;

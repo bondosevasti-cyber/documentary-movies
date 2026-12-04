@@ -139,6 +139,41 @@ if (remote) {
   else if (!videoResponse.type.includes('xml')) fail(`${remote}/video-sitemap.xml served as "${videoResponse.type}"`);
 }
 
+/* ------------------------------------------------- analytics coverage ---- */
+/* Every public HTML page must load Vercel Web Analytics exactly once. The SPA
+   shell is excluded because it injects the script from its bundle; counting it
+   twice would double page views. */
+{
+  const ANALYTICS = '/_vercel/insights/script.js';
+  const EXCLUDED = new Set(['index.html', 'admin.html', 'admin_articles.html', '404.html']);
+  const pages = [];
+  const walk = directory => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) pages.push(full);
+    }
+  };
+  if (existsSync(dist)) walk(dist);
+
+  let instrumented = 0;
+  let duplicates = 0;
+  for (const page of pages) {
+    const relative = path.relative(dist, page);
+    if (EXCLUDED.has(relative)) continue;
+    const html = readFileSync(page, 'utf8');
+    const count = html.split(ANALYTICS).length - 1;
+    if (count === 1) instrumented += 1;
+    else if (count > 1) { duplicates += 1; fail(`${relative}: ${count} analytics scripts (duplicate page views)`); }
+    else fail(`${relative}: no Vercel Analytics script (page views would be lost)`);
+  }
+  if (duplicates) fail('duplicate analytics tags found');
+  console.log(`Vercel Analytics: ${instrumented}/${pages.length - [...EXCLUDED].filter(name => existsSync(path.join(dist, name))).length} public pages instrumented`);
+
+  const spa = readIfExists(path.join(dist, 'index.html')) || '';
+  if (spa.includes(ANALYTICS)) fail('index.html carries a static analytics tag as well as the bundle inject() call (double counting)');
+}
+
 /* --------------------------------------------------------------- report ---- */
 
 console.log(`sitemap URLs: ${urls.length} (video URLs: ${videoUrls.length}, HTML pages checked: ${checkedHtml})`);
