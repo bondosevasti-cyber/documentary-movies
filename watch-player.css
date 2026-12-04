@@ -242,3 +242,27 @@ body.detail-body.is-watching {
 @media (prefers-reduced-motion: reduce) {
   .watch-shell * { animation: none !important; transition: none !important; }
 }
+
+/* The episodes control carries a written label: viewers must understand that
+   the next episode is reachable from here. */
+.watch-tools .watch-episodes-button,
+.watch-toolbar .watch-episodes-button {
+  width: auto;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .16);
+}
+.watch-episodes-button:hover { background: rgba(255, 255, 255, .18); }
+.watch-episodes-button .watch-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff;
+  white-space: nowrap;
+  letter-spacing: .01em;
+}
+@media (max-width: 480px) {
+  .watch-episodes-button .watch-label { font-size: 11px; }
+  .watch-tools .watch-episodes-button { padding: 0 9px; gap: 4px; }
+}

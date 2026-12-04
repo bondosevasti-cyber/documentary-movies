@@ -110,6 +110,41 @@ export default function CatalogApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Rows ease into place as they are scrolled to, matching the reference site.
+  useEffect(() => {
+    const root = document.querySelector('.cinema-content');
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('.content-rail, .catalog-section, .genre-block'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.add('reveal-ready');
+    if (reduced || !('IntersectionObserver' in window)) {
+      targets.forEach(element => element.classList.add('is-visible'));
+      return () => { root.classList.remove('reveal-ready'); };
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -8% 0px' });
+    const watch = (element: Element) => {
+      if (!element.classList.contains('is-visible')) observer.observe(element);
+    };
+    targets.forEach(watch);
+    // Rows can be replaced as the catalogue re-renders; a replaced row must
+    // still be observed or it would stay invisible.
+    const mutations = new MutationObserver(records => {
+      records.forEach(record => record.addedNodes.forEach(node => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.matches('.content-rail, .catalog-section, .genre-block')) watch(node);
+        node.querySelectorAll('.content-rail, .catalog-section, .genre-block').forEach(watch);
+      }));
+    });
+    mutations.observe(root, { childList: true, subtree: true });
+    return () => { mutations.disconnect(); observer.disconnect(); root.classList.remove('reveal-ready'); };
+  }, [loading, activeTab, category, items.length]);
+
   const remember = (item: CatalogItem) => {
     const next = [item, ...history.filter(entry => entry.id !== item.id)].slice(0, 50);
     try { localStorage.setItem('prisma-history', JSON.stringify(next)); } catch { /* ignore quota */ }

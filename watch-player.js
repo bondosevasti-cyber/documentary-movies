@@ -44,7 +44,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
           <div class="watch-group watch-tools">
             ${button('previous', 'წინა ეპიზოდი', icon('skip-back'))}
             ${button('next', 'შემდეგი ეპიზოდი', icon('skip-forward'))}
-            ${button('episodes', 'ეპიზოდები', icon('list-video'))}
+            ${button('episodes', 'ეპიზოდები — შემდეგი ეპიზოდის არჩევა', `<span class="watch-label">ეპიზოდი</span>${icon('list-video')}`, 'watch-episodes-button')}
             ${button('sources', 'ვიდეოს წყარო', icon('server'))}
             ${button('settings', 'წყაროს მართვის ღილაკები', icon('settings'))}
             ${button('fullscreen', 'სრულ ეკრანზე', icon('maximize'))}

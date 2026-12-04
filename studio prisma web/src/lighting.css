@@ -1,8 +1,8 @@
 /* Warm glass lighting. Rim and bloom share a directional light source;
    the one-pixel masked rim stays above images without blocking interaction. */
 :root {
-  --glass: linear-gradient(165deg, #191612 0%, #090807 30%, #040403 65%, #17100b 100%);
-  --rim: linear-gradient(135deg, #ffdaa5 0%, #936034 15%, #39302a 43%, #694023 79%, #df853b 100%);
+  --glass: linear-gradient(165deg, #151517 0%, #0a0a0b 30%, #050505 65%, #101012 100%);
+  --rim: linear-gradient(135deg, #ffffff 0%, #b9b9bd 15%, #3a3a3e 43%, #5a5a5f 79%, #e7e7ea 100%);
 }
 
 #hero-featured-card,
@@ -131,7 +131,7 @@ header div:has(> #top-search-input)::after {
   --rim: linear-gradient(125deg, #ffe2af, #a76a30 21%, #47301d 56%, #d1843c);
   background: radial-gradient(ellipse at 92% 50%, #ff79112d, transparent 40%), linear-gradient(165deg, #23170dbd, #080605 62%, #211006);
 }
-.dark-mode-control.is-dark svg { filter: drop-shadow(0 0 5px #ff9600); }
+.dark-mode-control.is-dark svg { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .45)); }
 #dark-mode-toggle-btn {
   width: 48px;
   height: 25px;

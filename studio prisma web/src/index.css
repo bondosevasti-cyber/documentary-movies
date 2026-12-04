@@ -212,3 +212,36 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #FF771C;
 }
+
+/* ——— Flat, CinemaOS-style surfaces ———
+   The warm bloom of the earlier theme is replaced by neutral zinc panels so
+   every page shares one calm, modern look. */
+.glow-amber-border,
+.glow-amber-strong,
+.glow-amber-pill {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px -24px #000;
+}
+.glow-amber-text { text-shadow: none; }
+.glow-button-orange {
+  background: #fafafa;
+  color: #0a0a0b;
+  box-shadow: 0 12px 26px -16px #000;
+}
+.glow-button-orange:hover { background: #fff; box-shadow: 0 14px 30px -16px #000; }
+.glass-panel-dark {
+  background: rgba(16, 16, 19, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+.glass-card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 16px 34px -22px #000;
+}
+.solar-flare-center,
+.solar-flare-streak,
+.solar-flare-star-vertical,
+.solar-flare-ring { filter: grayscale(1) brightness(0.9); }
+.ambient-hero-halo,
+.ambient-card-halo { background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 72%); }
+::-webkit-scrollbar-thumb:hover { background: #52525b; }

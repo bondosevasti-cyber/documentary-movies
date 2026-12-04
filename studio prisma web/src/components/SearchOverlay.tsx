@@ -10,6 +10,7 @@ export function SearchOverlay({ open, onClose, onOpen }: {
   onOpen: (item: CatalogItem) => void;
 }) {
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | Section>('all');
   const [pool, setPool] = useState<CatalogItem[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -39,11 +40,12 @@ export function SearchOverlay({ open, onClose, onOpen }: {
 
   const results = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
+    const scoped = filter === 'all' ? pool : pool.filter(item => item.section === filter);
     const list = q
-      ? pool.filter(item => `${item.title} ${item.description} ${item.categories.join(' ')}`.toLocaleLowerCase().includes(q))
-      : pool;
+      ? scoped.filter(item => `${item.title} ${item.description} ${item.categories.join(' ')}`.toLocaleLowerCase().includes(q))
+      : scoped;
     return list.slice(0, 24);
-  }, [pool, query]);
+  }, [pool, query, filter]);
 
   if (!open) return null;
   return (
@@ -54,6 +56,11 @@ export function SearchOverlay({ open, onClose, onOpen }: {
           <input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="ფილმი, ვიდეო ან სტატია" aria-label="ძებნა" />
           <button type="button" aria-label="ძებნის დახურვა" onClick={onClose}><X size={18} /></button>
         </label>
+        <div className="search-filters" role="group" aria-label="შედეგების ტიპი">
+          {([['all', 'ყველა'], ['Movies', 'ფილმები'], ['Videos', 'ვიდეოები'], ['Articles', 'სტატიები']] as const).map(([value, label]) => (
+            <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+          ))}
+        </div>
         <p className="search-count">{loading && !pool.length ? 'იტვირთება…' : `${results.length} შედეგი`}</p>
         <div className="search-grid">
           {results.map(item => (
