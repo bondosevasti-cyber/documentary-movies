@@ -1,0 +1,198 @@
+/**
+ * End-to-end test of the automatic SEO pipeline against an isolated fixture.
+ *
+ * Nothing is written to the real catalogue and nothing is deployed: the
+ * generator is bundled with esbuild and run twice against a temporary project
+ * directory, first with fresh content and then with an edit, an unpublish and a
+ * deletion, so URL stability and removals are proven rather than assumed.
+ *
+ * Run with: npm run seo:test
+ */
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const APP = path.dirname(HERE);
+const REPO = path.dirname(APP);
+const SITE = 'https://www.docstream.live';
+
+let failures = 0;
+function check(label, condition, detail = '') {
+  if (condition) {
+    console.log(`  PASS  ${label}`);
+  } else {
+    failures += 1;
+    console.log(`  FAIL  ${label}${detail ? ` — ${detail}` : ''}`);
+  }
+}
+
+const root = mkdtempSync(path.join(tmpdir(), 'docstream-seo-'));
+const projectDir = path.join(root, 'studio');
+const fixtureFile = path.join(root, 'fixture.json');
+
+function prepare() {
+  mkdirSync(path.join(projectDir, 'seo'), { recursive: true });
+  writeFileSync(path.join(root, 'watch_movie.html'), readFileSync(path.join(REPO, 'watch_movie.html')));
+  writeFileSync(path.join(projectDir, 'seo', 'slugs.json'), '{}\n');
+  writeFileSync(path.join(projectDir, 'seo', 'titles-ka.json'), JSON.stringify({ 'test-series': 'სატესტო სერიალი' }));
+}
+
+const movie = (over = {}) => ({
+  id: '11111111-1111-4111-8111-111111111111',
+  title: 'ტესტ ფილმი | Test Movie',
+  description: 'პირველი ტესტური აღწერა დოკუმენტური ფილმისთვის.',
+  content_type: 'movie',
+  created_at: '2026-01-05T10:00:00+00:00',
+  release_year: '2020',
+  duration: '1h 20m',
+  video_id: 'https://rumble.com/embed/v123abc/',
+  cover_url: 'https://cdn.example/cover.jpg',
+  genre: 'ბუნება, მეცნიერება',
+  ...over,
+});
+
+const series = (over = {}) => ({
+  id: '22222222-2222-4222-8222-222222222222',
+  title: 'Test Series',
+  description: 'სატესტო სერიალის აღწერა.',
+  content_type: 'series',
+  created_at: '2026-02-01T10:00:00+00:00',
+  release_year: '2021',
+  cover_url: 'https://cdn.example/series.jpg',
+  seasons: [
+    {
+      number: 1,
+      episodes: [
+        { number: 1, title: 'ეპიზოდი ერთი', description: 'აღწერა', video_url: 'https://rumble.com/embed/vEP1/' },
+        { number: 2, title: 'ეპიზოდი ორი' },
+      ],
+    },
+  ],
+  ...over,
+});
+
+const video = (over = {}) => ({
+  id: '33333333-3333-4333-8333-333333333333',
+  title: 'ტესტ ვიდეო',
+  description: 'მოკლე ვიდეოს აღწერა.',
+  rumble_link: 'https://rumble.com/embed/vVIDEO/',
+  created_at: '2026-03-01T10:00:00+00:00',
+  category: 'მეცნიერება',
+  cover_url: 'https://cdn.example/video.jpg',
+  ...over,
+});
+
+const article = (over = {}) => ({
+  id: '44444444-4444-4444-8444-444444444444',
+  title: 'ტესტ სტატია',
+  slug: 'test-statiis-slug',
+  excerpt: 'სტატიის მოკლე აღწერა.',
+  content: '<p>პირველი აბზაცი</p><script>alert(1)</script><p onclick="x()">მეორე</p>',
+  category: 'მიმოხილვა',
+  created_at: '2026-04-01T10:00:00+00:00',
+  updated_at: '2026-04-02T10:00:00+00:00',
+  thumbnail_url: 'https://cdn.example/article.jpg',
+  is_published: true,
+  ...over,
+});
+
+function fixture(movies, videos, articles) {
+  writeFileSync(fixtureFile, JSON.stringify({ movies, short_videos: videos, articles }));
+}
+
+const read = (file) => readFileSync(path.join(projectDir, 'dist', file), 'utf8');
+const dirs = (dir) => (existsSync(path.join(projectDir, 'dist', dir)) ? readdirSync(path.join(projectDir, 'dist', dir)) : []);
+
+async function bundleGenerator() {
+  const outfile = path.join(root, 'generate.mjs');
+  await build({
+    entryPoints: [path.join(HERE, 'generate.ts')],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node20',
+    outfile,
+    logLevel: 'silent',
+  });
+  process.env.SEO_SITE_URL = SITE;
+  process.env.SEO_FIXTURE_FILE = fixtureFile;
+  return import(pathToFileURL(outfile).href);
+}
+
+prepare();
+const { generateSeo } = await bundleGenerator();
+
+/* ------------------------------------------------ round 1: fresh catalogue */
+console.log('\nround 1 — new content');
+fixture(
+  [movie(), series(), movie({ id: '99999999-9999-4999-8999-999999999999', title: 'დრაფტი ფილმი', is_draft: true })],
+  [video(), video({ id: '33333333-3333-4333-8333-333333333334', title: 'ვიდეო ფლეერის გარეშე', rumble_link: null })],
+  [article(), article({ id: '44444444-4444-4444-8444-444444444445', title: 'დრაფტი სტატია', slug: 'draft-article', is_published: false })],
+);
+await generateSeo({ projectDir, outDir: path.join(projectDir, 'dist') });
+
+check('movie page generated', existsSync(path.join(projectDir, 'dist/film/test-filmi-test-movie/index.html')));
+check('draft movie excluded', dirs('film').length === 1, `film pages: ${dirs('film').join(', ')}`);
+check('series page generated', existsSync(path.join(projectDir, 'dist/series/test-series/index.html')));
+check('curated Georgian title applied', readFileSync(path.join(projectDir, 'dist/series/test-series/index.html'), 'utf8').includes('სატესტო სერიალი'));
+check('episode page generated', existsSync(path.join(projectDir, 'dist/series/test-series/season-1/episode-1/index.html')));
+check('episode without video/description skipped', !existsSync(path.join(projectDir, 'dist/series/test-series/season-1/episode-2/index.html')));
+check('video pages generated', dirs('video').length === 2, `video pages: ${dirs('video').join(', ')}`);
+check('article page uses stored slug', existsSync(path.join(projectDir, 'dist/article/test-statiis-slug/index.html')));
+check('draft article excluded', dirs('article').length === 1, `article pages: ${dirs('article').join(', ')}`);
+check('hubs generated', ['films', 'series', 'videos', 'articles'].every(hub => existsSync(path.join(projectDir, 'dist', hub, 'index.html'))));
+
+const articleHtml = read('article/test-statiis-slug/index.html');
+check('article content kept', articleHtml.includes('პირველი აბზაცი'));
+check('article script stripped', !articleHtml.includes('<script>alert(1)</script>'));
+check('article inline handler stripped', !articleHtml.includes('onclick="x()"'));
+check('article canonical', articleHtml.includes(`<link rel="canonical" href="${SITE}/article/test-statiis-slug/">`));
+check('article JSON-LD Article', articleHtml.includes('"@type":"Article"') && articleHtml.includes('"dateModified":"2026-04-02T10:00:00Z"'));
+
+const movieHtml = read('film/test-filmi-test-movie/index.html');
+check('movie title format', movieHtml.includes('<title>ტესტ ფილმი (2020) ქართულად | DocStream</title>'));
+
+const sitemap = read('sitemap.xml');
+check('sitemap has movie url', sitemap.includes(`${SITE}/film/test-filmi-test-movie/`));
+check('sitemap has video url', sitemap.includes(`${SITE}/video/`));
+check('sitemap has article url', sitemap.includes(`${SITE}/article/test-statiis-slug/`));
+check('sitemap has hubs', sitemap.includes(`${SITE}/videos/`) && sitemap.includes(`${SITE}/articles/`));
+check('sitemap excludes drafts', !sitemap.includes('draft') && !sitemap.includes('დრაფტი'));
+
+const videoSitemap = read('video-sitemap.xml');
+check('video sitemap lists playable video', videoSitemap.includes('vVIDEO'));
+check('video sitemap skips player-less video', !videoSitemap.includes('ვიდეო ფლეერის გარეშე'));
+check('video sitemap has publication date', videoSitemap.includes('<video:publication_date>2026-03-01T10:00:00Z</video:publication_date>'));
+
+const paths = read('seo-paths.js');
+check('seo-paths maps video ids', paths.includes('33333333-3333-4333-8333-333333333333'));
+check('seo-paths maps article ids', paths.includes('44444444-4444-4444-8444-444444444444'));
+check('slug lock recorded', readFileSync(path.join(projectDir, 'seo/slugs.json'), 'utf8').includes('test-filmi'));
+
+/* ------------------------------- round 2: rename, unpublish, delete, re-run */
+console.log('\nround 2 — edit, unpublish, delete');
+fixture(
+  [movie({ title: 'სრულიად ახალი სათაური', description: 'განახლებული აღწერა.' })],
+  [video({ title: 'განახლებული ვიდეო', is_published: false })],
+  [],
+);
+await generateSeo({ projectDir, outDir: path.join(projectDir, 'dist2') });
+
+const out2 = (file) => path.join(projectDir, 'dist2', file);
+check('renamed title keeps the old URL', existsSync(out2('film/test-filmi-test-movie/index.html')));
+check('renamed title updates the page title', readFileSync(out2('film/test-filmi-test-movie/index.html'), 'utf8').includes('სრულიად ახალი სათაური'));
+check('unpublished video disappears', !existsSync(out2('video')) || readdirSync(path.join(projectDir, 'dist2/video')).length === 0);
+check('deleted article disappears', !existsSync(out2('article')) || readdirSync(path.join(projectDir, 'dist2/article')).length === 0);
+check('article hub still generated', existsSync(out2('articles/index.html')));
+const sitemap2 = readFileSync(out2('sitemap.xml'), 'utf8');
+check('sitemap drops unpublished video', !sitemap2.includes('/video/'));
+check('sitemap keeps stable movie URL', sitemap2.includes(`${SITE}/film/test-filmi-test-movie/`));
+
+rmSync(root, { recursive: true, force: true });
+
+console.log(failures ? `\n${failures} check(s) failed` : '\nall automation checks passed');
+process.exit(failures ? 1 : 0);

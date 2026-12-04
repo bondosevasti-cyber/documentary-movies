@@ -10,7 +10,9 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "seo:verify": "node seo/verify.mjs",
-    "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live"
+    "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live",
+    "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs",
+    "seo:test:fixtures": "node seo/test-automation.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

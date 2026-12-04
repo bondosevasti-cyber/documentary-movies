@@ -183,6 +183,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="seo-paths.js"></script>
     <script src="supabase-config.js"></script>
     <script>
         async function loadArticle() {
@@ -204,6 +205,26 @@
                 console.error('Error fetching article:', error);
                 showError();
                 return;
+            }
+
+            // The crawlable page is /article/<slug>/; point search engines there.
+            const canonicalPath = (window.__SEO_PATHS__ || {})[article.id];
+            if (canonicalPath) {
+                const canonicalUrl = (window.__SEO_SITE_URL__ || location.origin) + canonicalPath;
+                let canonical = document.querySelector('link[rel="canonical"]');
+                if (!canonical) {
+                    canonical = document.createElement('link');
+                    canonical.rel = 'canonical';
+                    document.head.appendChild(canonical);
+                }
+                canonical.href = canonicalUrl;
+                let ogUrl = document.querySelector('meta[property="og:url"]');
+                if (!ogUrl) {
+                    ogUrl = document.createElement('meta');
+                    ogUrl.setAttribute('property', 'og:url');
+                    document.head.appendChild(ogUrl);
+                }
+                ogUrl.setAttribute('content', canonicalUrl);
             }
 
             // Update UI

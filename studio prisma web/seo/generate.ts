@@ -209,19 +209,19 @@ function readLegacyConfig(projectDir: string): { url: string; key: string } {
   return { url, key };
 }
 
-async function fetchMovies(projectDir: string): Promise<Row[]> {
+async function fetchRows(projectDir: string, table: string): Promise<Row[]> {
   const { url, key } = readLegacyConfig(projectDir);
   if (!url || !key) throw new Error('Supabase public configuration was not found in supabase-config.js');
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const response = await fetch(`${url}/rest/v1/movies?select=*&order=created_at.desc`, {
+      const response = await fetch(`${url}/rest/v1/${table}?select=*&order=created_at.desc`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(25_000),
       });
-      if (!response.ok) throw new Error(`Supabase responded ${response.status} ${response.statusText}`);
+      if (!response.ok) throw new Error(`Supabase responded ${response.status} ${response.statusText} for ${table}`);
       const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error('Unexpected Supabase payload for movies');
+      if (!Array.isArray(rows)) throw new Error(`Unexpected Supabase payload for ${table}`);
       return rows;
     } catch (error) {
       lastError = error;
@@ -229,6 +229,21 @@ async function fetchMovies(projectDir: string): Promise<Row[]> {
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+/**
+ * SEO_FIXTURE_FILE makes the whole pipeline testable without touching the real
+ * catalogue: `{"movies":[…],"short_videos":[…],"articles":[…]}`.
+ */
+function readFixture(): { movies: Row[]; short_videos: Row[]; articles: Row[] } | null {
+  const file = process.env.SEO_FIXTURE_FILE;
+  if (!file) return null;
+  const parsed = JSON.parse(readFileSync(file, 'utf8'));
+  return {
+    movies: Array.isArray(parsed.movies) ? parsed.movies : [],
+    short_videos: Array.isArray(parsed.short_videos) ? parsed.short_videos : [],
+    articles: Array.isArray(parsed.articles) ? parsed.articles : [],
+  };
 }
 
 /**
@@ -281,15 +296,124 @@ function metaDescriptionFor(media: Media): string {
   return base.length >= 80 ? base : truncate(`${base} ${suffix}`, 158);
 }
 
+
+/** One visibility rule for every content type, so nothing private escapes. */
+function isPublic(row: Row): boolean {
+  return row.is_published !== false
+    && row.is_draft !== true
+    && row.is_private !== true
+    && row.visibility !== 'private'
+    && !['draft', 'private', 'unpublished', 'archived'].includes(String(row.status || '').toLowerCase());
+}
+
+interface ShortVideo {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  slug: string;
+  path: string;
+  url: string;
+  image: string;
+  video: string;
+  duration: string;
+  year: string;
+  publishedAt: string;
+  createdAt: string;
+}
+
+interface Article {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  slug: string;
+  path: string;
+  url: string;
+  image: string;
+  html: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Admin-authored rich text: keep the markup, drop anything executable. */
+function sanitizeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<(iframe|object|embed|form)[\s\S]*?<\/\1>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '')
+    .trim();
+}
+
+/** Shared slug allocation: honour the stored slug, then the lock, then the title. */
+function allocateSlug(row: Row, lock: Record<string, string>, used: Set<string>): string {
+  const preferred = clean(row.slug) || lock[String(row.id)] || '';
+  let slug = slugify(preferred || clean(row.title)) || `item-${String(row.id).slice(0, 8)}`;
+  if (used.has(slug)) slug = `${slug}-${String(row.id).slice(0, 8)}`;
+  used.add(slug);
+  return slug;
+}
+
+function buildVideos(rows: Row[], lock: Record<string, string>): ShortVideo[] {
+  const used = new Set<string>();
+  return rows
+    .filter(row => row && row.id && clean(row.title))
+    .filter(isPublic)
+    .map(row => {
+      const slug = allocateSlug(row, lock, used);
+      const path_ = `/video/${slug}/`;
+      const image = clean(row.cover_url || row.photo_url || row.card_url);
+      return {
+        id: String(row.id),
+        // Catalogue titles sometimes carry a "| დოკუმენტური ვიდეო" suffix.
+        title: splitTitle(row.title).ka,
+        description: clean(row.description),
+        category: clean(row.category || row.genre),
+        slug,
+        path: path_,
+        url: `${SITE_URL}${path_}`,
+        image: image || DEFAULT_OG_IMAGE,
+        video: rumbleEmbed(row.rumble_link || row.video_url),
+        duration: clean(row.duration),
+        year: clean(row.release_year),
+        publishedAt: publicationDate(row) || isoDate(row.created_at),
+        createdAt: isoDate(row.created_at),
+      };
+    });
+}
+
+function buildArticles(rows: Row[], lock: Record<string, string>): Article[] {
+  const used = new Set<string>();
+  return rows
+    .filter(row => row && row.id && clean(row.title))
+    .filter(isPublic)
+    .map(row => {
+      const slug = allocateSlug(row, lock, used);
+      const path_ = `/article/${slug}/`;
+      const excerpt = clean(row.excerpt);
+      return {
+        id: String(row.id),
+        title: clean(row.title),
+        description: excerpt,
+        category: clean(row.category),
+        slug,
+        path: path_,
+        url: `${SITE_URL}${path_}`,
+        image: clean(row.thumbnail_url) || DEFAULT_OG_IMAGE,
+        html: sanitizeHtml(row.content),
+        createdAt: isoDate(row.created_at),
+        updatedAt: isoDate(row.updated_at),
+      };
+    });
+}
 function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides: Record<string, string> = {}): Media[] {
   const used = new Set<string>();
   return rows
     .filter(row => row && row.id && clean(row.title))
     // Drafts and private rows must never reach a public sitemap.
-    .filter(row => row.is_published !== false
-      && row.is_draft !== true
-      && row.is_private !== true
-      && !['draft', 'private', 'unpublished', 'archived'].includes(String(row.status || '').toLowerCase()))
+    .filter(isPublic)
     .map(row => {
       const kind: 'movie' | 'series' = row.content_type === 'series' ? 'series' : 'movie';
       const { ka, en } = splitTitle(row.title);
@@ -615,6 +739,14 @@ const SHARED_CSS = `
   .seo-episode-list a:hover{color:#fff;border-color:rgba(255,255,255,.3)}
   .seo-episode-list small{color:#9aa0ad;margin-right:8px;font-size:12px}
   .seo-lead{color:#c9ccd5;max-width:760px;margin:0 0 28px;line-height:1.7}
+  .seo-article{max-width:820px}
+  .seo-article-body{color:#d6d8df;line-height:1.78;font-size:16px}
+  .seo-article-body img{max-width:100%;height:auto;border-radius:12px;margin:18px 0}
+  .seo-article-body h2,.seo-article-body h3{margin:28px 0 10px;color:#fff;line-height:1.25}
+  .seo-article-body p{margin:0 0 16px}
+  .seo-article-body a{color:#cfe0ff}
+  .seo-article-body blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid #ffffff33;color:#b9bdc8}
+  .seo-article-meta{display:flex;gap:10px;flex-wrap:wrap;color:#9aa0ad;font-size:13px;margin:0 0 20px}
 `;
 
 function crumbsHtml(crumbs: Crumb[], currentIndex = crumbs.length - 1): string {
@@ -824,14 +956,31 @@ function episodePage(media: Media, episode: Episode): string {
   return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
 }
 
+interface HubItem {
+  path: string;
+  url: string;
+  title: string;
+  image: string;
+  meta: string;
+}
+
+function mediaHubItem(media: Media): HubItem {
+  return {
+    path: media.path,
+    url: media.url,
+    title: media.titleKa,
+    image: media.image,
+    meta: [media.year, media.kind === 'series' ? `${media.episodes.length} ეპიზოდი` : media.duration].filter(Boolean).join(' · ') || '—',
+  };
+}
+
 function hubPage(options: {
   title: string;
   description: string;
   path: string;
   heading: string;
   lead: string;
-  items: Media[];
-  type: 'movie' | 'series';
+  items: HubItem[];
 }): string {
   const url = `${SITE_URL}${options.path}`;
   const head = renderHead({
@@ -862,21 +1011,21 @@ function hubPage(options: {
           mainEntity: {
             '@type': 'ItemList',
             numberOfItems: options.items.length,
-            itemListElement: options.items.map((media, index) => ({
+            itemListElement: options.items.map((item, index) => ({
               '@type': 'ListItem',
               position: index + 1,
-              url: media.url,
-              name: media.titleKa,
+              url: item.url,
+              name: item.title,
             })),
           },
         },
       ],
     },
   });
-  const cards = options.items.map(media => `<a class="movie-related-card" href="${esc(media.path)}">
-      <span class="movie-related-art"><img src="${esc(media.image)}" alt="${esc(media.titleKa)} — პოსტერი" loading="lazy" decoding="async"></span>
-      <strong>${esc(media.titleKa)}</strong>
-      <small>${esc([media.year, options.type === 'series' ? `${media.episodes.length} ეპიზოდი` : media.duration].filter(Boolean).join(' · ') || '—')}</small>
+  const cards = options.items.map(item => `<a class="movie-related-card" href="${esc(item.path)}">
+      <span class="movie-related-art"><img src="${esc(item.image)}" alt="${esc(item.title)} — პოსტერი" loading="lazy" decoding="async"></span>
+      <strong>${esc(item.title)}</strong>
+      <small>${esc(item.meta)}</small>
     </a>`).join('\n    ');
   const body = `${headerHtml()}
 <main class="detail-shell">
@@ -896,7 +1045,7 @@ function hubPage(options: {
 
 /* ------------------------------------------------------------ sitemaps ---- */
 
-function sitemapEntries(media: Media[], staticPages: string[]) {
+function sitemapEntries(media: Media[], videos: ShortVideo[], articles: Article[], staticPages: string[]) {
   const rows: string[] = [];
   for (const page of staticPages) {
     rows.push(`  <url>\n    <loc>${xmlEsc(`${SITE_URL}${page}`)}</loc>\n  </url>`);
@@ -913,19 +1062,32 @@ function sitemapEntries(media: Media[], staticPages: string[]) {
   </url>`);
     }
   }
+  for (const video of videos) {
+    rows.push(`  <url>
+    <loc>${xmlEsc(video.url)}</loc>${video.createdAt ? `\n    <lastmod>${dateOnly(video.createdAt)}</lastmod>` : ''}
+    <image:image><image:loc>${xmlEsc(video.image)}</image:loc></image:image>
+  </url>`);
+  }
+  for (const article of articles) {
+    rows.push(`  <url>
+    <loc>${xmlEsc(article.url)}</loc>${article.updatedAt || article.createdAt ? `\n    <lastmod>${dateOnly(article.updatedAt || article.createdAt)}</lastmod>` : ''}
+  </url>`);
+  }
   return rows.join('\n');
 }
 
-function sitemapXml(media: Media[]): string {
+const STATIC_PAGES = ['/', '/films/', '/series/', '/videos/', '/articles/', '/about.html', '/privacy.html', '/terms.html'];
+
+function sitemapXml(media: Media[], videos: ShortVideo[], articles: Article[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${sitemapEntries(media, ['/', '/films/', '/series/', '/about.html', '/privacy.html', '/terms.html'])}
+${sitemapEntries(media, videos, articles, STATIC_PAGES)}
 </urlset>
 `;
 }
 
-function videoSitemapXml(media: Media[]): string {
+function videoSitemapXml(media: Media[], videos: ShortVideo[]): string {
   const rows: string[] = [];
   for (const item of media) {
     if (item.video && !item.comingSoon && item.kind === 'movie') {
@@ -954,6 +1116,19 @@ function videoSitemapXml(media: Media[]): string {
   </url>`);
     }
   }
+  for (const video of videos) {
+    if (!video.video) continue;
+    rows.push(`  <url>
+    <loc>${xmlEsc(video.url)}</loc>
+    <video:video>
+      <video:thumbnail_loc>${xmlEsc(video.image)}</video:thumbnail_loc>
+      <video:title>${xmlEsc(truncate(video.title, 100))}</video:title>
+      <video:description>${xmlEsc(truncate(video.description || `${video.title} — ვიდეო ქართულად`, 2048))}</video:description>
+      <video:player_loc>${xmlEsc(video.video)}</video:player_loc>${video.publishedAt ? `
+      <video:publication_date>${xmlEsc(video.publishedAt)}</video:publication_date>` : ''}
+    </video:video>
+  </url>`);
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
@@ -961,7 +1136,6 @@ ${rows.join('\n')}
 </urlset>
 `;
 }
-
 function robotsTxt(): string {
   return `# robots.txt — ${SITE_NAME}
 User-agent: *
@@ -975,7 +1149,7 @@ Sitemap: ${SITE_URL}/video-sitemap.xml
 `;
 }
 
-function seoPathsJs(media: Media[]): string {
+function seoPathsJs(media: Media[], videos: ShortVideo[], articles: Article[]): string {
   const map: Record<string, string> = {};
   const episodes: Record<string, string> = {};
   const titlesKa: Record<string, string> = {};
@@ -986,7 +1160,122 @@ function seoPathsJs(media: Media[]): string {
       if (episode.indexable) episodes[`${item.id}:${episode.season}:${episode.number}`] = episode.path;
     }
   }
+  for (const video of videos) map[video.id] = video.path;
+  for (const article of articles) map[article.id] = article.path;
   return `/* generated at build time — maps database ids to their canonical URL */\nwindow.__SEO_PATHS__=${JSON.stringify(map)};\nwindow.__SEO_EPISODE_PATHS__=${JSON.stringify(episodes)};\nwindow.__SEO_SITE_URL__=${JSON.stringify(SITE_URL)};\nwindow.__SEO_TITLE_KA__=${JSON.stringify(titlesKa)};\n`;
+}
+
+function videoPage(video: ShortVideo): string {
+  const crumbs: Crumb[] = [
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: 'ვიდეოები', url: `${SITE_URL}/videos/` },
+    { name: video.title, url: video.url },
+  ];
+  const description = truncate(video.description, 155)
+    || `${video.title}${video.year ? ` (${video.year})` : ''} — ვიდეო ქართულად, ყურება ონლაინ ${SITE_NAME}-ზე.`;
+  const graph: any[] = [organizationNode(), websiteNode(), breadcrumbNode(crumbs)];
+  if (video.video && video.publishedAt) {
+    graph.push({
+      '@type': 'VideoObject',
+      '@id': `${video.url}#video`,
+      name: video.title,
+      description,
+      thumbnailUrl: [video.image],
+      uploadDate: video.publishedAt,
+      embedUrl: video.video,
+      url: video.url,
+      inLanguage: 'ka',
+      publisher: { '@id': ORG_ID },
+    });
+  }
+  const head = renderHead({
+    title: `${video.title} — ვიდეო ქართულად | ${SITE_NAME}`,
+    description,
+    canonical: video.url,
+    image: video.image,
+    imageAlt: video.title,
+    ogType: 'video.other',
+    robots: 'index,follow,max-image-preview:large,max-video-preview:-1',
+    json: { '@context': 'https://schema.org', '@graph': graph },
+  });
+  const body = `${headerHtml()}
+<main class="detail-shell">
+  ${crumbsHtml(crumbs)}
+  <section class="movie-hero">
+    <div class="movie-copy">
+      <div class="movie-kicker"><span class="cinema-badge">${esc(SITE_NAME)}</span><span>ვიდეო${video.category ? ` · ${esc(video.category)}` : ''}</span></div>
+      <h1 class="detail-title">${esc(video.title)}</h1>
+      <div class="movie-meta">${[video.year, video.duration].filter(Boolean).map(item => `<span>${esc(item)}</span>`).join('')}</div>
+      <p class="detail-description">${esc(video.description || description)}</p>
+    </div>
+    <aside class="movie-preview">
+      <div class="movie-preview-still"><img src="${esc(video.image)}" alt="${esc(video.title)}" decoding="async" fetchpriority="high"></div>
+    </aside>
+  </section>
+  ${video.video
+    ? `<div class="seo-player" id="player"><iframe src="${esc(video.video)}" title="${esc(video.title)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+    : '<p class="seo-lead">ამ ვიდეოს ფლეერი ჯერ არ არის დამატებული.</p>'}
+  <nav class="movie-section" aria-label="სხვა ვიდეოები"><div class="seo-crumbs"><a href="/videos/">ყველა ვიდეო →</a></div></nav>
+  ${footerHtml()}
+</main>`;
+  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
+}
+
+function articlePage(article: Article): string {
+  const crumbs: Crumb[] = [
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: 'სტატიები', url: `${SITE_URL}/articles/` },
+    { name: article.title, url: article.url },
+  ];
+  const description = truncate(article.description, 155)
+    || `${article.title} — სტატია ${SITE_NAME}-ზე.`;
+  const head = renderHead({
+    title: `${article.title} | ${SITE_NAME}`,
+    description,
+    canonical: article.url,
+    image: article.image,
+    imageAlt: article.title,
+    ogType: 'article',
+    robots: 'index,follow,max-image-preview:large',
+    extra: article.createdAt ? `<meta property="article:published_time" content="${esc(article.createdAt)}">` : '',
+    json: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationNode(),
+        websiteNode(),
+        breadcrumbNode(crumbs),
+        {
+          '@type': 'Article',
+          '@id': `${article.url}#article`,
+          headline: article.title,
+          description,
+          url: article.url,
+          inLanguage: 'ka',
+          image: [article.image],
+          datePublished: article.createdAt || undefined,
+          dateModified: article.updatedAt || article.createdAt || undefined,
+          articleSection: article.category || undefined,
+          author: { '@type': 'Organization', '@id': ORG_ID, name: BRAND.organization.name },
+          publisher: { '@id': ORG_ID },
+          isPartOf: { '@id': SITE_ID },
+        },
+      ],
+    },
+  });
+  const meta = [article.category, article.createdAt ? dateOnly(article.createdAt) : ''].filter(Boolean);
+  const body = `${headerHtml()}
+<main class="detail-shell">
+  ${crumbsHtml(crumbs)}
+  <article class="seo-article">
+    <h1 class="detail-title">${esc(article.title)}</h1>
+    ${meta.length ? `<p class="seo-article-meta">${meta.map(item => `<span>${esc(item)}</span>`).join('<span aria-hidden="true">·</span>')}</p>` : ''}
+    ${article.description ? `<p class="seo-lead">${esc(article.description)}</p>` : ''}
+    <div class="seo-article-body">${article.html}</div>
+  </article>
+  <nav class="movie-section" aria-label="სხვა სტატიები"><div class="seo-crumbs"><a href="/articles/">ყველა სტატია →</a></div></nav>
+  ${footerHtml()}
+</main>`;
+  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
 }
 
 /* ------------------------------------------------------------------ write --- */
@@ -1005,9 +1294,26 @@ export interface GenerateOptions {
 export async function generateSeo({ projectDir, outDir }: GenerateOptions): Promise<void> {
   const shell = readFileSync(path.resolve(projectDir, '..', 'watch_movie.html'), 'utf8');
   const lock = readSlugLock(projectDir);
+  const fixture = readFixture();
   let media: Media[] = [];
+  let videos: ShortVideo[] = [];
+  let articles: Article[] = [];
   try {
-    media = buildCatalog(await fetchMovies(projectDir), lock, readTitleOverrides(projectDir));
+    const movieRows = fixture ? fixture.movies : await fetchRows(projectDir, 'movies');
+    media = buildCatalog(movieRows, lock, readTitleOverrides(projectDir));
+    // Secondary types must never block the core catalogue: warn and continue.
+    try {
+      const videoRows = fixture ? fixture.short_videos : await fetchRows(projectDir, 'short_videos');
+      videos = buildVideos(videoRows, lock);
+    } catch (error) {
+      console.warn(`[seo] short videos could not be read (${(error as Error).message}); continuing without them`);
+    }
+    try {
+      const articleRows = fixture ? fixture.articles : await fetchRows(projectDir, 'articles');
+      articles = buildArticles(articleRows, lock);
+    } catch (error) {
+      console.warn(`[seo] articles could not be read (${(error as Error).message}); continuing without them`);
+    }
   } catch (error) {
     // A deploy whose sitemap lists nothing is worse than a failed build: Google
     // would keep reporting "Discovered pages: 0" without anyone noticing.
@@ -1028,6 +1334,8 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
       write(outDir, `${episode.path.slice(1)}index.html`, episodePage(item, episode));
     }
   }
+  for (const video of videos) write(outDir, `${video.path.slice(1)}index.html`, videoPage(video));
+  for (const article of articles) write(outDir, `${article.path.slice(1)}index.html`, articlePage(article));
 
   const movies = media.filter(item => item.kind === 'movie');
   const series = media.filter(item => item.kind === 'series');
@@ -1038,8 +1346,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     path: '/films/',
     heading: 'ფილმები ქართულად',
     lead: `DocStream-ის კატალოგში ${movies.length} ფილმია. ყველა ფილმს აქვს საკუთარი გვერდი აღწერით, ჟანრებითა და უშუალო ყურების ღილაკით.`,
-    items: movies,
-    type: 'movie',
+    items: movies.map(mediaHubItem),
   }));
 
   write(outDir, 'series/index.html', hubPage({
@@ -1048,20 +1355,51 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     path: '/series/',
     heading: 'სერიალები ქართულად',
     lead: `კატალოგში ${series.length} სერიალია. თითოეულ სერიალს აქვს საკუთარი გვერდი, ხოლო თითოეულ ეპიზოდს — ცალკე გვერდი სეზონისა და ეპიზოდის ნომრით.`,
-    items: series,
-    type: 'series',
+    items: series.map(mediaHubItem),
   }));
 
-  write(outDir, 'sitemap.xml', sitemapXml(media));
-  write(outDir, 'video-sitemap.xml', videoSitemapXml(media));
+  write(outDir, 'videos/index.html', hubPage({
+    title: 'ვიდეოები ქართულად — მოკლე ვიდეოები და რეპორტაჟები',
+    description: 'მოკლე ვიდეოები ქართულად: სამეცნიერო, საინფორმაციო და შემეცნებითი ვიდეოები ყურება ონლაინ.',
+    path: '/videos/',
+    heading: 'ვიდეოები ქართულად',
+    lead: `კატალოგში ${videos.length} ვიდეოა. თითოეულ ვიდეოს აქვს საკუთარი გვერდი აღწერითა და ფლეერით.`,
+    items: videos.map(video => ({
+      path: video.path,
+      url: video.url,
+      title: video.title,
+      image: video.image,
+      meta: [video.year, video.duration, video.category].filter(Boolean).join(' · ') || 'ვიდეო',
+    })),
+  }));
+
+  write(outDir, 'articles/index.html', hubPage({
+    title: 'სტატიები — DocStream',
+    description: 'სტატიები დოკუმენტურ ფილმებზე, სერიალებსა და ვიდეოებზე: მიმოხილვები და სიახლეები ქართულად.',
+    path: '/articles/',
+    heading: 'სტატიები',
+    lead: `სულ ${articles.length} სტატია. ყველა სტატია სრულად ხელმისაწვდომია ბრაუზერშიც და საძიებო სისტემებისთვისაც.`,
+    items: articles.map(article => ({
+      path: article.path,
+      url: article.url,
+      title: article.title,
+      image: article.image,
+      meta: [article.category, article.createdAt ? dateOnly(article.createdAt) : ''].filter(Boolean).join(' · ') || 'სტატია',
+    })),
+  }));
+
+  write(outDir, 'sitemap.xml', sitemapXml(media, videos, articles));
+  write(outDir, 'video-sitemap.xml', videoSitemapXml(media, videos));
   write(outDir, 'robots.txt', robotsTxt());
-  write(outDir, 'seo-paths.js', seoPathsJs(media));
+  write(outDir, 'seo-paths.js', seoPathsJs(media, videos, articles));
 
   const nextLock = { ...lock };
   for (const item of media) nextLock[item.id] = item.slug;
+  for (const video of videos) nextLock[video.id] = video.slug;
+  for (const article of articles) nextLock[article.id] = article.slug;
   const added = writeSlugLock(projectDir, nextLock);
 
   const episodeCount = media.reduce((total, item) => total + item.episodes.filter(episode => episode.indexable).length, 0);
-  console.log(`[seo] generated ${media.length} title pages, ${episodeCount} episode pages, sitemap.xml, video-sitemap.xml, robots.txt`);
+  console.log(`[seo] generated ${media.length} title pages, ${episodeCount} episode pages, ${videos.length} video pages, ${articles.length} article pages, sitemap.xml, video-sitemap.xml, robots.txt`);
   if (added > 0) console.log(`[seo] ${added} new URL slug(s) recorded in seo/slugs.json — commit it so future builds keep the same URLs`);
 }
