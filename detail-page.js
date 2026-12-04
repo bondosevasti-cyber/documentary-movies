@@ -115,6 +115,13 @@
     link.hidden = false;
   }
 
+  // Generated pages may use a curated Georgian title (seo/titles-ka.json);
+  // the hydrated heading must stay identical to the static one.
+  function displayTitle(row, fallback) {
+    const map = window.__SEO_TITLE_KA__ || {};
+    return (row && map[row.id]) || fallback;
+  }
+
   function renderLegacyDetail(row) {
     const title = value(row, 'title');
     const poster = value(row, 'poster_url', 'photo_url', 'card_url', 'cover_url');
@@ -123,7 +130,7 @@
     byId('detail-backdrop').style.backgroundImage = backdrop ? `url("${backdrop.replaceAll('"', '%22')}")` : '';
     byId('detail-poster').src = poster;
     byId('detail-poster').alt = title;
-    byId('detail-title').textContent = title;
+    byId('detail-title').textContent = displayTitle(row, title);
     // Keep the real title text inside the <h1> even when title art replaces it
     // visually, so the heading keeps a machine-readable name.
     byId('detail-title').hidden = false;
@@ -135,7 +142,7 @@
     byId('detail-description').textContent = value(row, 'description') || 'აღწერა ჯერ არ არის დამატებული.';
     const genres = String(value(row, 'genre', 'category') || 'სხვა').split(/\s*[/,]\s*/).filter(Boolean);
     byId('detail-genres').innerHTML = genres.map(item => `<span>${item.replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</span>`).join('');
-    const studioName = value(row, 'studio_name') || (row.is_official ? 'ოფიციალური სტუდია' : 'სტუდია პრიზმა');
+    const studioName = value(row, 'studio_name') || (row.is_official ? 'ოფიციალური სტუდია' : 'DocStream');
     byId('studio-name').textContent = studioName;
     const studioLogo = externalUrl(value(row, 'studio_logo_url'));
     if (studioLogo) { byId('studio-logo').src = studioLogo; byId('studio-logo').alt = studioName; byId('studio-logo').hidden = false; }
@@ -185,7 +192,7 @@
     const backdropStyle = backdrop ? `url("${String(backdrop).replaceAll('"', '%22')}")` : '';
     byId('detail-backdrop').style.backgroundImage = backdropStyle;
     byId('movie-ambient').style.backgroundImage = backdropStyle;
-    byId('detail-title').textContent = title;
+    byId('detail-title').textContent = displayTitle(row, title);
     byId('detail-title').hidden = false;
     byId('detail-title').classList.toggle('movie-sr', Boolean(art));
     if (art) { const image = byId('detail-title-art'); image.src = art; image.alt = title; image.hidden = false; }
@@ -385,7 +392,7 @@
     // the legacy ?id= pages need the client-side rewrite.
     if (!body.dataset.canonical) {
       const seoTitle = String(title).split('|')[0].trim();
-      document.title = `${seoTitle} ქართულად — სტუდია პრიზმა`;
+      document.title = `${seoTitle} ქართულად — DocStream`;
       document.querySelector('meta[name="description"]')?.setAttribute('content', value(row, 'description') || seoTitle);
     }
     applyCanonical(row);
@@ -511,7 +518,7 @@
     byId('watch-shell').hidden = true;
     byId('detail-content').hidden = false;
     document.querySelector('.detail-header').hidden = false;
-    document.title = `${value(currentRow || {}, 'title') || kind} — სტუდია პრიზმა`;
+    document.title = `${value(currentRow || {}, 'title') || kind} — DocStream`;
     if (cinema && !byId('movie-related').hasChildNodes()) renderRecommendations(currentRow).catch(() => {});
   }
 

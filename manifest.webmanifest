@@ -1,0 +1,32 @@
+{
+  "name": "DocStream — დოკსტრიმი",
+  "short_name": "DocStream",
+  "description": "DocStream — დოკსტრიმი. ქართულად გახმოვანებული დოკუმენტური ფილმები, სერიალები და ვიდეოები.",
+  "lang": "ka",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07080B",
+  "theme_color": "#07080B",
+  "icons": [
+    {
+      "src": "/images/logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo/docstream-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

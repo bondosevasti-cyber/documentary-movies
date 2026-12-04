@@ -1,3 +1,4 @@
+import { BRAND } from '../../brand';
 import React from 'react';
 import {
   Home,
@@ -57,10 +58,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div className="flex flex-col">
             <span className="text-base font-extrabold tracking-wide text-white leading-tight">
-              სტუდია
+              {BRAND.name}
             </span>
             <span className="text-sm font-semibold tracking-wider text-neutral-300 leading-tight">
-              PRISMA
+              {BRAND.nameKa}
             </span>
           </div>
         </div>

@@ -4,9 +4,9 @@
   <meta name="robots" content="noindex,nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ადმინ პანელი — სტუდია პრიზმა</title>
+    <title>ადმინ პანელი — DocStream</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="images/logo/prisma-mark.svg">
+    <link rel="icon" type="image/svg+xml" href="images/logo/docstream-mark.svg">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
@@ -440,8 +440,8 @@
 
     <div id="login-overlay">
         <form class="admin-form-container login-card" onsubmit="event.preventDefault(); handleLogin()">
-            <img src="images/logo/prisma-mark.svg" alt="" width="36" height="36">
-            <p class="eyebrow">STUDIO PRISMA</p>
+            <img src="images/logo/docstream-mark.svg" alt="" width="36" height="36">
+            <p class="eyebrow">DOCSTREAM</p>
             <h1>ადმინპანელში შესვლა</h1>
             <div class="form-group">
                 <label for="login-email">ელ-ფოსტა</label>
@@ -458,8 +458,8 @@
 
     <header class="admin-topbar">
         <a href="/" class="logo admin-brand">
-            <img src="images/logo/prisma-mark.svg" alt="სტუდია პრიზმა" class="logo-img">
-            <span>STUDIO <strong>PRISMA</strong></span>
+            <img src="images/logo/docstream-mark.svg" alt="DocStream" class="logo-img">
+            <span>DOC<strong>STREAM</strong></span>
         </a>
         <div class="topbar-actions">
             <a class="admin-secondary" href="/" target="_blank" rel="noopener">საიტის ნახვა ↗</a>
@@ -883,7 +883,7 @@
                 <p style="color: #666; font-size: 13px; margin-bottom: 20px;">გაგზავნი შეტყობინება ყველა გამომწერზე. Supabase Edge Function გამოიყენება.</p>
 
                 <div class="form-group">
-                    <input type="text" id="push-title" placeholder="მაგ: ახალი ვიდეო!" value="სტუდია პრიზმა - ახალი კონტენტი" oninput="updatePushPreview()">
+                    <input type="text" id="push-title" placeholder="მაგ: ახალი ვიდეო!" value="DocStream - ახალი კონტენტი" oninput="updatePushPreview()">
                 </div>
                 <div class="form-group">
                     <label>შეტყობინების ტექსტი</label>
@@ -939,9 +939,9 @@
                 <div style="background:#1a1a1a; padding:15px; border-radius:8px; margin-bottom:20px; border:1px solid #333;">
                     <p style="margin:0 0 8px 0; color:#666; font-size:12px;">&#x26A1; Preview:</p>
                     <div style="background:#222; padding:12px; border-radius:6px; display:flex; gap:12px; align-items:center;">
-                        <img id="push-preview-icon" src="images/logo/prisma-mark.svg" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+                        <img id="push-preview-icon" src="images/logo/docstream-mark.svg" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
                         <div style="flex:1;">
-                            <div id="push-preview-title" style="font-weight:bold; font-size:13px; color:white;">სტუდია პრიზმა - ახალი კონტენტი</div>
+                            <div id="push-preview-title" style="font-weight:bold; font-size:13px; color:white;">DocStream - ახალი კონტენტი</div>
                             <div id="push-preview-body" style="font-size:12px; color:#aaa; margin-top:3px;">გამარჯობა!</div>
                         </div>
                     </div>
@@ -1152,9 +1152,9 @@
 
         // --- PUSH NOTIFICATION FUNCTIONS ---
         function updatePushPreview() {
-            const title = document.getElementById('push-title').value || 'სტუდია პრიზმა';
+            const title = document.getElementById('push-title').value || 'DocStream';
             const body = document.getElementById('push-body').value || '';
-            const icon = document.getElementById('push-icon').value || 'images/logo/prisma-mark.svg';
+            const icon = document.getElementById('push-icon').value || 'images/logo/docstream-mark.svg';
             const image = document.getElementById('push-image').value || '';
 
             document.getElementById('push-preview-title').innerText = title;
@@ -1311,7 +1311,7 @@
                     body: JSON.stringify({
                         title,
                         body,
-                        icon: icon || 'https://documentary-movies.vercel.app/images/logo/prisma-mark.svg',
+                        icon: icon || 'https://documentary-movies.vercel.app/images/logo/docstream-mark.svg',
                         url,
                         image: image || null
                     })

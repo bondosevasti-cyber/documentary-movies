@@ -1,10 +1,10 @@
 self.addEventListener('push', function(event) {
     let data = {
-        title: 'სტუდია პრიზმა',
+        title: 'DocStream — დოკსტრიმი',
         body: 'ახალი კონტენტი დაემატა!',
-        icon: 'images/logo/prisma-mark.svg',
-        image: 'images/logo/prisma-mark.svg',
-        url: 'https://documentary-movies.vercel.app/'
+        icon: 'images/logo/docstream-mark.svg',
+        image: 'images/logo/docstream-mark.svg',
+        url: 'https://www.docstream.live/'
     };
 
     if (event.data) {
@@ -18,8 +18,8 @@ self.addEventListener('push', function(event) {
 
     const options = {
         body: data.body,
-        icon: data.icon || 'images/logo/prisma-mark.svg',
-        badge: 'images/logo/prisma-mark.svg',
+        icon: data.icon || 'images/logo/docstream-mark.svg',
+        badge: 'images/logo/docstream-mark.svg',
         image: data.image || null,
         vibrate: [200, 100, 200],
         requireInteraction: false,

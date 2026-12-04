@@ -1,0 +1,43 @@
+/**
+ * Single source of truth for the site's brand identity.
+ *
+ * Every generated page, sitemap entry and JSON-LD node reads the brand from
+ * here, so a future rename only has to be made once. The legacy static pages
+ * (about.html, watch_movie.html, …) are hand-written HTML and keep their text
+ * inline; they are not generated.
+ */
+export const BRAND = {
+  /** Primary brand name, used in <title>, og:site_name and schema.org. */
+  name: 'DocStream',
+  /** Georgian brand name, used where the page language is Georgian. */
+  nameKa: 'დოკსტრიმი',
+  /** Combined identity shown in the header, footer and share previews. */
+  combined: 'DocStream — დოკსტრიმი',
+  /** Canonical site origin (no trailing slash). Override with SEO_SITE_URL. */
+  siteUrl: (process.env.SEO_SITE_URL || 'https://www.docstream.live').replace(/\/+$/, ''),
+  /** Homepage <title>. */
+  defaultTitle: 'DocStream — დოკსტრიმი | ფილმები და სერიალები ქართულად',
+  /** Homepage meta description / Open Graph description. */
+  defaultDescription:
+    'DocStream — დოკსტრიმი. აღმოაჩინე ქართულად გახმოვანებული დოკუმენტური ფილმები, სერიალები, სამეცნიერო და შემეცნებითი ვიდეოები.',
+  /** Homepage <h1> (rendered visually hidden above the catalog). */
+  homeHeading: 'დოკსტრიმი — დოკუმენტური ფილმები, სერიალები და ვიდეოები ქართულად',
+  /** Organization metadata for schema.org. */
+  organization: {
+    name: 'DocStream',
+    alternateName: 'დოკსტრიმი',
+  },
+  /** Social sharing defaults. */
+  social: {
+    siteName: 'DocStream',
+    locale: 'ka_GE',
+    image: '/images/official_badge.png',
+    imageWidth: 1024,
+    imageHeight: 1024,
+    handle: '',
+  },
+  /** Brand mark used as favicon, app icon and in Organization.logo. */
+  logo: '/images/logo/docstream-mark.svg',
+  /** Content language. */
+  lang: 'ka',
+} as const;

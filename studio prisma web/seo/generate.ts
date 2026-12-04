@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { BRAND } from '../brand';
 
 /**
  * Build-time technical SEO generator for docstream.live.
@@ -21,10 +22,11 @@ import path from 'node:path';
  * descriptions, cast and upload dates come straight from the rows.
  */
 
-export const SITE_URL = (process.env.SEO_SITE_URL || 'https://www.docstream.live').replace(/\/+$/, '');
-const SITE_NAME = 'სტუდია პრიზმა';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/images/official_badge.png`;
-const BRAND_LOGO = `${SITE_URL}/images/logo/prisma-mark.svg`;
+export const SITE_URL = BRAND.siteUrl;
+const SITE_NAME = BRAND.name;
+const SITE_NAME_KA = BRAND.nameKa;
+const DEFAULT_OG_IMAGE = `${SITE_URL}${BRAND.social.image}`;
+const BRAND_LOGO = `${SITE_URL}${BRAND.logo}`;
 
 /* ------------------------------------------------------------------ text ---- */
 
@@ -242,6 +244,23 @@ function readSlugLock(projectDir: string): Record<string, string> {
   }
 }
 
+function readTitleOverrides(projectDir: string): Record<string, string> {
+  try {
+    const parsed = JSON.parse(readFileSync(path.resolve(projectDir, 'seo', 'titles-ka.json'), 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Some titles are stored in English only. seo/titles-ka.json lets the operator
+ * add the Georgian name per slug without touching the database.
+ */
+function georgianTitle(slug: string, fallback: string, overrides: Record<string, string>): string {
+  return clean(overrides[slug]) || fallback;
+}
+
 function writeSlugLock(projectDir: string, lock: Record<string, string>): number {
   const file = path.resolve(projectDir, 'seo', 'slugs.json');
   let previous = '';
@@ -262,7 +281,7 @@ function metaDescriptionFor(media: Media): string {
   return base.length >= 80 ? base : truncate(`${base} ${suffix}`, 158);
 }
 
-function buildCatalog(rows: Row[], lock: Record<string, string>): Media[] {
+function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides: Record<string, string> = {}): Media[] {
   const used = new Set<string>();
   return rows
     .filter(row => row && row.id && clean(row.title))
@@ -320,7 +339,7 @@ function buildCatalog(rows: Row[], lock: Record<string, string>): Media[] {
         id: String(row.id),
         kind,
         row,
-        titleKa: ka,
+        titleKa: georgianTitle(slug, ka, titleOverrides),
         titleEn,
         slug,
         path: path_,
@@ -363,8 +382,8 @@ function renderHead(options: HeadOptions): string {
     `<meta name="description" content="${esc(options.description)}">`,
     `<meta name="robots" content="${esc(options.robots)}">`,
     `<link rel="canonical" href="${esc(options.canonical)}">`,
-    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
-    `<meta property="og:locale" content="ka_GE">`,
+    `<meta property="og:site_name" content="${esc(BRAND.social.siteName)}">`,
+    `<meta property="og:locale" content="${esc(BRAND.social.locale)}">`,
     `<meta property="og:type" content="${esc(options.ogType)}">`,
     `<meta property="og:title" content="${esc(options.title)}">`,
     `<meta property="og:description" content="${esc(options.description)}">`,
@@ -375,7 +394,8 @@ function renderHead(options: HeadOptions): string {
     `<meta name="twitter:title" content="${esc(options.title)}">`,
     `<meta name="twitter:description" content="${esc(options.description)}">`,
     `<meta name="twitter:image" content="${esc(options.image)}">`,
-    `<link rel="icon" type="image/svg+xml" href="/images/logo/prisma-mark.svg">`,
+    `<link rel="icon" type="image/svg+xml" href="${esc(BRAND.logo)}">`,
+    `<link rel="manifest" href="/manifest.webmanifest">`,
     `<link rel="preconnect" href="https://azrthnztbdenebqygcmp.supabase.co" crossorigin>`,
   ];
   if (options.extra) tags.push(options.extra);
@@ -390,7 +410,8 @@ function organizationNode() {
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: SITE_NAME,
+    name: BRAND.organization.name,
+    alternateName: BRAND.organization.alternateName,
     url: `${SITE_URL}/`,
     logo: { '@type': 'ImageObject', url: BRAND_LOGO },
   };
@@ -400,9 +421,10 @@ function websiteNode() {
   return {
     '@type': 'WebSite',
     '@id': SITE_ID,
-    name: `${SITE_NAME} — ფილმები და სერიალები ქართულად`,
+    name: `${BRAND.name} — ${BRAND.nameKa}`,
+    alternateName: [BRAND.name, BRAND.nameKa],
     url: `${SITE_URL}/`,
-    inLanguage: 'ka',
+    inLanguage: BRAND.lang,
     publisher: { '@id': ORG_ID },
   };
 }
@@ -626,7 +648,7 @@ function headerHtml(): string {
 
 function footerHtml(): string {
   return `<footer class="movie-footer">
-  <a href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><i data-lucide="clapperboard"></i> ${esc(SITE_NAME)}</a>
+  <a href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><i data-lucide="clapperboard"></i> ${esc(SITE_NAME_KA)}</a>
   <nav aria-label="საინფორმაციო ბმულები">
     <a href="/films/">ფილმები</a>
     <a href="/series/">სერიალები</a>
@@ -678,7 +700,9 @@ function swap(html: string, from: string, to: string, label: string): string {
 
 function filmPage(media: Media, shell: string): string {
   const typeLabel = media.kind === 'series' ? 'სერიალი' : 'ფილმი';
-  const titleTag = `${media.titleKa} ქართულად — ${typeLabel} ონლაინ | ${SITE_NAME}`;
+  const titleTag = media.kind === 'series'
+    ? `${media.titleKa} ქართულად | ${SITE_NAME}`
+    : `${media.titleKa}${/^\d{4}$/.test(media.year) ? ` (${media.year})` : ''} ქართულად | ${SITE_NAME}`;
   const kicker = [typeLabel, media.year, media.duration, clean(media.row.content_rating)].filter(Boolean).join(' · ');
   const head = renderHead({
     title: titleTag,
@@ -692,13 +716,13 @@ function filmPage(media: Media, shell: string): string {
   });
 
   let html = shell;
-  html = swap(html, '<title>ფილმი — სტუდია პრიზმა</title>', '', 'title');
+  html = swap(html, '<title>ფილმი — DocStream</title>', '', 'title');
   html = swap(html, '<meta name="description" content="ფილმის დეტალური გვერდი">', '', 'description');
   html = swap(html, '</head>', `${head}\n</head>`, 'head');
   html = swap(html, '<link rel="stylesheet" href="detail-page.css"><link rel="stylesheet" href="watch-player.css">',
     '<link rel="stylesheet" href="/detail-page.css"><link rel="stylesheet" href="/watch-player.css">', 'css');
   html = swap(html, '<link rel="stylesheet" href="cinema-shell.css">', '<link rel="stylesheet" href="/cinema-shell.css">', 'cinema css');
-  html = swap(html, '<link rel="icon" href="images/logo/prisma-mark.svg">', '', 'icon');
+  html = swap(html, '<link rel="icon" href="images/logo/docstream-mark.svg">', '', 'icon');
   html = swap(html, '<body class="detail-body cinema-detail" data-table="movies" data-video-field="video_id">',
     `<body class="detail-body cinema-detail" data-table="movies" data-video-field="video_id" data-movie-id="${esc(media.id)}" data-canonical="${esc(media.path)}">`, 'body');
   html = swap(html, '<div class="detail-status" id="detail-status" role="status">იტვირთება…</div>',
@@ -718,6 +742,7 @@ function filmPage(media: Media, shell: string): string {
   html = swap(html, '<div id="movie-sections"></div>', '<div id="movie-sections"></div>', 'sections');
   html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
     `${media.kind === 'series' ? episodeIndexHtml(media) : ''}\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+  html = swap(html, '<script src="seo-paths.js"></script>', '<script src="/seo-paths.js"></script>', 'seo paths');
   html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
     '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
   return html;
@@ -953,13 +978,15 @@ Sitemap: ${SITE_URL}/video-sitemap.xml
 function seoPathsJs(media: Media[]): string {
   const map: Record<string, string> = {};
   const episodes: Record<string, string> = {};
+  const titlesKa: Record<string, string> = {};
   for (const item of media) {
     map[item.id] = item.path;
+    if (item.titleKa && item.titleKa !== clean(item.row.title).split('|')[0].trim()) titlesKa[item.id] = item.titleKa;
     for (const episode of item.episodes) {
       if (episode.indexable) episodes[`${item.id}:${episode.season}:${episode.number}`] = episode.path;
     }
   }
-  return `/* generated at build time — maps database ids to their canonical URL */\nwindow.__SEO_PATHS__=${JSON.stringify(map)};\nwindow.__SEO_EPISODE_PATHS__=${JSON.stringify(episodes)};\nwindow.__SEO_SITE_URL__=${JSON.stringify(SITE_URL)};\n`;
+  return `/* generated at build time — maps database ids to their canonical URL */\nwindow.__SEO_PATHS__=${JSON.stringify(map)};\nwindow.__SEO_EPISODE_PATHS__=${JSON.stringify(episodes)};\nwindow.__SEO_SITE_URL__=${JSON.stringify(SITE_URL)};\nwindow.__SEO_TITLE_KA__=${JSON.stringify(titlesKa)};\n`;
 }
 
 /* ------------------------------------------------------------------ write --- */
@@ -980,7 +1007,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   const lock = readSlugLock(projectDir);
   let media: Media[] = [];
   try {
-    media = buildCatalog(await fetchMovies(projectDir), lock);
+    media = buildCatalog(await fetchMovies(projectDir), lock, readTitleOverrides(projectDir));
   } catch (error) {
     // A deploy whose sitemap lists nothing is worse than a failed build: Google
     // would keep reporting "Discovered pages: 0" without anyone noticing.
@@ -1010,14 +1037,14 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     description: 'დოკუმენტური და სამეცნიერო ფილმები ქართული გახმოვანებით: აღწერები, გამოშვების წლები და ყურება ონლაინ.',
     path: '/films/',
     heading: 'ფილმები ქართულად',
-    lead: `სტუდია პრიზმას კატალოგში ${movies.length} ფილმია. ყველა ფილმს აქვს საკუთარი გვერდი აღწერით, ჟანრებითა და უშუალო ყურების ღილაკით.`,
+    lead: `DocStream-ის კატალოგში ${movies.length} ფილმია. ყველა ფილმს აქვს საკუთარი გვერდი აღწერით, ჟანრებითა და უშუალო ყურების ღილაკით.`,
     items: movies,
     type: 'movie',
   }));
 
   write(outDir, 'series/index.html', hubPage({
     title: 'სერიალები ქართულად — სეზონები და ეპიზოდები',
-    description: 'სერიალები ქართული გახმოვანებით, სეზონებისა და ეპიზოდების სრული სიით. ყურება ონლაინ სტუდია პრიზმაზე.',
+    description: 'სერიალები ქართული გახმოვანებით, სეზონებისა და ეპიზოდების სრული სიით. ყურება ონლაინ DocStream-ზე.',
     path: '/series/',
     heading: 'სერიალები ქართულად',
     lead: `კატალოგში ${series.length} სერიალია. თითოეულ სერიალს აქვს საკუთარი გვერდი, ხოლო თითოეულ ეპიზოდს — ცალკე გვერდი სეზონისა და ეპიზოდის ნომრით.`,

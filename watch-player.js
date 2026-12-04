@@ -112,7 +112,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     stage.toggleAttribute('data-timed', duration > 0);
     for (const control of elements('play')) label(control, playing ? 'პაუზა' : 'დაკვრა');
     label(element('mute'), muted || volume === 0 ? 'ხმის ჩართვა' : 'ხმის გათიშვა');
-    label(element('settings'), nativeMode ? 'პრიზმას მართვის ღილაკები' : 'წყაროს მართვის ღილაკები');
+    label(element('settings'), nativeMode ? 'დოკსტრიმის მართვის ღილაკები' : 'წყაროს მართვის ღილაკები');
     element('settings').hidden = !iframe || !started;
     element('fullscreen').hidden = !document.fullscreenEnabled && !video?.webkitEnterFullscreen;
     element('elapsed').textContent = formatTime(position);
@@ -216,7 +216,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     }
     external.href = source.href;
     const rumble = /(^|\.)rumble\.com$/i.test(source.hostname) && source.pathname.startsWith('/embed/');
-    element('source-label').textContent = rumble ? 'Rumble · სტუდია პრიზმა' : source.hostname;
+    element('source-label').textContent = rumble ? 'Rumble · DocStream' : source.hostname;
     const url = new URL(source);
     const media = document.createElement('video');
     if (/\.(mp4|m4v|webm|ogv)$/i.test(url.pathname) || (/\.m3u8$/i.test(url.pathname) && media.canPlayType('application/vnd.apple.mpegurl'))) {

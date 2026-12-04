@@ -1,3 +1,4 @@
+import { BRAND } from '../../brand';
 import React, { useState, useEffect } from 'react';
 import { Play, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Documentary } from '../types';
@@ -87,7 +88,7 @@ export const HeroFeatured: React.FC<HeroFeaturedProps> = ({
 
       {/* Bottom controls intentionally stay text-free so the artwork remains unobstructed. */}
       <div className="cinema-hero-copy relative z-10 flex flex-col justify-end gap-4">
-        <p className="eyebrow">სტუდია პრიზმა · რჩეული</p>
+        <p className="eyebrow">{BRAND.name} · რჩეული</p>
         {currentDoc.titleImageUrl
           ? <img className="hero-title-image" src={currentDoc.titleImageUrl} alt={currentDoc.title} />
           : !currentDoc.hideHeroTitle && <h1>{currentDoc.title.split('|')[0].trim()}</h1>}

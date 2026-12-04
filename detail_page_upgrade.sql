@@ -1,4 +1,4 @@
--- Studio Prisma detail pages — safe to run more than once in Supabase SQL Editor.
+-- DocStream detail pages — safe to run more than once in Supabase SQL Editor.
 
 ALTER TABLE public.movies
   ADD COLUMN IF NOT EXISTS title_image_url TEXT,

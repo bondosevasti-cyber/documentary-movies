@@ -1,3 +1,4 @@
+import { BRAND } from '../../brand';
 import { Bookmark, ChevronDown, Clapperboard, Clock, Compass, Film, House, Moon, Search, Sun, Tv, FileText, UserRound, Video } from 'lucide-react';
 import type { ActiveNavTab } from '../types';
 
@@ -20,7 +21,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
   return (
     <>
       <header className={`os-nav ${scrolled ? 'is-scrolled' : ''}`}>
-        <button type="button" className="cinema-brand" onClick={() => onSelect('Home')} aria-label="სტუდია პრიზმა — მთავარი">
+        <button type="button" className="cinema-brand" onClick={() => onSelect('Home')} aria-label={`${BRAND.name} — მთავარი`}>
           <Clapperboard size={20} />
         </button>
         <nav aria-label="მთავარი ნავიგაცია">
