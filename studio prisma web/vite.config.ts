@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {readFileSync, readdirSync} from 'node:fs';
 import {defineConfig, type Plugin} from 'vite';
+import {prismaSeoPlugin} from './seo/plugin';
 
 // Keep the existing players, article reader and local images available in dev and builds.
 function legacyAssets(): Plugin {
@@ -35,7 +36,7 @@ function legacyAssets(): Plugin {
 
 export default defineConfig(() => {
   return {
-    plugins: [legacyAssets(), react(), tailwindcss()],
+    plugins: [legacyAssets(), prismaSeoPlugin(__dirname), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

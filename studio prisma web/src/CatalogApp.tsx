@@ -155,6 +155,7 @@ export default function CatalogApp() {
   return (
     <div className={`cinema-app ${darkMode ? '' : 'cinema-soft'}`}>
       <AppHeader active={activeTab} scrolled={scrolled || !browsing} dark={darkMode} onSelect={selectTab} onSearch={() => setSearchOpen(true)} onToggleTheme={() => setDarkMode(value => !value)} />
+      <h1 className="sr-only">სტუდია პრიზმა — დოკუმენტური ფილმები, სერიალები და ვიდეოები ქართულად</h1>
       <main>
         {loading ? <CatalogSkeleton /> : error ? (
           <div className="cinema-status" role="alert">{error}<button type="button" onClick={() => setRetry(value => value + 1)}>ხელახლა ცდა</button></div>
@@ -214,7 +215,7 @@ export default function CatalogApp() {
       </main>
       <footer className="cinema-footer">
         <div><div className="footer-brand"><Clapperboard size={18} /> სტუდია პრიზმა</div><p>სხვა კუთხით დანახული სამყარო.</p></div>
-        <nav><a href="/about.html">ჩვენ შესახებ</a><a href="/privacy.html">კონფიდენციალურობა</a><a href="/terms.html">სარგებლობის წესები</a></nav>
+        <nav><a href="/films/">ფილმები</a><a href="/series/">სერიალები</a><a href="/about.html">ჩვენ შესახებ</a><a href="/privacy.html">კონფიდენციალურობა</a><a href="/terms.html">სარგებლობის წესები</a></nav>
         <p className="footer-note">ფილმები, ვიდეოები და სტატიები — ერთ სივრცეში.</p>
       </footer>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={visit} />

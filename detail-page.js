@@ -124,7 +124,10 @@
     byId('detail-poster').src = poster;
     byId('detail-poster').alt = title;
     byId('detail-title').textContent = title;
-    byId('detail-title').hidden = Boolean(titleArt);
+    // Keep the real title text inside the <h1> even when title art replaces it
+    // visually, so the heading keeps a machine-readable name.
+    byId('detail-title').hidden = false;
+    byId('detail-title').classList.toggle('movie-sr', Boolean(titleArt));
     if (titleArt) { byId('detail-title-art').src = titleArt; byId('detail-title-art').alt = title; byId('detail-title-art').hidden = false; }
     byId('detail-year').textContent = value(row, 'release_year') || '—';
     byId('detail-duration').textContent = value(row, 'duration') || '—';
@@ -183,7 +186,8 @@
     byId('detail-backdrop').style.backgroundImage = backdropStyle;
     byId('movie-ambient').style.backgroundImage = backdropStyle;
     byId('detail-title').textContent = title;
-    byId('detail-title').hidden = Boolean(art);
+    byId('detail-title').hidden = false;
+    byId('detail-title').classList.toggle('movie-sr', Boolean(art));
     if (art) { const image = byId('detail-title-art'); image.src = art; image.alt = title; image.hidden = false; }
 
     const isSeries = row.content_type === 'series';
@@ -342,6 +346,29 @@
     window.lucide?.createIcons();
   }
 
+  function setMeta(selector, name, content) {
+    if (!content) return;
+    let element = document.head.querySelector(selector);
+    if (!element) { element = document.createElement('meta'); document.head.append(element); }
+    element.setAttribute(name, content);
+  }
+
+  // The legacy ?id= pages stay live, but they point search engines at the
+  // crawlable /film/<slug>/ page generated at build time.
+  function applyCanonical(row) {
+    const site = window.__SEO_SITE_URL__ || location.origin;
+    const target = body.dataset.canonical || (window.__SEO_PATHS__ || {})[row.id];
+    if (!target) return;
+    const url = /^https?:/.test(target) ? target : `${site}${target}`;
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.append(canonical); }
+    canonical.setAttribute('href', url);
+    setMeta('meta[property="og:url"]', 'property', url);
+    setMeta('meta[property="og:title"]', 'property', document.title);
+    setMeta('meta[property="og:description"]', 'property', value(row, 'description') || document.title);
+    setMeta('meta[property="og:image"]', 'property', value(row, 'cover_url', 'card_url', 'poster_url'));
+  }
+
   function render(row) {
     const title = value(row, 'title');
     currentRow = row;
@@ -354,8 +381,14 @@
     else renderLegacyDetail(row);
     byId('watch-button').disabled = false;
     byId('watch-label').textContent = episodes.length ? 'ეპიზოდების ყურება' : cinema ? 'ყურება' : `${kind}ს ყურება`;
-    document.title = `${title} — სტუდია პრიზმა`;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', value(row, 'description') || title);
+    // Build-time pages already ship a better, longer title/description; only
+    // the legacy ?id= pages need the client-side rewrite.
+    if (!body.dataset.canonical) {
+      const seoTitle = String(title).split('|')[0].trim();
+      document.title = `${seoTitle} ქართულად — სტუდია პრიზმა`;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', value(row, 'description') || seoTitle);
+    }
+    applyCanonical(row);
     if (!cinema) {
       const saved = readList('prisma-detail-saved');
       byId('save-button').classList.toggle('active', saved.includes(row.id));
@@ -394,8 +427,8 @@
 
   function chosenEpisode(items) {
     const params = new URLSearchParams(location.search);
-    const season = Number(params.get('season'));
-    const episode = Number(params.get('episode'));
+    const season = Number(body.dataset.season || params.get('season'));
+    const episode = Number(body.dataset.episode || params.get('episode'));
     return items.find(item => item.season === season && item.episode === episode)
       || items.find(item => item.video_url)
       || items[0]
@@ -463,7 +496,7 @@
   }
 
   async function load() {
-    const id = new URLSearchParams(location.search).get('id');
+    const id = body.dataset.movieId || new URLSearchParams(location.search).get('id');
     if (!id) { byId('detail-status').textContent = `${kind} ვერ მოიძებნა.`; return; }
     const { data, error } = await _supabase.from(table).select('*').eq('id', id).single();
     if (error || !data) { byId('detail-status').textContent = `${kind} ვერ მოიძებნა.`; return; }

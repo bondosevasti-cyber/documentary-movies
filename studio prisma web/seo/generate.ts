@@ -1,0 +1,1040 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Build-time technical SEO generator for docstream.live.
+ *
+ * The production site is a Vite SPA plus the legacy client-rendered detail
+ * pages (watch_movie.html?id=...). Neither contains indexable content in the
+ * initial HTML. This module reads the public Supabase catalog at build time and
+ * emits, into dist/:
+ *
+ *   /film/<slug>/                     crawlable movie page (Georgian + English)
+ *   /series/<slug>/                   crawlable series page
+ *   /series/<slug>/season-n/episode-m crawlable episode page with real player
+ *   /films/  /series/                 crawl hubs for internal linking
+ *   /sitemap.xml  /video-sitemap.xml  /robots.txt
+ *   /seo-paths.js                     id -> canonical path map for legacy pages
+ *
+ * Everything is derived from the database, so new titles are covered on the
+ * next build without code changes. Nothing is invented: years, durations,
+ * descriptions, cast and upload dates come straight from the rows.
+ */
+
+export const SITE_URL = (process.env.SEO_SITE_URL || 'https://www.docstream.live').replace(/\/+$/, '');
+const SITE_NAME = 'სტუდია პრიზმა';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/images/official_badge.png`;
+const BRAND_LOGO = `${SITE_URL}/images/logo/prisma-mark.svg`;
+
+/* ------------------------------------------------------------------ text ---- */
+
+const GEORGIAN_MAP: Record<string, string> = {
+  ა: 'a', ბ: 'b', გ: 'g', დ: 'd', ე: 'e', ვ: 'v', ზ: 'z', თ: 't', ი: 'i', კ: 'k',
+  ლ: 'l', მ: 'm', ნ: 'n', ო: 'o', პ: 'p', ჟ: 'zh', რ: 'r', ს: 's', ტ: 't', უ: 'u',
+  ფ: 'f', ქ: 'k', ღ: 'gh', ყ: 'q', შ: 'sh', ჩ: 'ch', ც: 'ts', ძ: 'dz', წ: 'ts',
+  ჭ: 'ch', ხ: 'kh', ჯ: 'j', ჰ: 'h',
+};
+
+function transliterate(input: string): string {
+  return Array.from(input).map(char => GEORGIAN_MAP[char] ?? char).join('');
+}
+
+export function slugify(input: string): string {
+  const ascii = transliterate(String(input || ''))
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return ascii
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 90)
+    .replace(/-+$/g, '');
+}
+
+function clean(value: unknown): string {
+  return String(value ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncate(text: string, max: number): string {
+  const value = clean(text);
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:—-]+$/, '')}…`;
+}
+
+function esc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function xmlEsc(value: unknown): string {
+  return esc(value).replace(/&apos;/g, "'");
+}
+
+function jsonLdNode(data: unknown): string {
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
+function isoDate(value: unknown): string {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function dateOnly(value: unknown): string {
+  const iso = isoDate(value);
+  return iso ? iso.slice(0, 10) : '';
+}
+
+/** "1h 31m" -> "PT1H31M" so Movie/TVSeries duration stays valid ISO 8601. */
+function isoDuration(value: unknown): string {
+  const raw = clean(value).toLowerCase();
+  if (!raw) return '';
+  const hours = raw.match(/(\d+)\s*h/);
+  const minutes = raw.match(/(\d+)\s*m/);
+  const seconds = raw.match(/(\d+)\s*s/);
+  const total = {
+    h: hours ? Number(hours[1]) : 0,
+    m: minutes ? Number(minutes[1]) : 0,
+    s: seconds ? Number(seconds[1]) : 0,
+  };
+  if (!total.h && !total.m && !total.s) return '';
+  return `PT${total.h ? `${total.h}H` : ''}${total.m ? `${total.m}M` : ''}${total.s ? `${total.s}S` : ''}`;
+}
+
+/** Titles are stored as "ქართული | English" (or English only). */
+function splitTitle(raw: unknown): { ka: string; en: string } {
+  const whole = clean(raw);
+  const parts = whole.split('|').map(part => clean(part)).filter(Boolean);
+  const ka = parts[0] || whole;
+  const en = parts.slice(1).find(part => /[A-Za-z]/.test(part) && !/ქართულად/i.test(part)) || '';
+  return { ka, en };
+}
+
+function splitList(raw: unknown): string[] {
+  return clean(raw)
+    .split(/\s*(?:\||,|\n)\s*/)
+    .map(part => part.trim())
+    .filter(Boolean);
+}
+
+function rumbleEmbed(raw: unknown): string {
+  let input = clean(raw);
+  if (!input) return '';
+  const iframe = input.match(/src=["']([^"']+)["']/i);
+  if (iframe) input = iframe[1];
+  if (input.includes('rumble.com/embed/')) return input.startsWith('http') ? input : `https://${input.replace(/^[/:]+/, '')}`;
+  const match = input.match(/(?:rumble\.com\/v|(?:\/|^)v)([a-zA-Z0-9]+)/i);
+  const id = match?.[1] || (/^[a-zA-Z0-9]+$/.test(input) ? input : '');
+  return id ? `https://rumble.com/embed/${id}/?pub=4p1avk&api=1` : (/^https?:\/\//.test(input) ? input : '');
+}
+
+/* ------------------------------------------------------------------ model --- */
+
+type Row = Record<string, any>;
+
+interface Episode {
+  season: number;
+  number: number;
+  title: string;
+  description: string;
+  videoUrl: string;
+  /** Only set when the episode data itself carries a publication date. */
+  publishedAt: string;
+  path: string;
+  indexable: boolean;
+}
+
+interface Media {
+  id: string;
+  kind: 'movie' | 'series';
+  row: Row;
+  titleKa: string;
+  titleEn: string;
+  slug: string;
+  path: string;
+  url: string;
+  description: string;
+  metaDescription: string;
+  image: string;
+  backdrop: string;
+  genres: string[];
+  year: string;
+  duration: string;
+  comingSoon: boolean;
+  video: string;
+  episodes: Episode[];
+  createdAt: string;
+  /** Date this title was published on docstream.live (never a guessed value). */
+  publishedAt: string;
+}
+
+/**
+ * Publication date of a video, taken only from fields that actually describe
+ * publication. `created_at` is the row's insertion time on this site, which is
+ * a truthful "uploaded to docstream.live" date for a title, but it is NOT the
+ * upload date of every episode inside a series, so episodes never inherit it.
+ */
+function publicationDate(source: Record<string, any> | null | undefined): string {
+  if (!source) return '';
+  for (const field of ['published_at', 'published_date', 'publish_date', 'upload_date', 'date_published']) {
+    const iso = isoDate(source[field]);
+    if (iso) return iso;
+  }
+  return '';
+}
+
+function readLegacyConfig(projectDir: string): { url: string; key: string } {
+  const file = path.resolve(projectDir, '..', 'supabase-config.js');
+  const source = readFileSync(file, 'utf8');
+  const url = source.match(/SUPABASE_URL\s*=\s*'([^']+)'/)?.[1] || '';
+  const key = source.match(/SUPABASE_KEY\s*=\s*'([^']+)'/)?.[1] || '';
+  return { url, key };
+}
+
+async function fetchMovies(projectDir: string): Promise<Row[]> {
+  const { url, key } = readLegacyConfig(projectDir);
+  if (!url || !key) throw new Error('Supabase public configuration was not found in supabase-config.js');
+  let lastError: unknown = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(`${url}/rest/v1/movies?select=*&order=created_at.desc`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!response.ok) throw new Error(`Supabase responded ${response.status} ${response.statusText}`);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Unexpected Supabase payload for movies');
+      return rows;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+/**
+ * Slug lock: once a title has a URL it keeps it, even if the title is edited
+ * later. Without this a rename would silently break already-indexed URLs.
+ */
+function readSlugLock(projectDir: string): Record<string, string> {
+  try {
+    const parsed = JSON.parse(readFileSync(path.resolve(projectDir, 'seo', 'slugs.json'), 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSlugLock(projectDir: string, lock: Record<string, string>): number {
+  const file = path.resolve(projectDir, 'seo', 'slugs.json');
+  let previous = '';
+  try { previous = readFileSync(file, 'utf8'); } catch { /* first build */ }
+  const next = `${JSON.stringify(Object.fromEntries(Object.entries(lock).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`;
+  if (next === previous) return 0;
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, next, 'utf8');
+  const before = Object.keys(previous ? JSON.parse(previous) : {}).length;
+  return Math.max(0, Object.keys(lock).length - before);
+}
+
+function metaDescriptionFor(media: Media): string {
+  const base = truncate(media.description, 150);
+  const suffix = media.kind === 'series'
+    ? `${media.titleKa} — სერიალი ქართულად, ყურება ონლაინ.`
+    : `${media.titleKa} — ფილმი ქართულად, ყურება ონლაინ.`;
+  return base.length >= 80 ? base : truncate(`${base} ${suffix}`, 158);
+}
+
+function buildCatalog(rows: Row[], lock: Record<string, string>): Media[] {
+  const used = new Set<string>();
+  return rows
+    .filter(row => row && row.id && clean(row.title))
+    // Drafts and private rows must never reach a public sitemap.
+    .filter(row => row.is_published !== false
+      && row.is_draft !== true
+      && row.is_private !== true
+      && !['draft', 'private', 'unpublished', 'archived'].includes(String(row.status || '').toLowerCase()))
+    .map(row => {
+      const kind: 'movie' | 'series' = row.content_type === 'series' ? 'series' : 'movie';
+      const { ka, en } = splitTitle(row.title);
+      const original = clean(row.original_title);
+      const titleEn = en || (original && !/[\u10A0-\u10FF]/.test(original) ? original : '');
+      const preferred = clean(row.slug) || lock[String(row.id)] || '';
+      const base = preferred
+        ? slugify(preferred)
+        : [slugify(ka), slugify(titleEn)].filter(Boolean).filter((part, index, all) => all.indexOf(part) === index).join('-');
+      let slug = base || `title-${String(row.id).slice(0, 8)}`;
+      if (used.has(slug)) slug = `${slug}-${String(row.id).slice(0, 8)}`;
+      used.add(slug);
+
+      const path_ = `/${kind === 'series' ? 'series' : 'film'}/${slug}/`;
+      const image = clean(row.cover_url || row.card_url || row.poster_url);
+      const episodes: Episode[] = [];
+      if (kind === 'series' && Array.isArray(row.seasons)) {
+        const seen = new Set<string>();
+        for (const season of row.seasons) {
+          const seasonNumber = Number(season?.number);
+          if (!Number.isFinite(seasonNumber)) continue;
+          for (const episode of season?.episodes || []) {
+            const episodeNumber = Number(episode?.number);
+            if (!Number.isFinite(episodeNumber)) continue;
+            const key = `${seasonNumber}-${episodeNumber}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const videoUrl = rumbleEmbed(episode?.video_url);
+            const description = clean(episode?.description);
+            const title = clean(episode?.title) || `ეპიზოდი ${episodeNumber}`;
+            episodes.push({
+              season: seasonNumber,
+              number: episodeNumber,
+              title,
+              description,
+              videoUrl,
+              publishedAt: publicationDate(episode),
+              path: `/series/${slug}/season-${seasonNumber}/episode-${episodeNumber}/`,
+              indexable: Boolean(videoUrl || description),
+            });
+          }
+        }
+        episodes.sort((a, b) => a.season - b.season || a.number - b.number);
+      }
+
+      const media: Media = {
+        id: String(row.id),
+        kind,
+        row,
+        titleKa: ka,
+        titleEn,
+        slug,
+        path: path_,
+        url: `${SITE_URL}${path_}`,
+        description: clean(row.description),
+        metaDescription: '',
+        image: image || DEFAULT_OG_IMAGE,
+        backdrop: clean(row.cover_url || image || DEFAULT_OG_IMAGE),
+        genres: splitList(row.genre || row.category).slice(0, 6),
+        year: clean(row.release_year),
+        duration: clean(row.duration),
+        comingSoon: row.is_coming_soon === true,
+        video: rumbleEmbed(row.video_id),
+        episodes,
+        createdAt: isoDate(row.created_at),
+        publishedAt: publicationDate(row) || isoDate(row.created_at),
+      };
+      media.metaDescription = metaDescriptionFor(media);
+      return media;
+    });
+}
+
+/* ------------------------------------------------------------------- head --- */
+
+interface HeadOptions {
+  title: string;
+  description: string;
+  canonical: string;
+  image: string;
+  imageAlt: string;
+  ogType: string;
+  robots: string;
+  json?: unknown;
+  extra?: string;
+}
+
+function renderHead(options: HeadOptions): string {
+  const tags = [
+    `<title>${esc(options.title)}</title>`,
+    `<meta name="description" content="${esc(options.description)}">`,
+    `<meta name="robots" content="${esc(options.robots)}">`,
+    `<link rel="canonical" href="${esc(options.canonical)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:locale" content="ka_GE">`,
+    `<meta property="og:type" content="${esc(options.ogType)}">`,
+    `<meta property="og:title" content="${esc(options.title)}">`,
+    `<meta property="og:description" content="${esc(options.description)}">`,
+    `<meta property="og:url" content="${esc(options.canonical)}">`,
+    `<meta property="og:image" content="${esc(options.image)}">`,
+    `<meta property="og:image:alt" content="${esc(options.imageAlt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(options.title)}">`,
+    `<meta name="twitter:description" content="${esc(options.description)}">`,
+    `<meta name="twitter:image" content="${esc(options.image)}">`,
+    `<link rel="icon" type="image/svg+xml" href="/images/logo/prisma-mark.svg">`,
+    `<link rel="preconnect" href="https://azrthnztbdenebqygcmp.supabase.co" crossorigin>`,
+  ];
+  if (options.extra) tags.push(options.extra);
+  if (options.json) tags.push(jsonLdNode(options.json));
+  return tags.join('\n  ');
+}
+
+const ORG_ID = `${SITE_URL}/#organization`;
+const SITE_ID = `${SITE_URL}/#website`;
+
+function organizationNode() {
+  return {
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: { '@type': 'ImageObject', url: BRAND_LOGO },
+  };
+}
+
+function websiteNode() {
+  return {
+    '@type': 'WebSite',
+    '@id': SITE_ID,
+    name: `${SITE_NAME} — ფილმები და სერიალები ქართულად`,
+    url: `${SITE_URL}/`,
+    inLanguage: 'ka',
+    publisher: { '@id': ORG_ID },
+  };
+}
+
+interface Crumb {
+  name: string;
+  url: string;
+}
+
+function breadcrumbNode(crumbs: Crumb[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${crumbs[crumbs.length - 1].url}#breadcrumb`,
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+function mediaCrumbs(media: Media): Crumb[] {
+  const hub = media.kind === 'series' ? '/series/' : '/films/';
+  return [
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: media.kind === 'series' ? 'სერიალები' : 'ფილმები', url: `${SITE_URL}${hub}` },
+    { name: media.titleKa, url: media.url },
+  ];
+}
+
+function hasGeorgian(text: string): boolean {
+  return /[\u10A0-\u10FF]/.test(text);
+}
+
+/** cast_members is one person per line, sometimes "Name — Role". */
+function personList(raw: unknown) {
+  const names = String(raw ?? '')
+    .split(/\n/)
+    .map(entry => clean(String(entry).split(/\s+[—–]\s+|\s+-\s+/)[0]))
+    .filter(Boolean);
+  return names.slice(0, 12).map(name => ({ '@type': 'Person', name }));
+}
+
+function mediaJsonLd(media: Media) {
+  const graph: any[] = [organizationNode(), websiteNode(), breadcrumbNode(mediaCrumbs(media))];
+  const duration = isoDuration(media.duration);
+  const common: Record<string, any> = {
+    '@type': media.kind === 'series' ? 'TVSeries' : 'Movie',
+    '@id': `${media.url}#${media.kind}`,
+    name: media.titleKa,
+    description: media.description || media.metaDescription,
+    url: media.url,
+    image: Array.from(new Set([media.image, media.backdrop].filter(Boolean))),
+    inLanguage: 'ka',
+    genre: media.genres.length ? media.genres : undefined,
+    datePublished: /^\d{4}$/.test(media.year) ? media.year : undefined,
+    publisher: { '@id': ORG_ID },
+    ...(media.titleEn && media.titleEn !== media.titleKa ? { alternateName: media.titleEn } : {}),
+    ...(duration ? { duration } : {}),
+  };
+  if (media.row.director_name) {
+    const directors = personList(media.row.director_name);
+    common.director = directors.length === 1 ? directors[0] : directors;
+  }
+  const actors = personList(media.row.cast_members);
+  if (actors.length) common.actor = actors;
+  if (media.row.production_companies) {
+    const companies = splitList(media.row.production_companies);
+    if (companies.length) common.productionCompany = companies.map(name => ({ '@type': 'Organization', name }));
+  }
+  const rating = Number(media.row.rating);
+  const votes = Number(media.row.vote_count);
+  if (rating > 0 && votes > 0) {
+    common.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: rating,
+      ratingCount: votes,
+      bestRating: 10,
+      worstRating: 1,
+    };
+  }
+  if (media.kind === 'series') {
+    const seasons = Array.from(new Set(media.episodes.map(episode => episode.season)));
+    if (seasons.length) common.numberOfSeasons = seasons.length;
+    if (media.episodes.length) common.numberOfEpisodes = media.episodes.length;
+    if (media.episodes.length) {
+      common.episode = media.episodes.filter(episode => episode.indexable).map(episode => ({
+        '@type': 'TVEpisode',
+        '@id': `${SITE_URL}${episode.path}#episode`,
+        name: episode.title,
+        url: `${SITE_URL}${episode.path}`,
+        episodeNumber: episode.number,
+        partOfSeason: { '@type': 'TVSeason', seasonNumber: episode.season },
+      }));
+    }
+  }
+  graph.push(common);
+
+  // A series page never carries a show-level VideoObject: its `video_id` is one
+  // episode's player, so claiming it for the whole show would be inaccurate.
+  if (media.video && !media.comingSoon && media.kind === 'movie' && media.publishedAt) {
+    graph.push({
+      '@type': 'VideoObject',
+      '@id': `${media.url}#video`,
+      name: media.titleKa,
+      description: media.description || media.metaDescription,
+      thumbnailUrl: [media.image],
+      uploadDate: media.publishedAt,
+      embedUrl: media.video,
+      url: media.url,
+      inLanguage: 'ka',
+      ...(duration ? { duration } : {}),
+      publisher: { '@id': ORG_ID },
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function episodeJsonLd(media: Media, episode: Episode) {
+  const url = `${SITE_URL}${episode.path}`;
+  const crumbs: Crumb[] = [
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: 'სერიალები', url: `${SITE_URL}/series/` },
+    { name: media.titleKa, url: media.url },
+    { name: `სეზონი ${episode.season} · ეპიზოდი ${episode.number}`, url },
+  ];
+  const description = episode.description
+    || `${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`;
+  // Only assert a language when the episode text actually is that language.
+  const language = hasGeorgian(`${episode.title} ${episode.description}`) ? 'ka' : '';
+  const graph: any[] = [
+    organizationNode(),
+    websiteNode(),
+    breadcrumbNode(crumbs),
+    {
+      '@type': 'TVEpisode',
+      '@id': `${url}#episode`,
+      name: episode.title,
+      description,
+      url,
+      ...(language ? { inLanguage: language } : {}),
+      episodeNumber: episode.number,
+      partOfSeason: { '@type': 'TVSeason', seasonNumber: episode.season, name: `სეზონი ${episode.season}` },
+      partOfSeries: {
+        '@type': 'TVSeries',
+        '@id': `${media.url}#series`,
+        name: media.titleKa,
+        url: media.url,
+        ...(media.titleEn && media.titleEn !== media.titleKa ? { alternateName: media.titleEn } : {}),
+      },
+      ...(media.image ? { image: [media.image] } : {}),
+      publisher: { '@id': ORG_ID },
+    },
+  ];
+  // uploadDate is required by Google and must be the video's own publication
+  // date. Episodes have no such field in the database, so we omit the video
+  // node rather than inserting the series' creation timestamp.
+  if (episode.videoUrl && episode.publishedAt) {
+    graph.push({
+      '@type': 'VideoObject',
+      '@id': `${url}#video`,
+      name: `${episode.title} — ${media.titleKa} (სეზონი ${episode.season}, ეპიზოდი ${episode.number})`,
+      description,
+      thumbnailUrl: [media.image],
+      uploadDate: episode.publishedAt,
+      embedUrl: episode.videoUrl,
+      url,
+      ...(language ? { inLanguage: language } : {}),
+      publisher: { '@id': ORG_ID },
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+/* ------------------------------------------------------------------ markup --- */
+
+const SHARED_CSS = `
+  .seo-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#a9adb8;margin:0 0 18px}
+  .seo-crumbs a{color:#d9dbe2;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+  .seo-crumbs a:hover{color:#fff;border-color:currentColor}
+  .seo-crumbs span[aria-hidden]{opacity:.45}
+  .seo-player{margin:0 0 42px;border:1px solid #fff2;border-radius:16px;overflow:hidden;background:#000}
+  .seo-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+  .seo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
+  .seo-episode-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 22px;margin:0;padding:0;list-style:none}
+  .seo-episode-list a{display:block;padding:8px 0;color:#e7e8ee;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+  .seo-episode-list a:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+  .seo-episode-list small{color:#9aa0ad;margin-right:8px;font-size:12px}
+  .seo-lead{color:#c9ccd5;max-width:760px;margin:0 0 28px;line-height:1.7}
+`;
+
+function crumbsHtml(crumbs: Crumb[], currentIndex = crumbs.length - 1): string {
+  const items = crumbs.map((crumb, index) => (
+    index === currentIndex
+      ? `<span aria-current="page">${esc(crumb.name)}</span>`
+      : `<a href="${esc(crumb.url.replace(SITE_URL, '') || '/')}">${esc(crumb.name)}</a>`
+  ));
+  return `<nav class="seo-crumbs" aria-label="ნავიგაცია">${items.join('<span aria-hidden="true">/</span>')}</nav>`;
+}
+
+function headerHtml(): string {
+  return `<header class="detail-header os-nav">
+  <a class="cinema-brand" href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><i data-lucide="clapperboard"></i></a>
+  <nav aria-label="მთავარი ნავიგაცია">
+    <a href="/"><i data-lucide="house"></i><span>მთავარი</span></a>
+    <a href="/films/"><i data-lucide="film"></i><span>ფილმები</span></a>
+    <a href="/series/"><i data-lucide="tv"></i><span>სერიალები</span></a>
+    <a href="/?section=Videos"><i data-lucide="video"></i><span>ვიდეოები</span></a>
+    <a href="/?section=Articles"><i data-lucide="file-text"></i><span>სტატიები</span></a>
+  </nav>
+</header>
+<nav class="os-mobile-nav" aria-label="მობილური ნავიგაცია">
+  <a href="/" aria-label="მთავარი"><i data-lucide="house"></i></a>
+  <a href="/films/" aria-label="ფილმები"><i data-lucide="film"></i></a>
+  <a href="/series/" aria-label="სერიალები"><i data-lucide="tv"></i></a>
+  <a href="/?section=Videos" aria-label="ვიდეოები"><i data-lucide="video"></i></a>
+  <a href="/?section=Articles" aria-label="სტატიები"><i data-lucide="file-text"></i></a>
+</nav>`;
+}
+
+function footerHtml(): string {
+  return `<footer class="movie-footer">
+  <a href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><i data-lucide="clapperboard"></i> ${esc(SITE_NAME)}</a>
+  <nav aria-label="საინფორმაციო ბმულები">
+    <a href="/films/">ფილმები</a>
+    <a href="/series/">სერიალები</a>
+    <a href="/about.html">ჩვენ შესახებ</a>
+    <a href="/privacy.html">კონფიდენციალურობა</a>
+    <a href="/terms.html">წესები</a>
+  </nav>
+</footer>`;
+}
+
+function documentHtml(options: {
+  head: string;
+  bodyClass: string;
+  body: string;
+  scripts?: string;
+}): string {
+  return `<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  ${options.head}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/detail-page.css">
+  <link rel="stylesheet" href="/watch-player.css">
+  <link rel="stylesheet" href="/cinema-shell.css">
+  <style>${SHARED_CSS}</style>
+</head>
+<body class="${options.bodyClass}">
+${options.body}
+<script src="https://unpkg.com/lucide@latest" defer onload="window.lucide&&window.lucide.createIcons()"></script>
+${options.scripts || ''}
+</body>
+</html>
+`;
+}
+
+/* --------------------------------------------------------- legacy shell ---- */
+
+function swap(html: string, from: string, to: string, label: string): string {
+  if (!html.includes(from)) {
+    console.warn(`[seo] template marker not found (${label}); skipping`);
+    return html;
+  }
+  return html.replace(from, to);
+}
+
+function filmPage(media: Media, shell: string): string {
+  const typeLabel = media.kind === 'series' ? 'სერიალი' : 'ფილმი';
+  const titleTag = `${media.titleKa} ქართულად — ${typeLabel} ონლაინ | ${SITE_NAME}`;
+  const kicker = [typeLabel, media.year, media.duration, clean(media.row.content_rating)].filter(Boolean).join(' · ');
+  const head = renderHead({
+    title: titleTag,
+    description: media.metaDescription,
+    canonical: media.url,
+    image: media.image,
+    imageAlt: media.titleKa,
+    ogType: media.kind === 'series' ? 'video.tv_show' : 'video.movie',
+    robots: 'index,follow,max-image-preview:large,max-video-preview:-1',
+    json: mediaJsonLd(media),
+  });
+
+  let html = shell;
+  html = swap(html, '<title>ფილმი — სტუდია პრიზმა</title>', '', 'title');
+  html = swap(html, '<meta name="description" content="ფილმის დეტალური გვერდი">', '', 'description');
+  html = swap(html, '</head>', `${head}\n</head>`, 'head');
+  html = swap(html, '<link rel="stylesheet" href="detail-page.css"><link rel="stylesheet" href="watch-player.css">',
+    '<link rel="stylesheet" href="/detail-page.css"><link rel="stylesheet" href="/watch-player.css">', 'css');
+  html = swap(html, '<link rel="stylesheet" href="cinema-shell.css">', '<link rel="stylesheet" href="/cinema-shell.css">', 'cinema css');
+  html = swap(html, '<link rel="icon" href="images/logo/prisma-mark.svg">', '', 'icon');
+  html = swap(html, '<body class="detail-body cinema-detail" data-table="movies" data-video-field="video_id">',
+    `<body class="detail-body cinema-detail" data-table="movies" data-video-field="video_id" data-movie-id="${esc(media.id)}" data-canonical="${esc(media.path)}">`, 'body');
+  html = swap(html, '<div class="detail-status" id="detail-status" role="status">იტვირთება…</div>',
+    '<div class="detail-status" id="detail-status" role="status" hidden></div>', 'status');
+  html = swap(html, '<main class="detail-shell" id="detail-content" hidden>',
+    `<main class="detail-shell" id="detail-content">${crumbsHtml(mediaCrumbs(media))}`, 'content');
+  html = swap(html, '<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"></div>',
+    `<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true" style="background-image:url('${esc(media.backdrop).replace(/'/g, '%27')}')"></div>`, 'backdrop');
+  html = swap(html, '<span id="movie-kicker"></span>', `<span id="movie-kicker">${esc(kicker)}</span>`, 'kicker');
+  html = swap(html, '<span id="detail-title"></span>', `<span id="detail-title">${esc(media.titleKa)}</span>`, 'h1');
+  html = swap(html, '<div class="detail-genres" id="detail-genres"></div>',
+    `<div class="detail-genres" id="detail-genres">${media.genres.map(genre => `<span>${esc(genre)}</span>`).join('')}</div>`, 'genres');
+  html = swap(html, '<p class="detail-description" id="detail-description"></p>',
+    `<p class="detail-description" id="detail-description">${esc(media.description || media.metaDescription)}</p>`, 'description');
+  html = swap(html, '<aside class="movie-preview" id="movie-preview" hidden></aside>',
+    `<aside class="movie-preview" id="movie-preview"><div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.titleKa)} — პოსტერი" decoding="async" fetchpriority="high"></div></aside>`, 'preview');
+  html = swap(html, '<div id="movie-sections"></div>', '<div id="movie-sections"></div>', 'sections');
+  html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
+    `${media.kind === 'series' ? episodeIndexHtml(media) : ''}\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+  html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
+    '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
+  return html;
+}
+
+function episodeIndexHtml(media: Media): string {
+  const indexable = media.episodes.filter(episode => episode.indexable);
+  if (!indexable.length) return '';
+  return `<section class="movie-section" aria-labelledby="episode-index-title">
+  <div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები</p><h2 id="episode-index-title">ეპიზოდების სია</h2></div><span class="movie-heading-badge">${indexable.length} ეპიზოდი</span></div>
+  <ul class="seo-episode-list">
+    ${indexable.map(episode => `<li><a href="${esc(episode.path)}"><small>ს${episode.season} · ე${episode.number}</small>${esc(episode.title)}</a></li>`).join('')}
+  </ul>
+</section>`;
+}
+
+function episodePage(media: Media, episode: Episode): string {
+  const titleTag = `${episode.title} — ${media.titleKa}, სეზონი ${episode.season} ეპიზოდი ${episode.number} | ${SITE_NAME}`;
+  const description = episode.description
+    ? truncate(episode.description, 158)
+    : truncate(`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}. უყურეთ ქართულად.`, 158);
+  const url = `${SITE_URL}${episode.path}`;
+  const siblings = media.episodes.filter(item => item.indexable);
+  const position = siblings.findIndex(item => item.path === episode.path);
+  const previous = position > 0 ? siblings[position - 1] : null;
+  const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
+  const crumbs: Crumb[] = [
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: 'სერიალები', url: `${SITE_URL}/series/` },
+    { name: media.titleKa, url: media.url },
+    { name: `სეზონი ${episode.season} · ეპიზოდი ${episode.number}`, url },
+  ];
+  const head = renderHead({
+    title: titleTag,
+    description,
+    canonical: url,
+    image: media.image,
+    imageAlt: `${episode.title} — ${media.titleKa}`,
+    ogType: 'video.episode',
+    robots: episode.indexable ? 'index,follow,max-image-preview:large,max-video-preview:-1' : 'noindex,follow',
+    json: episodeJsonLd(media, episode),
+  });
+  const body = `${headerHtml()}
+<main class="detail-shell">
+  ${crumbsHtml(crumbs)}
+  <section class="movie-hero">
+    <div class="movie-copy">
+      <div class="movie-kicker"><span class="cinema-badge">${esc(SITE_NAME)}</span><span>სერიალი · სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div>
+      <h1 class="detail-title">${esc(episode.title)}</h1>
+      <p class="movie-tagline">${esc(media.titleKa)}</p>
+      <div class="movie-meta"><span>${esc(media.year || '—')}</span>${media.duration ? `<span>${esc(media.duration)}</span>` : ''}</div>
+      <p class="detail-description">${esc(episode.description || description)}</p>
+      <div class="movie-actions">
+        <a class="os-play" href="#player"><i data-lucide="play"></i><span>ყურება</span></a>
+        <a class="os-info" href="${esc(media.path)}">სერიალის გვერდი</a>
+      </div>
+    </div>
+    <aside class="movie-preview">
+      <div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.titleKa)} — პოსტერი" decoding="async" fetchpriority="high"></div>
+    </aside>
+  </section>
+  ${episode.videoUrl
+    ? `<div class="seo-player" id="player"><iframe src="${esc(episode.videoUrl)}" title="${esc(`${episode.title} — ${media.titleKa}`)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+    : '<p class="seo-lead">ამ ეპიზოდის ვიდეო ჯერ არ არის დამატებული. სერიალის გვერდზე დაინახავთ ხელმისაწვდომ ეპიზოდებს.</p>'}
+  <section class="movie-facts" aria-label="ეპიზოდის ინფორმაცია">
+    <dl>
+      <div><dt>სერიალი</dt><dd><a href="${esc(media.path)}">${esc(media.titleKa)}</a></dd></div>
+      <div><dt>სეზონი</dt><dd>${episode.season}</dd></div>
+      <div><dt>ეპიზოდი</dt><dd>${episode.number}</dd></div>
+      ${media.year ? `<div><dt>გამოშვება</dt><dd>${esc(media.year)}</dd></div>` : ''}
+    </dl>
+  </section>
+  ${(previous || next) ? `<nav class="movie-section" aria-label="ეპიზოდების ნავიგაცია"><div class="seo-crumbs">
+    ${previous ? `<a href="${esc(previous.path)}">← ს${previous.season} · ე${previous.number} ${esc(previous.title)}</a>` : ''}
+    ${next ? `<a href="${esc(next.path)}">${esc(next.title)} · ს${next.season} ე${next.number} →</a>` : ''}
+  </div></nav>` : ''}
+  ${footerHtml()}
+</main>`;
+  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
+}
+
+function hubPage(options: {
+  title: string;
+  description: string;
+  path: string;
+  heading: string;
+  lead: string;
+  items: Media[];
+  type: 'movie' | 'series';
+}): string {
+  const url = `${SITE_URL}${options.path}`;
+  const head = renderHead({
+    title: `${options.title} | ${SITE_NAME}`,
+    description: options.description,
+    canonical: url,
+    image: options.items[0]?.image || DEFAULT_OG_IMAGE,
+    imageAlt: options.title,
+    ogType: 'website',
+    robots: 'index,follow,max-image-preview:large',
+    json: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationNode(),
+        websiteNode(),
+        breadcrumbNode([
+          { name: 'მთავარი', url: `${SITE_URL}/` },
+          { name: options.heading, url },
+        ]),
+        {
+          '@type': 'CollectionPage',
+          '@id': `${url}#collection`,
+          name: options.title,
+          description: options.description,
+          url,
+          inLanguage: 'ka',
+          isPartOf: { '@id': SITE_ID },
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: options.items.length,
+            itemListElement: options.items.map((media, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              url: media.url,
+              name: media.titleKa,
+            })),
+          },
+        },
+      ],
+    },
+  });
+  const cards = options.items.map(media => `<a class="movie-related-card" href="${esc(media.path)}">
+      <span class="movie-related-art"><img src="${esc(media.image)}" alt="${esc(media.titleKa)} — პოსტერი" loading="lazy" decoding="async"></span>
+      <strong>${esc(media.titleKa)}</strong>
+      <small>${esc([media.year, options.type === 'series' ? `${media.episodes.length} ეპიზოდი` : media.duration].filter(Boolean).join(' · ') || '—')}</small>
+    </a>`).join('\n    ');
+  const body = `${headerHtml()}
+<main class="detail-shell">
+  ${crumbsHtml([
+    { name: 'მთავარი', url: `${SITE_URL}/` },
+    { name: options.heading, url },
+  ])}
+  <h1 class="detail-title">${esc(options.heading)}</h1>
+  <p class="seo-lead">${esc(options.lead)}</p>
+  <div class="seo-grid">
+    ${cards}
+  </div>
+  ${footerHtml()}
+</main>`;
+  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
+}
+
+/* ------------------------------------------------------------ sitemaps ---- */
+
+function sitemapEntries(media: Media[], staticPages: string[]) {
+  const rows: string[] = [];
+  for (const page of staticPages) {
+    rows.push(`  <url>\n    <loc>${xmlEsc(`${SITE_URL}${page}`)}</loc>\n  </url>`);
+  }
+  for (const item of media) {
+    rows.push(`  <url>
+    <loc>${xmlEsc(item.url)}</loc>${item.createdAt ? `\n    <lastmod>${dateOnly(item.createdAt)}</lastmod>` : ''}
+    <image:image><image:loc>${xmlEsc(item.image)}</image:loc></image:image>
+  </url>`);
+    for (const episode of item.episodes) {
+      if (!episode.indexable) continue;
+      rows.push(`  <url>
+    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>${item.createdAt ? `\n    <lastmod>${dateOnly(item.createdAt)}</lastmod>` : ''}
+  </url>`);
+    }
+  }
+  return rows.join('\n');
+}
+
+function sitemapXml(media: Media[]): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${sitemapEntries(media, ['/', '/films/', '/series/', '/about.html', '/privacy.html', '/terms.html'])}
+</urlset>
+`;
+}
+
+function videoSitemapXml(media: Media[]): string {
+  const rows: string[] = [];
+  for (const item of media) {
+    if (item.video && !item.comingSoon && item.kind === 'movie') {
+      rows.push(`  <url>
+    <loc>${xmlEsc(item.url)}</loc>
+    <video:video>
+      <video:thumbnail_loc>${xmlEsc(item.image)}</video:thumbnail_loc>
+      <video:title>${xmlEsc(truncate(item.titleKa, 100))}</video:title>
+      <video:description>${xmlEsc(truncate(item.description || item.metaDescription, 2048))}</video:description>
+      <video:player_loc>${xmlEsc(item.video)}</video:player_loc>${item.publishedAt ? `
+      <video:publication_date>${xmlEsc(item.publishedAt)}</video:publication_date>` : ''}
+    </video:video>
+  </url>`);
+    }
+    for (const episode of item.episodes) {
+      if (!episode.videoUrl) continue;
+      rows.push(`  <url>
+    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>
+    <video:video>
+      <video:thumbnail_loc>${xmlEsc(item.image)}</video:thumbnail_loc>
+      <video:title>${xmlEsc(truncate(`${episode.title} — ${item.titleKa} (ს${episode.season} ე${episode.number})`, 100))}</video:title>
+      <video:description>${xmlEsc(truncate(episode.description || `${episode.title} — ${item.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}`, 2048))}</video:description>
+      <video:player_loc>${xmlEsc(episode.videoUrl)}</video:player_loc>${episode.publishedAt ? `
+      <video:publication_date>${xmlEsc(episode.publishedAt)}</video:publication_date>` : ''}
+    </video:video>
+  </url>`);
+    }
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${rows.join('\n')}
+</urlset>
+`;
+}
+
+function robotsTxt(): string {
+  return `# robots.txt — ${SITE_NAME}
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin_articles.html
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+Sitemap: ${SITE_URL}/video-sitemap.xml
+`;
+}
+
+function seoPathsJs(media: Media[]): string {
+  const map: Record<string, string> = {};
+  const episodes: Record<string, string> = {};
+  for (const item of media) {
+    map[item.id] = item.path;
+    for (const episode of item.episodes) {
+      if (episode.indexable) episodes[`${item.id}:${episode.season}:${episode.number}`] = episode.path;
+    }
+  }
+  return `/* generated at build time — maps database ids to their canonical URL */\nwindow.__SEO_PATHS__=${JSON.stringify(map)};\nwindow.__SEO_EPISODE_PATHS__=${JSON.stringify(episodes)};\nwindow.__SEO_SITE_URL__=${JSON.stringify(SITE_URL)};\n`;
+}
+
+/* ------------------------------------------------------------------ write --- */
+
+function write(outDir: string, relative: string, contents: string) {
+  const target = path.join(outDir, relative);
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, contents, 'utf8');
+}
+
+export interface GenerateOptions {
+  projectDir: string;
+  outDir: string;
+}
+
+export async function generateSeo({ projectDir, outDir }: GenerateOptions): Promise<void> {
+  const shell = readFileSync(path.resolve(projectDir, '..', 'watch_movie.html'), 'utf8');
+  const lock = readSlugLock(projectDir);
+  let media: Media[] = [];
+  try {
+    media = buildCatalog(await fetchMovies(projectDir), lock);
+  } catch (error) {
+    // A deploy whose sitemap lists nothing is worse than a failed build: Google
+    // would keep reporting "Discovered pages: 0" without anyone noticing.
+    if (process.env.SEO_ALLOW_EMPTY === '1') {
+      console.warn(`[seo] catalog unavailable (${(error as Error).message}); SEO_ALLOW_EMPTY=1 so the build continues without title pages`);
+    } else {
+      throw new Error(`[seo] the catalog could not be read, so no crawlable pages or sitemap could be generated (${(error as Error).message}). Fix Supabase access, or set SEO_ALLOW_EMPTY=1 to deploy an empty sitemap deliberately.`);
+    }
+  }
+  if (!media.length && process.env.SEO_ALLOW_EMPTY !== '1') {
+    throw new Error('[seo] the catalog returned no titles; refusing to deploy an empty sitemap. Set SEO_ALLOW_EMPTY=1 to override.');
+  }
+
+  for (const item of media) {
+    write(outDir, `${item.path.slice(1)}index.html`, filmPage(item, shell));
+    for (const episode of item.episodes) {
+      if (!episode.indexable) continue;
+      write(outDir, `${episode.path.slice(1)}index.html`, episodePage(item, episode));
+    }
+  }
+
+  const movies = media.filter(item => item.kind === 'movie');
+  const series = media.filter(item => item.kind === 'series');
+
+  write(outDir, 'films/index.html', hubPage({
+    title: 'ფილმები ქართულად — სრული კატალოგი',
+    description: 'დოკუმენტური და სამეცნიერო ფილმები ქართული გახმოვანებით: აღწერები, გამოშვების წლები და ყურება ონლაინ.',
+    path: '/films/',
+    heading: 'ფილმები ქართულად',
+    lead: `სტუდია პრიზმას კატალოგში ${movies.length} ფილმია. ყველა ფილმს აქვს საკუთარი გვერდი აღწერით, ჟანრებითა და უშუალო ყურების ღილაკით.`,
+    items: movies,
+    type: 'movie',
+  }));
+
+  write(outDir, 'series/index.html', hubPage({
+    title: 'სერიალები ქართულად — სეზონები და ეპიზოდები',
+    description: 'სერიალები ქართული გახმოვანებით, სეზონებისა და ეპიზოდების სრული სიით. ყურება ონლაინ სტუდია პრიზმაზე.',
+    path: '/series/',
+    heading: 'სერიალები ქართულად',
+    lead: `კატალოგში ${series.length} სერიალია. თითოეულ სერიალს აქვს საკუთარი გვერდი, ხოლო თითოეულ ეპიზოდს — ცალკე გვერდი სეზონისა და ეპიზოდის ნომრით.`,
+    items: series,
+    type: 'series',
+  }));
+
+  write(outDir, 'sitemap.xml', sitemapXml(media));
+  write(outDir, 'video-sitemap.xml', videoSitemapXml(media));
+  write(outDir, 'robots.txt', robotsTxt());
+  write(outDir, 'seo-paths.js', seoPathsJs(media));
+
+  const nextLock = { ...lock };
+  for (const item of media) nextLock[item.id] = item.slug;
+  const added = writeSlugLock(projectDir, nextLock);
+
+  const episodeCount = media.reduce((total, item) => total + item.episodes.filter(episode => episode.indexable).length, 0);
+  console.log(`[seo] generated ${media.length} title pages, ${episodeCount} episode pages, sitemap.xml, video-sitemap.xml, robots.txt`);
+  if (added > 0) console.log(`[seo] ${added} new URL slug(s) recorded in seo/slugs.json — commit it so future builds keep the same URLs`);
+}

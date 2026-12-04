@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/**
+ * SEO verification for the built site.
+ *
+ *   node seo/verify.mjs                 # validate dist/ locally
+ *   node seo/verify.mjs --url <origin>  # also fetch every sitemap URL live
+ *
+ * Exits non-zero when something would break crawling, so it can gate a deploy.
+ */
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.resolve(here, '..', 'dist');
+const originArgIndex = process.argv.indexOf('--url');
+const remote = originArgIndex > -1 ? process.argv[originArgIndex + 1]?.replace(/\/+$/, '') : '';
+
+const failures = [];
+const warnings = [];
+const fail = message => failures.push(message);
+const warn = message => warnings.push(message);
+
+function readIfExists(file) {
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
+}
+
+function parseLocs(xml) {
+  return [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => match[1].trim());
+}
+
+function localFileFor(url) {
+  const { pathname } = new URL(url);
+  const cleanPath = decodeURIComponent(pathname);
+  return path.join(dist, cleanPath.endsWith('/') ? `${cleanPath}index.html` : cleanPath);
+}
+
+function checkHtml(file) {
+  const html = readFileSync(file, 'utf8');
+  const label = path.relative(dist, file);
+  if (!/<html lang="ka"/.test(html)) fail(`${label}: missing lang="ka"`);
+  const titles = html.match(/<title>/g) || [];
+  if (titles.length !== 1) fail(`${label}: expected exactly one <title>, found ${titles.length}`);
+  if (!/<link rel="canonical" href="https?:\/\//.test(html)) fail(`${label}: missing absolute canonical`);
+  if (!/<meta name="description" content="[^"]{30,}"/.test(html)) fail(`${label}: missing or too-short meta description`);
+  for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(block[1]); } catch (error) { fail(`${label}: invalid JSON-LD (${error.message})`); }
+  }
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  if (!h1 || h1[1].replace(/<[^>]*>/g, '').trim().length < 2) {
+    if (path.dirname(file) === dist) warn(`${label}: no static <h1> (SPA shell — the React app renders it client-side)`);
+    else fail(`${label}: missing visible <h1>`);
+  }
+}
+
+/* ---------------------------------------------------------------- local ---- */
+
+const sitemaps = ['sitemap.xml', 'video-sitemap.xml', 'robots.txt', 'seo-paths.js'];
+for (const name of sitemaps) {
+  if (!existsSync(path.join(dist, name))) fail(`dist/${name} was not generated`);
+}
+
+const robots = readIfExists(path.join(dist, 'robots.txt')) || '';
+for (const name of ['sitemap.xml', 'video-sitemap.xml']) {
+  if (!robots.includes(name)) fail(`robots.txt does not reference ${name}`);
+}
+
+const sitemap = readIfExists(path.join(dist, 'sitemap.xml'));
+const videoSitemap = readIfExists(path.join(dist, 'video-sitemap.xml'));
+const urls = sitemap ? parseLocs(sitemap) : [];
+const videoUrls = videoSitemap ? parseLocs(videoSitemap) : [];
+
+if (!urls.length) fail('sitemap.xml contains no <loc> entries');
+if (!videoUrls.length) warn('video-sitemap.xml contains no <loc> entries');
+
+const seen = new Set();
+let checkedHtml = 0;
+for (const url of urls) {
+  if (seen.has(url)) fail(`duplicate sitemap entry: ${url}`);
+  seen.add(url);
+  const file = localFileFor(url);
+  if (!existsSync(file)) { fail(`sitemap URL has no built file: ${url} -> ${path.relative(dist, file)}`); continue; }
+  if (statSync(file).isDirectory()) { fail(`sitemap URL points to a directory: ${url}`); continue; }
+  if (file.endsWith('.html')) { checkHtml(file); checkedHtml += 1; }
+}
+for (const url of videoUrls) {
+  if (!seen.has(url)) fail(`video sitemap URL is missing from sitemap.xml: ${url}`);
+}
+
+// Every generated page should be reachable from the sitemap (no orphans).
+const generated = [];
+const walk = directory => {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (entry.name === 'index.html' && /(^|\/)(film|series)\/./.test(full.slice(dist.length).split(path.sep).join('/'))) generated.push(full);
+  }
+};
+walk(dist);
+const sitemapPaths = new Set(urls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
+for (const file of generated) {
+  const relative = `/${path.relative(dist, path.dirname(file)).split(path.sep).join('/')}`;
+  if (!sitemapPaths.has(relative)) fail(`page is not listed in sitemap.xml: ${relative}/`);
+}
+
+/* --------------------------------------------------------------- remote ---- */
+
+let remoteReport = '';
+if (remote) {
+  const probe = async url => {
+    try {
+      const response = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'prisma-seo-verify' } });
+      return { status: response.status, type: response.headers.get('content-type') || '', body: await response.text() };
+    } catch (error) {
+      return { status: 0, type: '', body: '', error: error.message };
+    }
+  };
+
+  const sitemapResponse = await probe(`${remote}/sitemap.xml`);
+  if (sitemapResponse.status !== 200) fail(`${remote}/sitemap.xml returned ${sitemapResponse.status || sitemapResponse.error}`);
+  else if (!sitemapResponse.type.includes('xml')) fail(`${remote}/sitemap.xml served as "${sitemapResponse.type}"`);
+  else {
+    const liveUrls = parseLocs(sitemapResponse.body);
+    if (liveUrls.length !== urls.length) fail(`live sitemap has ${liveUrls.length} URLs, build has ${urls.length}`);
+    let ok = 0;
+    for (const url of liveUrls) {
+      const response = await probe(url.replace('https://www.docstream.live', remote));
+      if (response.status === 200 && response.type.includes('text/html')) ok += 1;
+      else fail(`live URL not serving HTML 200: ${url} -> ${response.status} ${response.type}`);
+    }
+    remoteReport = `live sitemap URLs returning HTML 200: ${ok}/${liveUrls.length}`;
+  }
+
+  const robotsResponse = await probe(`${remote}/robots.txt`);
+  if (robotsResponse.status !== 200) fail(`${remote}/robots.txt returned ${robotsResponse.status || robotsResponse.error}`);
+
+  const videoResponse = await probe(`${remote}/video-sitemap.xml`);
+  if (videoResponse.status !== 200) fail(`${remote}/video-sitemap.xml returned ${videoResponse.status || videoResponse.error}`);
+  else if (!videoResponse.type.includes('xml')) fail(`${remote}/video-sitemap.xml served as "${videoResponse.type}"`);
+}
+
+/* --------------------------------------------------------------- report ---- */
+
+console.log(`sitemap URLs: ${urls.length} (video URLs: ${videoUrls.length}, HTML pages checked: ${checkedHtml})`);
+if (remoteReport) console.log(remoteReport);
+for (const message of warnings) console.log(`WARN  ${message}`);
+for (const message of failures) console.log(`FAIL  ${message}`);
+console.log(failures.length ? `\n${failures.length} problem(s) found` : '\nAll SEO checks passed');
+process.exit(failures.length ? 1 : 0);
