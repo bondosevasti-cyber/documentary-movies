@@ -539,9 +539,11 @@ function renderHead(options: HeadOptions): string {
     `<meta property="og:description" content="${esc(options.description)}">`,
     `<meta property="og:url" content="${esc(options.canonical)}">`,
     `<meta property="og:image" content="${esc(options.image)}">`,
-    `<meta property="og:image:type" content="image/png">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
+    // Only the shared brand card has known dimensions; page artwork is served at
+    // whatever size the source provides, so we do not guess numbers for it.
+    ...(options.image.endsWith(BRAND.social.image)
+      ? [`<meta property="og:image:type" content="image/png">`, `<meta property="og:image:width" content="${BRAND.social.imageWidth}">`, `<meta property="og:image:height" content="${BRAND.social.imageHeight}">`]
+      : []),
     `<meta property="og:image:alt" content="${esc(options.imageAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(options.title)}">`,
