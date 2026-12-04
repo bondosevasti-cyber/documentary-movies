@@ -120,6 +120,7 @@ async function bundleGenerator() {
   });
   process.env.SEO_SITE_URL = SITE;
   process.env.SEO_FIXTURE_FILE = fixtureFile;
+  process.env.SEO_NO_LIVE_LOCK = '1';
   return import(pathToFileURL(outfile).href);
 }
 

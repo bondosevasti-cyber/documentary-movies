@@ -276,6 +276,32 @@ function georgianTitle(slug: string, fallback: string, overrides: Record<string,
   return clean(overrides[slug]) || fallback;
 }
 
+/**
+ * URLs that are already published keep winning over a fresh slug. The committed
+ * seo/slugs.json covers titles we seeded by hand; the live seo-paths.js covers
+ * everything published since, so renaming a title never moves an indexed URL
+ * even when nobody commits the lock file.
+ */
+async function readPublishedSlugs(): Promise<Record<string, string>> {
+  if (process.env.SEO_NO_LIVE_LOCK === '1') return {};
+  try {
+    const response = await fetch(`${SITE_URL}/seo-paths.js`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) return {};
+    const source = await response.text();
+    const json = source.match(/__SEO_PATHS__=(\{.*?\});/s)?.[1];
+    if (!json) return {};
+    const published = JSON.parse(json) as Record<string, string>;
+    const slugs: Record<string, string> = {};
+    for (const [id, url] of Object.entries(published)) {
+      const slug = String(url).split('/').filter(Boolean).pop();
+      if (slug) slugs[id] = slug;
+    }
+    return slugs;
+  } catch {
+    return {};
+  }
+}
+
 function writeSlugLock(projectDir: string, lock: Record<string, string>): number {
   const file = path.resolve(projectDir, 'seo', 'slugs.json');
   let previous = '';
@@ -1293,7 +1319,8 @@ export interface GenerateOptions {
 
 export async function generateSeo({ projectDir, outDir }: GenerateOptions): Promise<void> {
   const shell = readFileSync(path.resolve(projectDir, '..', 'watch_movie.html'), 'utf8');
-  const lock = readSlugLock(projectDir);
+  const publishedSlugs = await readPublishedSlugs();
+  const lock = { ...publishedSlugs, ...readSlugLock(projectDir) };
   const fixture = readFixture();
   let media: Media[] = [];
   let videos: ShortVideo[] = [];
