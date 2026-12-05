@@ -276,11 +276,10 @@
       <div id="movie-related"></div>`;
     if (episodes.length) {
       const episodeTrack = document.querySelector('.movie-episode-track');
-      episodeTrack.className = 'movie-episode-track ds-episode-grid';
+      episodeTrack.className = 'movie-episode-track ds-episode-wheel-track';
       const picker = document.querySelector('.movie-season-picker');
       const drawEpisodes = season => {
-        episodeTrack.replaceChildren(...episodes.filter(ep => ep.season === season).map(ep =>
-          DocStreamEpisodes.card(ep, {href:DocStreamEpisodes.shareURL(row.id,ep,'/watch_movie.html'),fallback:backdrop,onSelect:item => paintWatch(true,item)})));
+        DocStreamEpisodes.wheel(episodeTrack,episodes.filter(ep=>ep.season===season),{fallback:backdrop,onSelect:item=>paintWatch(true,item)});
       };
       DocStreamEpisodes.seasons(picker, episodes, seasons[0], drawEpisodes);
       drawEpisodes(seasons[0]);

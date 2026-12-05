@@ -1442,6 +1442,7 @@
                 ...(seriesSeasons[s] || {}),
                 number: Number(season.querySelector('[data-season-number]').value),
                 title: season.querySelector('[data-season-title]').value.trim(),
+                artwork_aspect: season.querySelector('[data-season-artwork-aspect]').value === '9:16' ? '9:16' : '16:9',
                 episodes: [...season.querySelectorAll('[data-series-episode]')].map((episode,e) => ({
                     ...(seriesSeasons[s]?.episodes?.[e] || {}),
                     number: Number(episode.querySelector('[data-episode-number]').value),
@@ -1459,7 +1460,7 @@
         function setSeriesEditorVisible(visible) {
             const editor = document.getElementById('series-editor');
             editor.hidden = !visible;
-            editor.querySelectorAll('input, textarea').forEach(control => { control.disabled = !visible; });
+            editor.querySelectorAll('input, textarea, select').forEach(control => { control.disabled = !visible; });
         }
         function renderSeriesEditor(openSeason = -1, openEpisode = -1) {
             document.getElementById('series-count').textContent = seriesSeasons.length + ' სეზონი';
@@ -1469,6 +1470,7 @@
                     <div class="series-fields">
                     <label>სეზონის ნომერი<input data-season-number type="number" min="1" value="${season.number}" required></label>
                     <label>სეზონის სახელი (არჩევითი)<input data-season-title value="${seriesEscape(season.title)}"></label>
+                    <label>ამ სეზონის ეპიზოდების ფოტოს ფორმატი<select data-season-artwork-aspect><option value="16:9" ${season.artwork_aspect !== '9:16' ? 'selected' : ''}>16:9 — ჰორიზონტალური</option><option value="9:16" ${season.artwork_aspect === '9:16' ? 'selected' : ''}>9:16 — ვერტიკალური</option></select><small>ვრცელდება ამ სეზონის ყველა ეპიზოდზე. სურათი არ მოიჭრება და არ გაიწელება.</small></label>
                     ${(season.episodes || []).map((episode, e) => `<details data-series-episode="${e}" name="series-episode-${s}" ${s === openSeason && e === openEpisode ? 'open' : ''}>
                         <summary>ეპიზოდი ${seriesEscape(episode.number)}${episode.title ? ' · ' + seriesEscape(episode.title) : ''}</summary>
                         <div class="series-fields">
@@ -1487,6 +1489,10 @@
                     </div>
                 </details>`).join('');
             EpisodeArtwork.bind(document.getElementById('series-seasons'),()=>{seriesSeasons=readSeriesEditor();return seriesSeasons;});
+            document.querySelectorAll('[data-season-artwork-aspect]').forEach(select => {
+                const sync=()=>select.closest('[data-series-season]').querySelectorAll('[data-episode-artwork="art"] .episode-art-preview').forEach(preview=>{preview.style.aspectRatio=select.value==='9:16'?'9 / 16':'16 / 9';preview.style.maxWidth=select.value==='9:16'?'180px':'';});
+                select.addEventListener('change',sync);sync();
+            });
             setSeriesEditorVisible(document.getElementById('movie-form')['content_type'].value === 'series');
             document.querySelectorAll('[data-episode-url]').forEach(input => {
                 input.addEventListener('input', () => {

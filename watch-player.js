@@ -322,10 +322,9 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
 
   function drawEpisodes(season) {
     const list=element('episode-list');
-    list.replaceChildren(...movie.items.filter(item=>item.season===season).map(episode=>
-      DocStreamEpisodes.card(episode,{current:movie.current,fallback:movie.backdrop,
-        progress:DocStreamEpisodes.key(episode)===DocStreamEpisodes.key(movie.current)&&duration>0?position/duration:undefined,
-        onSelect:item=>{episodeDialog.close();if(DocStreamEpisodes.key(item)!==DocStreamEpisodes.key(movie.current))onEpisodeSelect(item);}})));
+    DocStreamEpisodes.wheel(list,movie.items.filter(item=>item.season===season),{current:movie.current,fallback:movie.backdrop,
+      progress:duration>0?position/duration:undefined,
+      onSelect:item=>{episodeDialog.close();if(DocStreamEpisodes.key(item)!==DocStreamEpisodes.key(movie.current))onEpisodeSelect(item);}});
   }
   function openEpisodes() {
     if(video){position=video.currentTime;duration=Number.isFinite(video.duration)?video.duration:duration;}
@@ -333,7 +332,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     const season=movie.current?.season || movie.items[0]?.season;
     DocStreamEpisodes.seasons(element('season'),movie.items,season,drawEpisodes);
     drawEpisodes(season);episodeDialog.showModal();
-    requestAnimationFrame(()=>{const current=element('episode-list').querySelector('[aria-current]')||element('episode-list').querySelector('button');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',inline:'nearest'});});
+    requestAnimationFrame(()=>{const current=element('episode-list').querySelector('[data-episode-wheel-control]')||element('episode-list').querySelector('button');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',inline:'nearest'});});
   }
   episodeDialog.addEventListener('close',()=>{if(panelOpener?.isConnected)panelOpener.focus({preventScroll:true});else element('episodes').focus({preventScroll:true});});
   function selectAdjacent(direction) {

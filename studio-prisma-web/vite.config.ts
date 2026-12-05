@@ -24,6 +24,7 @@ function legacyAssets(): Plugin {
       server.middlewares.use((req, res, next) => {
         let file: string;
         try { file = decodeURIComponent((req.url || '').split('?')[0]).replace(/^\//, ''); } catch { return next(); }
+        if(file==='episode-wheel.js'){req.url='/src/episode-wheel.tsx';return next();}
         if (!allowed.has(file)) return next();
         const types: Record<string, string> = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpeg': 'image/jpeg'};
         res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
@@ -43,6 +44,7 @@ function legacyAssets(): Plugin {
 export default defineConfig(() => {
   return {
     plugins: [legacyAssets(), prismaSeoPlugin(__dirname), react(), tailwindcss()],
+    build:{rollupOptions:{input:{index:path.resolve(__dirname,'index.html'),episodeWheel:path.resolve(__dirname,'src/episode-wheel.tsx')},output:{entryFileNames:chunk=>chunk.name==='episodeWheel'?'episode-wheel.js':'assets/[name]-[hash].js'}}},
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

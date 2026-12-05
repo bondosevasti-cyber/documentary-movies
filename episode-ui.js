@@ -16,7 +16,7 @@
     if (!Array.isArray(row.seasons)) return [];
     return row.seasons.filter(publicItem).slice().sort(function(a,b){return Number(a.number)-Number(b.number);}).flatMap(function(season){
       return (season.episodes || []).filter(publicItem).slice().sort(function(a,b){return Number(a.number)-Number(b.number);}).map(function(ep){
-        return Object.assign({}, ep, {season:Number(season.number),seasonTitle:season.title || '',episode:Number(ep.number),title:ep.title || 'ეპიზოდი ' + ep.number,
+        return Object.assign({}, ep, {season:Number(season.number),seasonTitle:season.title || '',artwork_aspect:season.artwork_aspect==='9:16'?'9:16':'16:9',episode:Number(ep.number),title:ep.title || 'ეპიზოდი ' + ep.number,
           description:ep.description || '',video_url:prepare(ep.video_url),thumbnail_url:imageURL(ep.thumbnail_url || ep.poster_url || ep.image_url),
           thumbnail_small_url:imageURL(ep.thumbnail_small_url),duration:duration(ep),fallback:imageURL(row.cover_url || row.poster_url || row.card_url)});
       });
@@ -28,7 +28,7 @@
     button.dataset.episodeKey=key(item);button.setAttribute('aria-label',item.title+' — '+(item.video_url?'ყურება':'მალე დაემატება'));
     if (!item.video_url) {button.classList.add('is-pending');if(!options.href)button.setAttribute('aria-disabled','true');}
     if (key(options.current)===key(item)) {button.classList.add('is-current');button.setAttribute('aria-current','true');}
-    var art=document.createElement('span');art.className='ds-episode-art';
+    var art=document.createElement('span');art.className='ds-episode-art';art.style.aspectRatio=item.artwork_aspect==='9:16'?'9 / 16':'16 / 9';
     var src=imageURL(item.thumbnail_url || item.poster_url || item.image_url || item.fallback || options.fallback);
     if(src){var img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.decoding='async';img.width=Number(item.artwork_width)||1600;img.height=Number(item.artwork_height)||900;
       if(item.thumbnail_small_url && item.thumbnail_small_url!==src && imageURL(item.thumbnail_small_url)) {img.srcset=imageURL(item.thumbnail_small_url)+' '+(Number(item.thumbnail_small_width)||480)+'w, '+src+' '+(Number(item.artwork_width)||1600)+'w';img.sizes='(max-width: 600px) 90vw, (max-width: 1100px) 45vw, 360px';}
@@ -44,6 +44,15 @@
     if(Number.isFinite(options.progress) && options.progress>0){var progress=document.createElement('progress');progress.max=1;progress.value=Math.min(1,options.progress);progress.setAttribute('aria-label','ყურების პროგრესი');button.append(progress);}
     button.onclick=function(event){if(options.href&&(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey))return;if(item.video_url&&options.onSelect){event.preventDefault();options.onSelect(item);}};
     return button;
+  }
+  var wheelRequested=false;
+  function loadWheel(){if(wheelRequested||customElements.get('docstream-episode-wheel'))return;wheelRequested=true;import('/episode-wheel.js').catch(function(){wheelRequested=false;});}
+  if(document.querySelector('docstream-episode-wheel'))loadWheel();
+  function wheel(container, items, options) {
+    options=options||{};var host=document.createElement('docstream-episode-wheel');host.className='ds-wheel-host';
+    host.episodeModel=Object.assign({},options,{items:items});
+    var fallback=document.createElement('div');fallback.className='ds-episode-grid ds-wheel-fallback';
+    items.forEach(function(item){fallback.append(card(item,options));});host.append(fallback);container.replaceChildren(host);loadWheel();
   }
   function seasons(container, items, initial, change) {
     container.replaceChildren();container.className='ds-season-selector';container.setAttribute('role','group');container.setAttribute('aria-label','სეზონის არჩევა');
@@ -64,5 +73,5 @@
     try {var u=new URL(target,site);u.search='';u.hash='';return u.href;} catch (_) {return site+'/';}
   }
   document.addEventListener('click',async function(event){var button=event.target.closest('[data-share-canonical]');if(!button)return;var url=document.querySelector('link[rel=canonical]')?.href;if(!url)return;try{if(navigator.share)await navigator.share({title:document.title,url:url});else{await navigator.clipboard.writeText(url);var status=document.querySelector('[data-share-status]');if(status)status.textContent='ბმული დაკოპირდა';}}catch(_){}});
-  window.DocStreamEpisodes={card:card,seasons:seasons,playlist:playlist,key:key,duration:duration,imageURL:imageURL,shareURL:shareURL};
+  window.DocStreamEpisodes={wheel:wheel,card:card,seasons:seasons,playlist:playlist,key:key,duration:duration,imageURL:imageURL,shareURL:shareURL};
 })();

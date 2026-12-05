@@ -444,6 +444,8 @@
 
     if (action && typeof window.__docstreamPlayerRemote === 'function' && window.__docstreamPlayerRemote(action,event)) {event.preventDefault();event.stopPropagation();return;}
 
+    if (closest(target,'[data-episode-wheel-control]') && ['up','down','left','right','ok'].indexOf(action)!==-1) return;
+
     if (typing) {
       if (action === 'escape') { target.blur(); event.preventDefault(); return; }
       /* Down leaves the field for the results, so a remote can reach them

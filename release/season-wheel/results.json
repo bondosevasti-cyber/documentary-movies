@@ -1,0 +1,42 @@
+[
+  {
+    "name": "desktop",
+    "seasonAspect": true,
+    "filtering": true,
+    "keyboard": true,
+    "noAutoPlay": true,
+    "sameEpisodeNoReload": true,
+    "focusRestored": true,
+    "overflow": false,
+    "errors": 0
+  },
+  {
+    "name": "mobile",
+    "seasonAspect": true,
+    "filtering": true,
+    "keyboard": true,
+    "noAutoPlay": true,
+    "sameEpisodeNoReload": true,
+    "focusRestored": true,
+    "overflow": false,
+    "errors": 0
+  },
+  {
+    "name": "tv",
+    "seasonAspect": true,
+    "filtering": true,
+    "keyboard": true,
+    "noAutoPlay": true,
+    "sameEpisodeNoReload": true,
+    "focusRestored": true,
+    "overflow": false,
+    "errors": 0
+  },
+  {
+    "admin": true,
+    "oneFieldPerSeason": true,
+    "noFieldPerEpisode": true,
+    "unknownFieldsPreserved": true,
+    "productionWrites": 0
+  }
+]

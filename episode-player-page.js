@@ -13,7 +13,7 @@
   const art=document.getElementById('episode-page-art');art.src=current?.thumbnail_url||data.artwork;art.style.objectFit='contain';
   art.alt=title();
   const facts=document.getElementById('episode-facts');if(facts&&current)facts.textContent=[current.duration,...(current.audio_languages||[])].filter(Boolean).join(' · ');
-  const related=document.getElementById('episode-related');if(related&&current)related.replaceChildren(...episodes.filter(ep=>ep.season===current.season).map(ep=>DocStreamEpisodes.card(ep,{href:ep.path,current,fallback:data.artwork})));
+  const related=document.getElementById('episode-related');if(related&&current)DocStreamEpisodes.wheel(related,episodes.filter(ep=>ep.season===current.season).map(ep=>({...ep,href:ep.path})),{current,fallback:data.artwork});
   const crumb=document.querySelector('.seo-crumbs [aria-current=page]');if(crumb)crumb.textContent=title();const seasonCrumb=document.querySelector('.seo-crumbs a[href*="season-"]');if(seasonCrumb&&current){seasonCrumb.href=data.path+'season-'+current.season+'/';seasonCrumb.textContent='სეზონი '+current.season;}
   const kicker=document.getElementById('episode-position');kicker.textContent=current?'სეზონი '+current.season+' · ეპიზოდი '+current.episode:'ვიდეო';
   setMeta('meta[property="og:image:alt"]',title()+' — '+data.title);setMeta('meta[property="og:url"]',canonical());setMeta('meta[property="og:title"]',document.title);setMeta('meta[property="og:description"]',desc);setMeta('meta[property="og:image"]',current?.socialImage||data.socialImage);setMeta('meta[property="og:image:secure_url"]',current?.socialImage||data.socialImage);
