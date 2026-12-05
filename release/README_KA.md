@@ -152,9 +152,11 @@ git push origin main
 
 თუ რამე არ იმუშავა:
 
-1. **Vercel:** Promote წინა deployment (commit `5569c81`)
-2. **Git:** `git reset --hard 5569c81 && git push --force`
-3. **Supabase:** გაუშვით `episode-storage-rollback.sql`
+1. **Vercel:** Promote წინა deployment-ი (commit `5569c81`) Dashboard-იდან
+2. **Git (სწორი მეთოდი):** `git revert -m 1 HEAD` - ქმნის ახალ უქმებ commit-ს
+3. **Supabase:** გაუშვით `episode-storage-rollback.sql` (ფაილები რჩება, policies იშლება)
+
+**⚠️ არასოდეს გამოიყენოთ** `git reset --hard` ან `--force push` - ეს წაშლის ისტორიას!
 
 ---
 

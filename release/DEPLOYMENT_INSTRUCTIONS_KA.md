@@ -421,15 +421,26 @@ COMMIT;
 
 **შენიშვნა:** ეს არ შლის bucket-ს და ფაილებს, მხოლოდ policies-ს. თუ გნებავთ bucket-ის სრული წაშლა, გააკეთეთ ხელით Supabase Dashboard-ში: Storage > episode-images > Settings > Delete bucket.
 
-### Git Rollback
+### Git Rollback (უსაფრთხო მეთოდი)
+
+**არ გამოიყენოთ** `git reset --hard` და `git push --force` - ეს წაშლის ისტორიას!
+
+**სწორი მეთოდი - Revert:**
 
 ```bash
+cd "/home/mate/Documents/ფილმების საიტი /ფილმების საიტი"
 git checkout main
-git reset --hard 5569c81
-git push origin main --force
+
+# Revert integration merge (შექმნის ახალ commit-ს რომელიც აუქმებს ცვლილებებს)
+git revert -m 1 HEAD
+
+# Push უსაფრთხოდ (ისტორია ინახება)
+git push origin main
 ```
 
-**⚠️ გაფრთხილება:** `--force` push იშლის ისტორიას. გამოიყენეთ მხოლოდ გადაუდებელ შემთხვევაში.
+ან უფრო მარტივად - უბრალოდ დააბრუნეთ წინა Vercel deployment და მოიცადეთ. შემდეგ განიხილეთ რა გააკეთოთ Git-ში.
+
+**⚠️ მნიშვნელოვანი:** არასოდეს გამოიყენოთ `--force` push Production-ზე. ეს წაშლის commit history-ს და შეუძლებელს ხდის წინა ვერსიაზე დაბრუნებას.
 
 ---
 

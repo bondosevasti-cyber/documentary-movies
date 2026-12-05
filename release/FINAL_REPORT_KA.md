@@ -616,16 +616,22 @@ git push origin main
    ```
 4. დააჭირეთ **...** მენიუს → **Promote to Production**
 
-### Git Rollback
+### Git Rollback (უსაფრთხო მეთოდი)
+
+**არ გამოიყენოთ** `git reset --hard` და `git push --force`!
+
+**სწორი მეთოდი:**
 
 ```bash
 cd "/home/mate/Documents/ფილმების საიტი /ფილმების საიტი"
 git checkout main
-git reset --hard 5569c81
-git push origin main --force
+
+# Revert merge commit (შექმნის ახალ უქმებ commit-ს)
+git revert -m 1 HEAD
+git push origin main
 ```
 
-**⚠️ გაფრთხილება:** `--force` push წაშლის commit history-ს. გამოიყენეთ მხოლოდ გადაუდებელ შემთხვევაში.
+უფრო მარტივად: დააბრუნეთ წინა Vercel deployment და განიხილეთ Git-ის ნაბიჯები მოგვიანებით.
 
 ### Supabase Storage Rollback
 
