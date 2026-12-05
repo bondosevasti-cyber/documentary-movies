@@ -1,0 +1,119 @@
+CREATE ROLE
+CREATE ROLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+GRANT
+GRANT
+CREATE POLICY
+INSERT 0 1
+BEGIN
+INSERT 0 1
+DO
+psql:/episode-migration.sql:15: NOTICE:  policy "episode_artwork_owner_boundary" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/episode-migration.sql:19: NOTICE:  policy "episode_artwork_owner_upload" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/episode-migration.sql:22: NOTICE:  policy "episode_artwork_owner_update" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/episode-migration.sql:26: NOTICE:  policy "episode_artwork_owner_delete" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+COMMIT
+BEGIN
+INSERT 0 0
+DO
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+COMMIT
+CREATE FUNCTION
+ assert
+--------
+
+(1 row)
+
+ assert
+--------
+
+(1 row)
+
+SET
+SET
+INSERT 0 1
+INSERT 0 1
+RESET
+DO
+ assert
+--------
+
+(1 row)
+
+DO
+ assert
+--------
+
+(1 row)
+
+                                                              ?column?
+-------------------------------------------------------------------------------------------------------------------------------------
+ PASS: bucket limits/MIME config, idempotence, owner boundary despite broad legacy grants, anonymous denial, legacy bucket unchanged
+(1 row)
+
+CREATE ROLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+BEGIN
+DO
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+GRANT
+DO
+INSERT 0 1
+CREATE FUNCTION
+REVOKE
+psql:/durable-migration.sql:56: NOTICE:  trigger "docstream_publish_outbox" for relation "public.movies" does not exist, skipping
+psql:/durable-migration.sql:56: NOTICE:  trigger "docstream_publish_outbox" for relation "public.short_videos" does not exist, skipping
+psql:/durable-migration.sql:56: NOTICE:  trigger "docstream_publish_outbox" for relation "public.articles" does not exist, skipping
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+INSERT 0 1
+SELECT 1
+UPDATE 1
+ assert
+--------
+
+(1 row)
+
+ assert
+--------
+
+(1 row)
+
+                                                         ?column?
+--------------------------------------------------------------------------------------------------------------------------
+ PASS: nested episode artwork changes advance the existing durable publishing revision without changing titles/video URLs
+(1 row)

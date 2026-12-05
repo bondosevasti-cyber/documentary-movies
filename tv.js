@@ -132,6 +132,7 @@
     var out = [];
     for (var i = 0; i < nodes.length; i += 1) {
       var el = nodes[i];
+      if (el.hasAttribute('data-tv-managed-player') || (el.tagName==='IFRAME' && closest(el,'#watch-shell') && !closest(el,'[data-native]'))) continue;
       if (el.getAttribute('tabindex') === '-1' && el.tagName !== 'IFRAME') continue;
       if (!visible(el) || hiddenAncestor(el, root)) continue;
       out.push(el);
@@ -267,7 +268,7 @@
 
   /* The bundled player exposes real controls with data-watch="play|rewind|
      forward|previous|next|back|fullscreen". For Rumble embeds it drives them
-     over the embed's documented panel bridge (?api=1&player_id=...), so these
+     over the existing embed panel bridge, once its real ready event arrives (?api=1&player_id=...), so these
      are genuine commands, never decorative buttons. */
   function watchControl(name) {
     var shell = document.querySelector('#watch-shell');
@@ -407,7 +408,7 @@
   var CODES = {
     37: 'left', 38: 'up', 39: 'right', 40: 'down',
     13: 'ok', 27: 'escape', 461: 'back', 8: 'back', 10009: 'back',
-    415: 'toggle', 19: 'play', 179: 'toggle', 178: 'stop', 176: 'next',
+    415: 'play', 19: 'pause', 10252: 'toggle', 179: 'toggle', 178: 'stop', 413: 'stop', 177: 'prev', 176: 'next', 10232: 'prev', 10233: 'next',
     412: 'seekback', 417: 'seekfwd'
   };
 
@@ -440,6 +441,8 @@
     var tag = target.tagName || '';
     var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
     var action = keyAction(event);
+
+    if (action && typeof window.__docstreamPlayerRemote === 'function' && window.__docstreamPlayerRemote(action,event)) {event.preventDefault();event.stopPropagation();return;}
 
     if (typing) {
       if (action === 'escape') { target.blur(); event.preventDefault(); return; }

@@ -1,0 +1,338 @@
+{
+  "actualEmbed": true,
+  "productionWrites": 0,
+  "securityBypass": false,
+  "before": {
+    "messages": [
+      {
+        "event": "ready",
+        "player_id": "prisma-watch-1",
+        "keys": [
+          "player_id",
+          "event"
+        ]
+      },
+      {
+        "method": "getPaused",
+        "player_id": "prisma-watch-1",
+        "value": true,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getMuted",
+        "player_id": "prisma-watch-1",
+        "value": false,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getVolume",
+        "player_id": "prisma-watch-1",
+        "value": 1,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      }
+    ],
+    "custom": false,
+    "label": "Rumble · DocStream"
+  },
+  "frames": [
+    {
+      "host": "127.0.0.1"
+    },
+    {
+      "host": "rumble.com"
+    },
+    {
+      "host": ""
+    },
+    {
+      "host": "imasdk.googleapis.com"
+    },
+    {
+      "host": ""
+    },
+    {
+      "host": ""
+    },
+    {
+      "host": ""
+    },
+    {
+      "host": ""
+    }
+  ],
+  "nativeState": {
+    "text": "",
+    "buttons": [
+      {
+        "title": "",
+        "label": null,
+        "class": ""
+      }
+    ],
+    "videos": [
+      {
+        "paused": true,
+        "readyState": 0,
+        "networkState": 2,
+        "duration": 0
+      },
+      {
+        "paused": true,
+        "readyState": 4,
+        "networkState": 1,
+        "duration": 1012
+      },
+      {
+        "paused": true,
+        "readyState": 0,
+        "networkState": 0,
+        "duration": 0
+      },
+      {
+        "paused": true,
+        "readyState": 0,
+        "networkState": 0,
+        "duration": 0
+      }
+    ]
+  },
+  "after": {
+    "messages": [
+      {
+        "event": "ready",
+        "player_id": "prisma-watch-1",
+        "keys": [
+          "player_id",
+          "event"
+        ]
+      },
+      {
+        "method": "getPaused",
+        "player_id": "prisma-watch-1",
+        "value": true,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getMuted",
+        "player_id": "prisma-watch-1",
+        "value": false,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getVolume",
+        "player_id": "prisma-watch-1",
+        "value": 1,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getPaused",
+        "player_id": "prisma-watch-1",
+        "value": false,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getDuration",
+        "player_id": "prisma-watch-1",
+        "value": 1009.5416640000002,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 0.021333,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 0.485746,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 0.987247,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 1.486611,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 1.986971,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 2.487778,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 2.983971,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 3.483517,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 3.983784,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 4.485432,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 4.984798,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 5.484473,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 5.985751,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 6.485686,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 6.985336,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      },
+      {
+        "method": "getCurrentTime",
+        "player_id": "prisma-watch-1",
+        "value": 7.482624,
+        "keys": [
+          "value",
+          "player_id",
+          "method"
+        ]
+      }
+    ],
+    "elapsed": "0:07",
+    "playing": true,
+    "custom": true
+  },
+  "seek": "0:18",
+  "paused": true
+}

@@ -100,7 +100,8 @@ walk(dist);
 const sitemapPaths = new Set(urls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
 for (const file of generated) {
   const relative = `/${path.relative(dist, path.dirname(file)).split(path.sep).join('/')}`;
-  if (!sitemapPaths.has(relative)) fail(`page is not listed in sitemap.xml: ${relative}/`);
+  const html=readFileSync(file,'utf8');
+  if (!sitemapPaths.has(relative) && !/<meta name="robots" content="noindex/i.test(html)) fail(`page is not listed in sitemap.xml: ${relative}/`);
 }
 
 /* --------------------------------------------------------------- remote ---- */

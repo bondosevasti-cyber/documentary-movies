@@ -45,7 +45,8 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
             ${button('previous', 'წინა ეპიზოდი', icon('skip-back'))}
             ${button('next', 'შემდეგი ეპიზოდი', icon('skip-forward'))}
             ${button('episodes', 'ეპიზოდები — შემდეგი ეპიზოდის არჩევა', `<span class="watch-label">ეპიზოდი</span>${icon('list-video')}`, 'watch-episodes-button')}
-            ${button('sources', 'ვიდეოს წყარო', icon('server'))}
+            ${button('share', 'გაზიარება', icon('share-2'))}
+          ${button('sources', 'ვიდეოს წყარო', icon('server'))}
             ${button('settings', 'წყაროს მართვის ღილაკები', icon('settings'))}
             ${button('fullscreen', 'სრულ ეკრანზე', icon('maximize'))}
           </div>
@@ -61,7 +62,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       </dialog>
       <dialog class="watch-dialog watch-episode-dialog" data-watch="episode-dialog" aria-label="ეპიზოდები">
         <div class="watch-dialog-head"><h2>ეპიზოდები</h2>${button('close-episodes', 'დახურვა', icon('x'))}</div>
-        <label>სეზონი <select data-watch="season"></select></label>
+        <div data-watch="season"></div>
         <div class="watch-episode-list" data-watch="episode-list"></div>
       </dialog>
     </div>`;
@@ -77,6 +78,8 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   let movie, source, iframe, video, embedId;
   let playing = false;
   let started = false;
+  let bridgeReady = false;
+  let panelOpener = null;
   let nativeMode = false;
   let locked = false;
   let muted = false;
@@ -100,7 +103,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     control.title = text;
   }
 
-  function customControls() { return Boolean(video || started) && !nativeMode; }
+  function customControls() { return Boolean(video || (bridgeReady && started)) && !nativeMode; }
 
   function paint() {
     const custom = customControls();
@@ -113,7 +116,11 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     for (const control of elements('play')) label(control, playing ? 'პაუზა' : 'დაკვრა');
     label(element('mute'), muted || volume === 0 ? 'ხმის ჩართვა' : 'ხმის გათიშვა');
     label(element('settings'), nativeMode ? 'დოკსტრიმის მართვის ღილაკები' : 'წყაროს მართვის ღილაკები');
-    element('settings').hidden = !iframe || !started;
+    element('settings').hidden = !iframe;
+    if (iframe && document.documentElement.classList.contains('tv-mode')) {
+      iframe.tabIndex = nativeMode ? 0 : -1;
+      iframe.toggleAttribute('data-tv-managed-player', !nativeMode);
+    }
     element('fullscreen').hidden = !document.fullscreenEnabled && !video?.webkitEnterFullscreen;
     element('elapsed').textContent = formatTime(position);
     element('duration').textContent = ` / ${formatTime(duration)}`;
@@ -140,7 +147,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   }
 
   function send(method, value) {
-    if (iframe && embedId) iframe.contentWindow?.postMessage(JSON.stringify({ method, value }), source.origin);
+    if (iframe && embedId && bridgeReady) iframe.contentWindow?.postMessage(JSON.stringify({ method, value }), source.origin);
   }
 
   // Rumble's iframe adapter is enabled by api=1 plus player_id. It omits
@@ -148,9 +155,11 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   function receive(event) {
     if (!embedId || event.source !== iframe?.contentWindow || event.origin !== source.origin) return;
     let payload;
-    try { payload = JSON.parse(event.data); } catch { return; }
-    if (payload?.player_id !== embedId) return;
+    try { payload = typeof event.data==='string'?JSON.parse(event.data):event.data; } catch { return; }
+    if (!payload || typeof payload!=='object' || payload.player_id !== embedId) return;
     if (payload.event === 'ready') {
+      bridgeReady = true;
+      paint();
       clearInterval(poll);
       const refresh = () => {
         if (document.hidden) return;
@@ -189,7 +198,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     clearTimeout(idle);
     frame.replaceChildren();
     iframe = video = source = embedId = null;
-    playing = started = nativeMode = locked = muted = false;
+    playing = started = bridgeReady = nativeMode = locked = muted = false;
     position = duration = seekTime = 0;
     volume = 1;
     stage.removeAttribute('data-idle');
@@ -249,6 +258,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
         url.searchParams.set('autoplay', '2');
       }
       player.title = movie.heading;
+      if (document.documentElement.classList.contains('tv-mode')) {player.tabIndex=-1;player.setAttribute('data-tv-managed-player','');}
       player.allow = 'autoplay; fullscreen; picture-in-picture';
       player.allowFullscreen = true;
       player.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -269,7 +279,8 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     if (video) {
       if (video.paused) video.play().catch(() => {});
       else video.pause();
-    } else send(playing ? 'pause' : 'play', playing ? undefined : 1);
+    } else if (bridgeReady) send(playing ? 'pause' : 'play', playing ? undefined : 1);
+    else {element('source-label').textContent='დისტანციური მართვის API ჯერ არ არის ხელმისაწვდომი. გამოიყენეთ წყაროს ფლეერი.';sourceDialog.showModal();}
   }
 
   function seek(seconds) {
@@ -309,29 +320,26 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     else video?.webkitEnterFullscreen?.();
   }
 
-  function drawEpisodes() {
-    const season = Number(element('season').value);
-    const list = element('episode-list');
-    list.replaceChildren();
-    for (const episode of movie.items.filter(item => item.season === season)) {
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'watch-episode';
-      row.textContent = `${episode.episode}. ${episode.title}`;
-      if (episode === movie.current) row.setAttribute('aria-current', 'true');
-      if (!episode.video_url) {
-        const note = document.createElement('small');
-        note.textContent = 'მალე დაემატება';
-        row.append(note);
-      }
-      row.onclick = () => { episodeDialog.close(); onEpisodeSelect(episode); };
-      list.append(row);
-    }
+  function drawEpisodes(season) {
+    const list=element('episode-list');
+    list.replaceChildren(...movie.items.filter(item=>item.season===season).map(episode=>
+      DocStreamEpisodes.card(episode,{current:movie.current,fallback:movie.backdrop,
+        progress:DocStreamEpisodes.key(episode)===DocStreamEpisodes.key(movie.current)&&duration>0?position/duration:undefined,
+        onSelect:item=>{episodeDialog.close();if(DocStreamEpisodes.key(item)!==DocStreamEpisodes.key(movie.current))onEpisodeSelect(item);}})));
   }
-
+  function openEpisodes() {
+    if(video){position=video.currentTime;duration=Number.isFinite(video.duration)?video.duration:duration;}
+    panelOpener=document.activeElement;
+    const season=movie.current?.season || movie.items[0]?.season;
+    DocStreamEpisodes.seasons(element('season'),movie.items,season,drawEpisodes);
+    drawEpisodes(season);episodeDialog.showModal();
+    requestAnimationFrame(()=>{const current=element('episode-list').querySelector('[aria-current]')||element('episode-list').querySelector('button');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',inline:'nearest'});});
+  }
+  episodeDialog.addEventListener('close',()=>{if(panelOpener?.isConnected)panelOpener.focus({preventScroll:true});else element('episodes').focus({preventScroll:true});});
   function selectAdjacent(direction) {
-    const episode = movie.items[movie.items.indexOf(movie.current) + direction];
-    if (episode) onEpisodeSelect(episode);
+    const items=movie.items.filter(item=>item.video_url);
+    const index=items.findIndex(item=>DocStreamEpisodes.key(item)===DocStreamEpisodes.key(movie.current));
+    const episode=items[index+direction];if(episode)onEpisodeSelect(episode);
   }
 
   function setLocked(value) {
@@ -345,6 +353,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
 
   const actions = {
     back: onBack,
+    share: async () => {const url=movie.shareUrl || document.querySelector('link[rel=canonical]')?.href; if(!url)return;try{if(navigator.share)await navigator.share({title:movie.heading,url});else await navigator.clipboard.writeText(url);}catch{}},
     play: togglePlayback,
     mute: toggleMute,
     rewind: () => seek(position - 10),
@@ -353,7 +362,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     fullscreen,
     sources: () => sourceDialog.showModal(),
     'close-source': () => sourceDialog.close(),
-    episodes: () => episodeDialog.showModal(),
+    episodes: openEpisodes,
     'close-episodes': () => episodeDialog.close(),
     retry: mount,
     reload: () => { sourceDialog.close(); mount(); },
@@ -370,7 +379,6 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     else togglePlayback();
   };
   element('surface').ondblclick = fullscreen;
-  element('season').onchange = drawEpisodes;
   timeline.oninput = () => seek(Number(timeline.value));
   volumeRange.oninput = () => setVolume(Number(volumeRange.value));
   stage.addEventListener('pointermove', wake, { passive: true });
@@ -380,6 +388,25 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     wake();
   });
   addEventListener('message', receive);
+  // TV capture handler delegates here BEFORE its global spatial navigation.
+  // Cross-origin frame keys cannot bubble to us; keep focus in parent controls
+  // unless the viewer deliberately chooses the source's native controls.
+  window.__docstreamPlayerRemote = function(action,event) {
+    if(root.hidden)return false;
+    if(sourceDialog.open || episodeDialog.open){if(action==='back'||action==='escape'){(episodeDialog.open?episodeDialog:sourceDialog).close();return true;}return false;}
+    if(action==='back'||action==='escape'){if(document.fullscreenElement)fullscreen();else if(locked)setLocked(false);else onBack();return true;}
+    if(action==='up'||action==='down'){
+      const controls=[...stage.querySelectorAll('button,input,a[href]')].filter(el=>!el.disabled&&!el.closest('dialog')&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=='hidden');
+      const index=controls.indexOf(document.activeElement),next=Math.max(0,Math.min(controls.length-1,index+(action==='down'?1:-1)));
+      controls[next]?.focus({preventScroll:true});wake();return true;
+    }
+    if(locked)return true;
+    const run={toggle:togglePlayback,play:()=>{if(video ? video.paused : !playing)togglePlayback();},pause:()=>{if(video ? !video.paused : playing)togglePlayback();},seekback:actions.rewind,seekfwd:actions.forward,prev:actions.previous,next:actions.next};
+    if(run[action]){run[action]();wake();return true;}
+    if((action==='left'||action==='right')&&customControls()){(action==='left'?actions.rewind:actions.forward)();wake();return true;}
+    if(action==='ok' && !document.activeElement?.closest('button,input,a,select')){togglePlayback();wake();return true;}
+    return false;
+  };
   addEventListener('keydown', (event) => {
     if (root.hidden || sourceDialog.open || episodeDialog.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
@@ -414,18 +441,14 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       }
       element('loading').style.backgroundImage = movie.backdrop ? `url("${String(movie.backdrop).replaceAll('"', '%22')}")` : '';
       const seasons = [...new Set(movie.items.map(episode => episode.season))];
-      const picker = element('season');
-      picker.replaceChildren(...seasons.map(season => {
-        const name = movie.items.find(item => item.season === season)?.seasonTitle;
-        return new Option(name ? `სეზონი ${season} · ${name}` : `სეზონი ${season}`, String(season), false, season === movie.current?.season);
-      }));
-      const index = movie.items.indexOf(movie.current);
-      element('episodes').hidden = !seasons.length;
-      element('previous').hidden = index < 1;
-      element('next').hidden = index < 0 || index + 1 >= movie.items.length;
-      if (seasons.length) drawEpisodes();
+      const playable=movie.items.filter(item=>item.video_url);
+      const playableIndex=playable.findIndex(item=>DocStreamEpisodes.key(item)===DocStreamEpisodes.key(movie.current));
+      element('episodes').hidden=!seasons.length;
+      element('previous').hidden=playableIndex<1;
+      element('next').hidden=playableIndex<0 || playableIndex+1>=playable.length;
       if (!sameEpisode) { mount(); setLocked(false); }
       window.lucide?.createIcons();
+      if(!sameEpisode && document.documentElement.classList.contains('tv-mode'))requestAnimationFrame(()=>element(customControls()?'play':seasons.length?'episodes':'sources')?.focus({preventScroll:true}));
     },
     clear() {
       if (sourceDialog.open) sourceDialog.close();

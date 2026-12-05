@@ -157,7 +157,7 @@ export default function CatalogApp() {
   };
   const visit = (item: CatalogItem) => {
     remember(item);
-    location.assign(item.href);
+    location.assign(item.section === 'Videos' ? `${item.href}&play=1` : item.href);
   };
   const toggleSaved = (item: CatalogItem) => setSaved(prev => prev.some(entry => entry.id === item.id) ? prev.filter(entry => entry.id !== item.id) : [...prev, item]);
 

@@ -435,7 +435,7 @@
         /* ==== End admin workspace ==== */
     </style>
     <link rel="stylesheet" href="admin-workspace.css">
-</head>
+<link rel="stylesheet" href="/episode-artwork.css"><script src="/episode-artwork.js"></script></head>
 <body class="admin-page">
 
     <div id="login-overlay">
@@ -1438,14 +1438,20 @@
         let seriesSeasons = [];
         const seriesEscape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
         function readSeriesEditor() {
-            const seasons = [...document.querySelectorAll('[data-series-season]')].map(season => ({
+            const seasons = [...document.querySelectorAll('[data-series-season]')].map((season,s) => ({
+                ...(seriesSeasons[s] || {}),
                 number: Number(season.querySelector('[data-season-number]').value),
                 title: season.querySelector('[data-season-title]').value.trim(),
-                episodes: [...season.querySelectorAll('[data-series-episode]')].map(episode => ({
+                episodes: [...season.querySelectorAll('[data-series-episode]')].map((episode,e) => ({
+                    ...(seriesSeasons[s]?.episodes?.[e] || {}),
                     number: Number(episode.querySelector('[data-episode-number]').value),
                     title: episode.querySelector('[data-episode-title]').value.trim(),
                     video_url: prepareRumbleUrl(episode.querySelector('[data-episode-url]').value.trim()),
-                    description: episode.querySelector('[data-episode-description]').value.trim()
+                    description: episode.querySelector('[data-episode-description]').value.trim(),
+                    duration: episode.querySelector('[data-episode-duration]').value.trim(),
+                    audio_languages: episode.querySelector('[data-episode-languages]').value.split(',').map(v=>v.trim()).filter(Boolean),
+                    thumbnail_url: episode.querySelector('[data-episode-image]').value.trim(),
+                    social_image_url: episode.querySelector('[data-episode-social]').value.trim()
                 }))
             }));
             return seasons;
@@ -1458,12 +1464,12 @@
         function renderSeriesEditor(openSeason = -1, openEpisode = -1) {
             document.getElementById('series-count').textContent = seriesSeasons.length + ' სეზონი';
             document.getElementById('series-seasons').innerHTML = seriesSeasons.map((season, s) => `
-                <details data-series-season name="series-season" ${s === openSeason ? 'open' : ''}>
+                <details data-series-season="${s}" name="series-season" ${s === openSeason ? 'open' : ''}>
                     <summary><span>სეზონი ${seriesEscape(season.number)}${season.title ? ' · ' + seriesEscape(season.title) : ''}</span><small>${(season.episodes || []).length} ეპიზოდი</small></summary>
                     <div class="series-fields">
                     <label>სეზონის ნომერი<input data-season-number type="number" min="1" value="${season.number}" required></label>
                     <label>სეზონის სახელი (არჩევითი)<input data-season-title value="${seriesEscape(season.title)}"></label>
-                    ${(season.episodes || []).map((episode, e) => `<details data-series-episode name="series-episode-${s}" ${s === openSeason && e === openEpisode ? 'open' : ''}>
+                    ${(season.episodes || []).map((episode, e) => `<details data-series-episode="${e}" name="series-episode-${s}" ${s === openSeason && e === openEpisode ? 'open' : ''}>
                         <summary>ეპიზოდი ${seriesEscape(episode.number)}${episode.title ? ' · ' + seriesEscape(episode.title) : ''}</summary>
                         <div class="series-fields">
                         <label>ეპიზოდის ნომერი<input data-episode-number type="number" min="1" value="${episode.number}" required></label>
@@ -1471,7 +1477,8 @@
                         <label>ვიდეოს Embed URL (არასავალდებულო)<input data-episode-url type="url" value="${seriesEscape(episode.video_url)}" placeholder="https://rumble.com/embed/...">
                             <small class="field-help episode-video-hint" style="${episode.video_url ? 'display:none;' : ''}">ვიდეოს ბმული დასამატებელია, თუმცა შენახვა შეგიძლია მის გარეშეც. ცარიელი ბმულისას მაყურებელს ეჩვენება „ვიდეო ჯერ არ ატვირთულა“.</small>
                         </label>
-                        <label>აღწერა<textarea data-episode-description>${seriesEscape(episode.description)}</textarea></label>
+                        <label>აღწერა<textarea data-episode-description>${seriesEscape(episode.description)}</textarea></label><div class="episode-extra-fields"><label>ხანგრძლივობა (მხოლოდ თუ ცნობილია)<input data-episode-duration value="${seriesEscape(episode.duration || '')}" placeholder="მაგ. 12:30"></label><label>დადასტურებული აუდიო ენები<input data-episode-languages value="${seriesEscape((Array.isArray(episode.audio_languages)?episode.audio_languages.join(', '):episode.audio_languages || ''))}" placeholder="ka, en"></label></div>
+                        <div class="episode-art-editors">${EpisodeArtwork.markup(episode,'art')}${EpisodeArtwork.markup(episode,'social')}</div>
                         <button type="button" onclick="seriesSeasons=readSeriesEditor();seriesSeasons[${s}].episodes.splice(${e},1);renderSeriesEditor(${s})">ეპიზოდის ამოღება</button>
                         </div>
                     </details>`).join('')}
@@ -1479,6 +1486,7 @@
                     <button type="button" onclick="seriesSeasons=readSeriesEditor();seriesSeasons.splice(${s},1);renderSeriesEditor()">სეზონის ამოღება</button>
                     </div>
                 </details>`).join('');
+            EpisodeArtwork.bind(document.getElementById('series-seasons'),()=>{seriesSeasons=readSeriesEditor();return seriesSeasons;});
             setSeriesEditorVisible(document.getElementById('movie-form')['content_type'].value === 'series');
             document.querySelectorAll('[data-episode-url]').forEach(input => {
                 input.addEventListener('input', () => {
@@ -1944,7 +1952,7 @@
 
         function resetForm() {
             document.getElementById('movie-form').reset(); 
-            seriesSeasons = []; renderSeriesEditor();
+            EpisodeArtwork.dispose(seriesSeasons);seriesSeasons = []; renderSeriesEditor();
             setSeriesEditorVisible(false);
             document.getElementById('poster-reset').click(); 
             document.getElementById('cover-reset').click(); 
@@ -2134,7 +2142,7 @@
                 const videoId = prepareRumbleUrl(getVal('video_id'));
                 const manualSoon = form['is_coming_soon'].checked;
                 const contentType = form['content_type'].value;
-                const seasons = contentType === 'series' ? readSeriesEditor() : [];
+                const seasons = contentType === 'series' ? await EpisodeArtwork.commit(readSeriesEditor(),_supabase) : [];
                 const finalIsSoon = manualSoon || !videoId;
 
                 // Format Duration: 1h 30m

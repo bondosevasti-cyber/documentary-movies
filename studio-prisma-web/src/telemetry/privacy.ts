@@ -13,6 +13,7 @@ export function publicRoute(input: string): string | null {
     const segments = pathname.split('/').filter(Boolean);
     const section = url.searchParams.get('section');
     if (PRIVATE_SECTIONS.has(section || '')) return null;
+    if (/^\/series\/[^/]+\/season-\d+\/?$/.test(pathname))return '/series/[slug]/season-[season]/';
     if (/^\/series\/[^/]+\/season-\d+\/episode-\d+\/?$/.test(pathname))
       return '/series/[slug]/season-[season]/episode-[episode]/';
     if (/^\/(film|series|video|article)\/[^/]+\/?$/.test(pathname))

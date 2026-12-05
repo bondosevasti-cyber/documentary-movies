@@ -123,7 +123,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
             </div>
             <div className="hero-actions">
               {(!current.comingSoon || current.playable) && <button type="button" className="os-play" onClick={() => onPlay(current)}><Play size={15} fill="currentColor" />{actionLabel}</button>}
-              <button type="button" className="os-info" onClick={() => onMore(current)}><Info size={15} />მეტი ინფორმაცია</button>
+              {current.section !== 'Videos' && <button type="button" className="os-info" onClick={() => onMore(current)}><Info size={15} />მეტი ინფორმაცია</button>}
               <button type="button" className="os-icon" aria-label={`შენახვა: ${current.title}`} aria-pressed={savedIds.has(current.id)} onClick={() => onToggleSave(current)}>
                 <Bookmark size={15} fill={savedIds.has(current.id) ? 'currentColor' : 'none'} />
               </button>
