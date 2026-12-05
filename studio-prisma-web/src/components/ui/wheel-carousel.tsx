@@ -18,13 +18,15 @@ export interface WheelCarouselProps {
   items: WheelCarouselItem[];
   photoAspect?: '9/16' | '16/9';
   initialIndex?: number;
+  autoFocus?: boolean;
+  onReady?: (control: HTMLDivElement) => void;
   onActivate?: (index: number) => void;
 }
 const wrap = (n: number, length: number) => ((n % length) + length) % length;
 
 /** Adapted from the supplied wheel: DocStream data/palette, existing motion runtime,
  * explicit playback activation, accessible keyboard controls and season-level aspect. */
-export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, onActivate}: WheelCarouselProps) {
+export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, autoFocus = false, onReady, onActivate}: WheelCarouselProps) {
   const reduced = useReducedMotion();
   const id = useId();
   const initial = items.length ? wrap(initialIndex, items.length) : 0;
@@ -73,6 +75,11 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, on
     node.addEventListener('wheel', scroll, {passive: false});
     return () => {node.removeEventListener('wheel', scroll); stop();};
   }, [count, reduced]);
+  useEffect(() => {
+    if (!wheel.current) return;
+    if (autoFocus) wheel.current.focus({preventScroll: true});
+    onReady?.(wheel.current);
+  }, [autoFocus, onReady]);
   if (!active) return <p className="ds-wheel-empty">ეპიზოდები მალე დაემატება.</p>;
   return <div className="ds-wheel" ref={root} data-aspect={photoAspect}>
     <div className="ds-wheel-stage">
@@ -89,7 +96,7 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, on
       <div ref={wheel} className="ds-wheel-list" role="listbox" aria-label="ეპიზოდის არჩევა" aria-describedby={id + '-help'} aria-activedescendant={id + '-item-' + selected} tabIndex={0} data-episode-wheel-control
         onKeyDown={event => {
           const tv = document.documentElement.classList.contains('tv-mode');
-          const key = ({Select:'Enter',Accept:'Enter',OK:'Enter',Spacebar:' ',Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight'} as Record<string,string>)[event.key] || (event.key==='Unidentified'?({13:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'} as Record<number,string>)[event.keyCode]:event.key);
+          const key = ({Select:'Enter',Accept:'Enter',OK:'Enter',Spacebar:' ',Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight'} as Record<string,string>)[event.key] || (!event.key || event.key==='Unidentified'?({32:' ',13:'Enter',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'} as Record<number,string>)[event.keyCode || event.which]:event.key);
           if (tv && ['ArrowLeft', 'ArrowRight'].includes(key)) {
             event.preventDefault(); const target=root.current?.querySelector<HTMLElement>(key === 'ArrowLeft' ? '.ds-wheel-previous:not(:disabled)' : '.ds-wheel-activate:not(:disabled)');
             (target || root.current?.closest('section,main,dialog')?.querySelector<HTMLElement>('.ds-season-selector [aria-pressed=true],.ds-season-selector [aria-current=page]'))?.focus(); return;

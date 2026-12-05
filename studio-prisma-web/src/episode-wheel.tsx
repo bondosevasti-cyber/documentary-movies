@@ -1,7 +1,7 @@
 import {createRoot, type Root} from 'react-dom/client';
 import {WheelCarousel, type WheelCarouselItem} from './components/ui/wheel-carousel';
 interface Episode {season: number; episode: number; title: string; description?: string; duration?: string; video_url?: string; thumbnail_url?: string; fallback?: string; artwork_aspect?: string; href?: string;}
-interface Model {items: Episode[]; current?: Episode; fallback?: string; progress?: number; onSelect?: (episode: Episode) => void;}
+interface Model {autoFocus?: boolean; items: Episode[]; current?: Episode; fallback?: string; progress?: number; onSelect?: (episode: Episode) => void;}
 class EpisodeWheel extends HTMLElement {
   episodeModel?: Model;
   private reactRoot?: Root;
@@ -26,7 +26,7 @@ class EpisodeWheel extends HTMLElement {
     };
     this.replaceChildren();
     this.reactRoot = createRoot(this);
-    this.reactRoot.render(<WheelCarousel items={items} photoAspect={model.items[0].artwork_aspect === '9:16' ? '9/16' : '16/9'} initialIndex={Math.max(0, items.findIndex(item => item.current))} onActivate={activate} />);
+    this.reactRoot.render(<WheelCarousel onReady={control => {if (this.hasAttribute('data-wheel-focus-requested')) {this.removeAttribute('data-wheel-focus-requested');control.focus({preventScroll:true});}}} autoFocus={model.autoFocus} items={items} photoAspect={model.items[0].artwork_aspect === '9:16' ? '9/16' : '16/9'} initialIndex={Math.max(0, items.findIndex(item => item.current))} onActivate={activate} />);
   }
   disconnectedCallback() {const root = this.reactRoot; this.reactRoot = undefined; queueMicrotask(() => root?.unmount());}
 }

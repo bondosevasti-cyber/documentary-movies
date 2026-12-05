@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "tv",
+    "pointerSelect": true,
+    "noSelectionAutoplay": true,
+    "selectedSource": true,
+    "pausedEmbedStart": true,
+    "dialogHydrationFocus": true,
+    "switchEpisode": true,
+    "noReloadWhileSelecting": true,
+    "escapeCloses": true,
+    "tvBackCodes": [
+      10009,
+      461,
+      8
+    ],
+    "seasonRemote": true,
+    "sourceDeclineFallback": true,
+    "unavailableEpisodeProtected": true,
+    "errors": 0,
+    "productionWrites": 0,
+    "media": "isolated bridge fixture"
+  },
+  {
+    "mode": "mobile-normal",
+    "pointerSelect": true,
+    "noSelectionAutoplay": true,
+    "selectedSource": true,
+    "pausedEmbedStart": true,
+    "dialogHydrationFocus": true,
+    "switchEpisode": true,
+    "noReloadWhileSelecting": true,
+    "escapeCloses": true,
+    "tvBackCodes": [],
+    "seasonRemote": false,
+    "sourceDeclineFallback": false,
+    "unavailableEpisodeProtected": false,
+    "errors": 0,
+    "productionWrites": 0,
+    "media": "isolated bridge fixture"
+  }
+]

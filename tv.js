@@ -444,6 +444,28 @@
 
     if (action && typeof window.__docstreamPlayerRemote === 'function' && window.__docstreamPlayerRemote(action,event)) {event.preventDefault();event.stopPropagation();return;}
 
+    // A season row and its wheel are one remote-navigation unit.
+    var seasonButton = closest(target,'.ds-season-selector button');
+    var wheelRoot = closest(target,'.ds-wheel');
+    var pickerRoot = seasonButton && closest(seasonButton,'section,dialog,main');
+    var wheelList = (wheelRoot || pickerRoot) && (wheelRoot || pickerRoot).querySelector('[data-episode-wheel-control]');
+    if (seasonButton && (action === 'left' || action === 'right')) {
+      var seasonButtons = seasonButton.parentNode.querySelectorAll('button');
+      var seasonIndex = Array.prototype.indexOf.call(seasonButtons,seasonButton);
+      var nextSeason = seasonButtons[(seasonIndex + (action === 'right' ? 1 : -1) + seasonButtons.length) % seasonButtons.length];
+      event.preventDefault(); event.stopPropagation(); focusEl(nextSeason); nextSeason.click(); return;
+    }
+    if (seasonButton && action === 'down' && pickerRoot && !wheelList) {
+      var pendingWheel = pickerRoot.querySelector('docstream-episode-wheel');
+      if (pendingWheel) {
+        event.preventDefault(); event.stopPropagation(); pendingWheel.setAttribute('data-wheel-focus-requested','');
+        focusEl(pendingWheel.querySelector('button,a[href]')); return;
+      }
+    }
+    if (wheelList && ((seasonButton && action === 'down') || (closest(target,'.ds-wheel-actions') && action === 'up'))) {
+      event.preventDefault(); event.stopPropagation(); focusEl(wheelList); return;
+    }
+
     if (closest(target,'[data-episode-wheel-control]') && ['up','down','left','right','ok'].indexOf(action)!==-1) return;
 
     if (typing) {
@@ -521,6 +543,8 @@
     window.dispatchEvent(new CustomEvent('docstream:tv-mode-on'));
     toast('TV რეჟიმი ჩართულია (' + source + ') — ისრები, OK, Back');
     window.setTimeout(function () {
+      // Do not steal focus from a wheel/player opened while TV mode initializes.
+      if (document.activeElement && document.activeElement !== document.body && visible(document.activeElement) && !hiddenAncestor(document.activeElement,document.body)) return;
       if (!restore()) {
         var first = firstTarget();
         if (first) focusEl(first);

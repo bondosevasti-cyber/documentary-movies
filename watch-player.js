@@ -88,6 +88,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   let duration = 0;
   let seekTime = 0;
   let sourceNumber = 0;
+  let initialPlayRejected = false;
   let poll, idle, loadTimeout;
 
   function formatTime(seconds) {
@@ -103,7 +104,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     control.title = text;
   }
 
-  function customControls() { return Boolean(video || (bridgeReady && started)) && !nativeMode; }
+  function customControls() { return Boolean(video || (bridgeReady && (started || (document.documentElement.classList.contains('tv-mode') && !initialPlayRejected)))) && !nativeMode; }
 
   function paint() {
     const custom = customControls();
@@ -143,6 +144,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     playing = value;
     started ||= value;
     paint();
+    if (value && document.activeElement === iframe && document.documentElement.classList.contains('tv-mode')) element('play').focus({preventScroll:true});
     wake();
   }
 
@@ -160,6 +162,9 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     if (payload.event === 'ready') {
       bridgeReady = true;
       paint();
+      // TV must be able to start a paused embed without entering the iframe.
+      if (customControls() && document.documentElement.classList.contains('tv-mode') && !sourceDialog.open && !episodeDialog.open &&
+          [document.body,element('episodes'),element('sources')].includes(document.activeElement)) element('play').focus({preventScroll:true});
       clearInterval(poll);
       const refresh = () => {
         if (document.hidden) return;
@@ -174,6 +179,12 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       return;
     }
     const { method, value } = payload;
+    // A ready bridge does not guarantee permission to start an unplayed embed.
+    if (method === 'play' && value === false && !started) {
+      initialPlayRejected = true;paint();
+      element('source-label').textContent='Rumble ამ ვიდეოს პირველ დაკვრას API-დან არ უშვებს. გამოიყენეთ წყაროს Play ღილაკი.';
+      sourceDialog.showModal();return;
+    }
     if (method === 'getPaused' && typeof value === 'boolean') {
       setPlaying(!value);
       return;
@@ -199,6 +210,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     frame.replaceChildren();
     iframe = video = source = embedId = null;
     playing = started = bridgeReady = nativeMode = locked = muted = false;
+    initialPlayRejected = false;
     position = duration = seekTime = 0;
     volume = 1;
     stage.removeAttribute('data-idle');
@@ -322,7 +334,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
 
   function drawEpisodes(season) {
     const list=element('episode-list');
-    DocStreamEpisodes.wheel(list,movie.items.filter(item=>item.season===season),{current:movie.current,fallback:movie.backdrop,
+    DocStreamEpisodes.wheel(list,movie.items.filter(item=>item.season===season),{autoFocus:true,current:movie.current,fallback:movie.backdrop,
       progress:duration>0?position/duration:undefined,
       onSelect:item=>{episodeDialog.close();if(DocStreamEpisodes.key(item)!==DocStreamEpisodes.key(movie.current))onEpisodeSelect(item);}});
   }
@@ -387,6 +399,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     wake();
   });
   addEventListener('message', receive);
+  for (const name of ['docstream:tv-mode-on','docstream:tv-mode-off']) addEventListener(name, () => {if (!root.hidden) {paint();wake();}});
   // TV capture handler delegates here BEFORE its global spatial navigation.
   // Cross-origin frame keys cannot bubble to us; keep focus in parent controls
   // unless the viewer deliberately chooses the source's native controls.
@@ -394,7 +407,9 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     if(root.hidden)return false;
     if(sourceDialog.open || episodeDialog.open){if(action==='back'||action==='escape'){(episodeDialog.open?episodeDialog:sourceDialog).close();return true;}return false;}
     if(action==='back'||action==='escape'){if(document.fullscreenElement)fullscreen();else if(locked)setLocked(false);else onBack();return true;}
-    if(action==='up'||action==='down'){
+    // Focused controls use spatial navigation; transport arrows belong to the surface.
+    const focusedControl=document.activeElement?.closest('button,input,a,select');
+    if((action==='up'||action==='down') && !focusedControl){
       const controls=[...stage.querySelectorAll('button,input,a[href]')].filter(el=>!el.disabled&&!el.closest('dialog')&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=='hidden');
       const index=controls.indexOf(document.activeElement),next=Math.max(0,Math.min(controls.length-1,index+(action==='down'?1:-1)));
       controls[next]?.focus({preventScroll:true});wake();return true;
@@ -402,7 +417,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     if(locked)return true;
     const run={toggle:togglePlayback,play:()=>{if(video ? video.paused : !playing)togglePlayback();},pause:()=>{if(video ? !video.paused : playing)togglePlayback();},seekback:actions.rewind,seekfwd:actions.forward,prev:actions.previous,next:actions.next};
     if(run[action]){run[action]();wake();return true;}
-    if((action==='left'||action==='right')&&customControls()){(action==='left'?actions.rewind:actions.forward)();wake();return true;}
+    if((action==='left'||action==='right')&&!focusedControl&&customControls()){(action==='left'?actions.rewind:actions.forward)();wake();return true;}
     if(action==='ok' && !document.activeElement?.closest('button,input,a,select')){togglePlayback();wake();return true;}
     return false;
   };
