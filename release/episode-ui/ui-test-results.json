@@ -1,0 +1,46 @@
+[
+  {
+    "name": "desktop",
+    "seasonFiltering": true,
+    "artworkContain": true,
+    "layoutOverflow": false,
+    "nativePlayback": true,
+    "selectorDoesNotReload": true,
+    "focusRestored": true,
+    "remoteSimulation": false,
+    "physicalTv": false
+  },
+  {
+    "name": "mobile",
+    "seasonFiltering": true,
+    "artworkContain": true,
+    "layoutOverflow": false,
+    "nativePlayback": true,
+    "selectorDoesNotReload": true,
+    "focusRestored": true,
+    "remoteSimulation": false,
+    "physicalTv": false
+  },
+  {
+    "name": "tv",
+    "seasonFiltering": true,
+    "artworkContain": true,
+    "layoutOverflow": false,
+    "nativePlayback": true,
+    "selectorDoesNotReload": true,
+    "focusRestored": true,
+    "remoteSimulation": true,
+    "physicalTv": false
+  },
+  {
+    "admin": true,
+    "deferredUpload": true,
+    "preview": true,
+    "replaceRemove": true,
+    "invalidMimeRejected": true,
+    "maxSizeRejected": true,
+    "unknownFieldsPreserved": true,
+    "responsiveWebp": true,
+    "productionWrites": 0
+  }
+]

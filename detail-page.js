@@ -251,7 +251,7 @@
     const formatCurrency = value => Number(value) > 0 ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(value)) : '';
     const facts = [
       ['სტატუსი', row.is_coming_soon ? 'მალე დაემატება' : 'გამოსულია'],
-      ['ხანგრძლივობა', row.duration], ['ენა', value(row, 'original_language', 'spoken_languages')],
+      ['ხანგრძლივობა', row.duration], ['ორიგინალის ენა', value(row, 'original_language', 'spoken_languages')],
       ['გამოშვება', row.release_year], ['ბიუჯეტი', formatCurrency(row.budget)], ['შემოსავალი', formatCurrency(row.revenue)],
       ['სეზონები', isSeries ? new Set(episodes.map(episode => episode.season)).size : 0],
     ].filter(([, content]) => content);
@@ -261,8 +261,7 @@
     const studioContent = `${studioLogo ? `<img src="${escapeHtml(studioLogo)}" alt="" loading="lazy">` : ''}<span>${escapeHtml(studio)}</span>`;
     const person = ([name, role]) => `<article class="movie-person">${createAvatar(name)}<div><strong>${escapeHtml(name)}</strong>${role ? `<p>${escapeHtml(role)}</p>` : ''}</div></article>`;
     const seasons = [...new Set(episodes.map(episode => episode.season))];
-    const seasonPicker = seasons.length > 1
-      ? `<label class="movie-season-picker">სეზონი <select aria-label="სეზონი">${seasons.map(season => `<option value="${season}">${season}</option>`).join('')}</select></label>` : '';
+    const seasonPicker = '<div class="movie-season-picker"></div>';
     byId('movie-sections').innerHTML = `
       <section class="movie-facts" aria-label="ფილმის მონაცემები"><dl>${facts.map(([label, content]) => `<div><dt>${label}</dt><dd>${escapeHtml(content)}</dd></div>`).join('')}</dl>
         ${studio || studioLogo ? `<div class="movie-studio"><small>სტუდია</small>${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${studioContent}</a>` : studioContent}</div>` : ''}
@@ -277,19 +276,14 @@
       <div id="movie-related"></div>`;
     if (episodes.length) {
       const episodeTrack = document.querySelector('.movie-episode-track');
-      const picker = document.querySelector('.movie-season-picker select');
-      const drawEpisodes = (season) => {
-        episodeTrack.replaceChildren();
-        episodes.filter(episode => episode.season === season).forEach(episode => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = `ე${episode.episode} — ${episode.title}`;
-          button.onclick = () => paintWatch(true, episode);
-          episodeTrack.append(button);
-        });
+      episodeTrack.className = 'movie-episode-track ds-episode-grid';
+      const picker = document.querySelector('.movie-season-picker');
+      const drawEpisodes = season => {
+        episodeTrack.replaceChildren(...episodes.filter(ep => ep.season === season).map(ep =>
+          DocStreamEpisodes.card(ep, {href:DocStreamEpisodes.shareURL(row.id,ep,'/watch_movie.html'),fallback:backdrop,onSelect:item => paintWatch(true,item)})));
       };
+      DocStreamEpisodes.seasons(picker, episodes, seasons[0], drawEpisodes);
       drawEpisodes(seasons[0]);
-      if (picker) picker.onchange = () => drawEpisodes(Number(picker.value));
     }
 
     const id = `Movies:${row.id}`;
@@ -386,8 +380,9 @@
       : prepareRumbleUrl(value(row, videoField));
     if (cinema) renderCinemaDetail(row, episodes);
     else renderLegacyDetail(row);
-    byId('watch-button').disabled = false;
+    byId('watch-button').disabled = !playerEmbed;
     byId('watch-label').textContent = episodes.length ? 'ეპიზოდების ყურება' : cinema ? 'ყურება' : `${kind}ს ყურება`;
+    if(!playerEmbed)byId('watch-label').textContent='მალე დაემატება';
     // Build-time pages already ship a better, longer title/description; only
     // the legacy ?id= pages need the client-side rewrite.
     if (!body.dataset.canonical) {
@@ -397,6 +392,9 @@
     }
     applyCanonical(row);
     if (!cinema) {
+      byId('detail-year').closest('span').hidden=!value(row,'release_year');
+      byId('detail-duration').closest('span').hidden=!value(row,'duration');
+      byId('detail-rating').closest('span').hidden=!(Number(row.rating)>0);
       const saved = readList('prisma-detail-saved');
       byId('save-button').classList.toggle('active', saved.includes(row.id));
       byId('save-label').textContent = saved.includes(row.id) ? 'შენახულია' : 'შენახვა';
@@ -418,18 +416,7 @@
 
   function playlist(row) {
     if (row.content_type !== 'series' || !Array.isArray(row.seasons)) return [];
-    return [...row.seasons]
-      .sort((a, b) => Number(a.number) - Number(b.number))
-      .flatMap(season => [...(season.episodes || [])]
-        .sort((a, b) => Number(a.number) - Number(b.number))
-        .map(episode => ({
-          season: Number(season.number),
-          seasonTitle: season.title || '',
-          episode: Number(episode.number),
-          title: episode.title || 'ეპიზოდი',
-          description: episode.description || '',
-          video_url: prepareRumbleUrl(episode.video_url),
-        })));
+    return DocStreamEpisodes.playlist(row, prepareRumbleUrl);
   }
 
   function chosenEpisode(items) {
@@ -472,7 +459,7 @@
   function paintWatch(push, explicit) {
     if (!currentRow) return;
     const items = playlist(currentRow);
-    const current = explicit || chosenEpisode(items);
+    const current = (explicit && items.find(item => DocStreamEpisodes.key(item) === DocStreamEpisodes.key(explicit))) || chosenEpisode(items);
     const show = String(value(currentRow, 'title') || kind);
     const title = show.split('|')[0].trim();
     const rating = Number(currentRow.rating);
@@ -498,6 +485,7 @@
       backdrop: value(currentRow, 'cover_url', 'photo_url', 'card_url') || posterSrc,
       description: current?.description || value(currentRow, 'description'),
       source: current ? current.video_url : playerEmbed,
+      shareUrl: DocStreamEpisodes.shareURL(currentRow.id,current,body.dataset.canonical || location.pathname),
       items, current,
     });
   }
@@ -528,7 +516,7 @@
     if (new URLSearchParams(location.search).get('play') === '1') paintWatch(false);
     else leaveWatch();
   });
-  byId('share-button').addEventListener('click', async () => { try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); byId('share-label').textContent = 'ბმული დაკოპირდა'; } } catch {} });
+  byId('share-button').addEventListener('click', async () => { try { if (navigator.share) await navigator.share({ title: document.title, url: DocStreamEpisodes.shareURL(currentRow.id,byId('watch-shell').hidden ? null : chosenEpisode(playlist(currentRow)),body.dataset.canonical || location.pathname) }); else { await navigator.clipboard.writeText(DocStreamEpisodes.shareURL(currentRow.id,byId('watch-shell').hidden ? null : chosenEpisode(playlist(currentRow)),body.dataset.canonical || location.pathname)); byId('share-label').textContent = 'ბმული დაკოპირდა'; } } catch {} });
   if (cinema) {
     const theme = byId('movie-theme');
     const syncTheme = (soft) => {

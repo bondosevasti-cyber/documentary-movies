@@ -8,7 +8,7 @@
  *
  * Run with: npm run seo:test
  */
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, copyFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,7 +35,9 @@ const projectDir = path.join(root, 'studio');
 const fixtureFile = path.join(root, 'fixture.json');
 
 function prepare() {
-  mkdirSync(path.join(projectDir, 'seo'), { recursive: true });
+  mkdirSync(path.join(projectDir, 'seo','fonts'), { recursive: true });
+  copyFileSync(path.join(HERE,'fonts/NotoSansGeorgian.ttf'),path.join(projectDir,'seo/fonts/NotoSansGeorgian.ttf'));
+  symlinkSync(path.join(APP,'node_modules'),path.join(root,'node_modules'),'dir');
   writeFileSync(path.join(root, 'watch_movie.html'), readFileSync(path.join(REPO, 'watch_movie.html')));
   writeFileSync(path.join(projectDir, 'seo', 'slugs.json'), '{}\n');
   writeFileSync(path.join(projectDir, 'seo', 'titles-ka.json'), JSON.stringify({ 'test-series': 'სატესტო სერიალი' }));
@@ -112,6 +114,7 @@ async function bundleGenerator() {
   await build({
     entryPoints: [path.join(HERE, 'generate.ts')],
     bundle: true,
+    external:['sharp'],
     platform: 'node',
     format: 'esm',
     target: 'node20',
@@ -141,7 +144,7 @@ check('draft movie excluded', dirs('film').length === 1, `film pages: ${dirs('fi
 check('series page generated', existsSync(path.join(projectDir, 'dist/series/test-series/index.html')));
 check('curated Georgian title applied', readFileSync(path.join(projectDir, 'dist/series/test-series/index.html'), 'utf8').includes('სატესტო სერიალი'));
 check('episode page generated', existsSync(path.join(projectDir, 'dist/series/test-series/season-1/episode-1/index.html')));
-check('episode without video/description skipped', !existsSync(path.join(projectDir, 'dist/series/test-series/season-1/episode-2/index.html')));
+check('empty episode remains outside sitemap', existsSync(path.join(projectDir, 'dist/series/test-series/season-1/episode-2/index.html')) && read('series/test-series/season-1/episode-2/index.html').includes('content="noindex,follow"'));
 check('video pages generated', dirs('video').length === 2, `video pages: ${dirs('video').join(', ')}`);
 check('article page uses stored slug', existsSync(path.join(projectDir, 'dist/article/test-statiis-slug/index.html')));
 check('draft article excluded', dirs('article').length === 1, `article pages: ${dirs('article').join(', ')}`);
@@ -155,7 +158,7 @@ check('article canonical', articleHtml.includes(`<link rel="canonical" href="${S
 check('article JSON-LD Article', articleHtml.includes('"@type":"Article"') && articleHtml.includes('"dateModified":"2026-04-02T10:00:00Z"'));
 
 const movieHtml = read('film/test-filmi-test-movie/index.html');
-check('movie title format', movieHtml.includes('<title>ტესტ ფილმი (2020) ქართულად | DocStream</title>'));
+check('movie title format', movieHtml.includes('<title>ტესტ ფილმი (2020) | DocStream</title>'));
 
 const sitemap = read('sitemap.xml');
 check('sitemap has movie url', sitemap.includes(`${SITE}/film/test-filmi-test-movie/`));

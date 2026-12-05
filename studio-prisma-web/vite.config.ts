@@ -8,7 +8,7 @@ import {prismaSeoPlugin} from './seo/plugin';
 // Keep the existing players, article reader and local images available in dev and builds.
 function legacyAssets(): Plugin {
   const root = path.resolve(__dirname, '..');
-  const files = ['watch_movie.html', 'watch_video.html', 'watch_article.html', 'admin.html', 'admin-workspace.css', 'admin_articles.html', 'style.css', 'detail-page.css', 'cinema-shell.css', 'detail-page.js', 'watch-player.css', 'watch-player.js', 'supabase-config.js', 'about.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'tv.js', 'tv.css'];
+  const files = ['watch_movie.html', 'watch_video.html', 'watch_article.html', 'admin.html', 'admin-workspace.css', 'admin_articles.html', 'style.css', 'detail-page.css', 'cinema-shell.css', 'detail-page.js', 'watch-player.css', 'watch-player.js', 'supabase-config.js', 'about.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'tv.js', 'tv.css', 'episode-ui.js', 'episode-ui.css', 'episode-artwork.js', 'episode-artwork.css', 'episode-player-page.js'];
   function images(directory = 'images'): string[] {
     return readdirSync(path.join(root, directory), {withFileTypes: true}).flatMap(entry =>
       entry.isDirectory() ? images(`${directory}/${entry.name}`) : [`${directory}/${entry.name}`]);

@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BRAND } from '../brand';
+import {socialImages} from './social-images';
 
 /**
  * Build-time technical SEO generator for docstream.live.
@@ -151,6 +152,12 @@ function rumbleEmbed(raw: unknown): string {
 type Row = Record<string, any>;
 
 interface Episode {
+  image: string;
+  socialImage?: string;
+  socialSource: string;
+  duration: string;
+  languages: string[];
+  seasonTitle: string;
   season: number;
   number: number;
   title: string;
@@ -163,6 +170,8 @@ interface Episode {
 }
 
 interface Media {
+  socialImage?: string;
+  seasonImages?: Record<number,string>;
   id: string;
   kind: 'movie' | 'series';
   row: Row;
@@ -317,8 +326,8 @@ function writeSlugLock(projectDir: string, lock: Record<string, string>): number
 function metaDescriptionFor(media: Media): string {
   const base = truncate(media.description, 150);
   const suffix = media.kind === 'series'
-    ? `${media.titleKa} — სერიალი ქართულად, ყურება ონლაინ.`
-    : `${media.titleKa} — ფილმი ქართულად, ყურება ონლაინ.`;
+    ? `${media.titleKa} — სერიალი, ყურება ონლაინ.`
+    : `${media.titleKa} — ფილმი, ყურება ონლაინ.`;
   return base.length >= 80 ? base : truncate(`${base} ${suffix}`, 158);
 }
 
@@ -333,6 +342,7 @@ function isPublic(row: Row): boolean {
 }
 
 interface ShortVideo {
+  socialImage?: string;
   id: string;
   title: string;
   description: string;
@@ -349,6 +359,8 @@ interface ShortVideo {
 }
 
 interface Article {
+  legacySlug: string;
+  socialImage?: string;
   id: string;
   title: string;
   description: string;
@@ -421,6 +433,7 @@ function buildArticles(rows: Row[], lock: Record<string, string>): Article[] {
       const excerpt = clean(row.excerpt);
       return {
         id: String(row.id),
+        legacySlug: clean(row.slug),
         title: clean(row.title),
         description: excerpt,
         category: clean(row.category),
@@ -460,10 +473,10 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
         const seen = new Set<string>();
         for (const season of row.seasons) {
           const seasonNumber = Number(season?.number);
-          if (!Number.isFinite(seasonNumber)) continue;
+          if (!season || !isPublic(season) || !Number.isSafeInteger(seasonNumber) || seasonNumber<1) continue;
           for (const episode of season?.episodes || []) {
             const episodeNumber = Number(episode?.number);
-            if (!Number.isFinite(episodeNumber)) continue;
+            if (!episode || !isPublic(episode) || !Number.isSafeInteger(episodeNumber) || episodeNumber<1) continue;
             const key = `${seasonNumber}-${episodeNumber}`;
             if (seen.has(key)) continue;
             seen.add(key);
@@ -471,6 +484,11 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
             const description = clean(episode?.description);
             const title = clean(episode?.title) || `ეპიზოდი ${episodeNumber}`;
             episodes.push({
+              image: clean(episode.thumbnail_url || episode.poster_url || episode.image_url),
+              socialSource: clean(episode.social_image_url),
+              duration: clean(episode.duration) || (Number(episode.duration_seconds)>0 ? `${Math.floor(Number(episode.duration_seconds)/60)}:${String(Number(episode.duration_seconds)%60).padStart(2,'0')}` : ''),
+              languages: Array.isArray(episode.audio_languages)?episode.audio_languages.map(clean).filter(Boolean):[],
+              seasonTitle: clean(season.title),
               season: seasonNumber,
               number: episodeNumber,
               title,
@@ -527,6 +545,7 @@ interface HeadOptions {
 }
 
 function renderHead(options: HeadOptions): string {
+  let image=DEFAULT_OG_IMAGE;try{const u=new URL(options.image,SITE_URL);if(u.protocol==='https:'&&!u.username&&!u.password)image=u.href;}catch{}
   const tags = [
     `<title>${esc(options.title)}</title>`,
     `<meta name="description" content="${esc(options.description)}">`,
@@ -538,17 +557,15 @@ function renderHead(options: HeadOptions): string {
     `<meta property="og:title" content="${esc(options.title)}">`,
     `<meta property="og:description" content="${esc(options.description)}">`,
     `<meta property="og:url" content="${esc(options.canonical)}">`,
-    `<meta property="og:image" content="${esc(options.image)}">`,
-    // Only the shared brand card has known dimensions; page artwork is served at
-    // whatever size the source provides, so we do not guess numbers for it.
-    ...(options.image.endsWith(BRAND.social.image)
-      ? [`<meta property="og:image:type" content="image/png">`, `<meta property="og:image:width" content="${BRAND.social.imageWidth}">`, `<meta property="og:image:height" content="${BRAND.social.imageHeight}">`]
-      : []),
+    `<meta property="og:image" content="${esc(image)}">`,
+    `<meta property="og:image:secure_url" content="${esc(image)}">`,
+    ...((image.includes('/social/')||image.endsWith(BRAND.social.image))
+      ? [`<meta property="og:image:type" content="${image.includes('/social/')?'image/jpeg':'image/png'}">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`] : []),
     `<meta property="og:image:alt" content="${esc(options.imageAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(options.title)}">`,
     `<meta name="twitter:description" content="${esc(options.description)}">`,
-    `<meta name="twitter:image" content="${esc(options.image)}">`,
+    `<meta name="twitter:image" content="${esc(image)}">`,
     `<link rel="icon" type="image/svg+xml" href="${esc(BRAND.logo)}">`,
     `<link rel="manifest" href="/manifest.webmanifest">`,
     `<link rel="preconnect" href="https://azrthnztbdenebqygcmp.supabase.co" crossorigin>`,
@@ -634,7 +651,6 @@ function mediaJsonLd(media: Media) {
     description: media.description || media.metaDescription,
     url: media.url,
     image: Array.from(new Set([media.image, media.backdrop].filter(Boolean))),
-    inLanguage: 'ka',
     genre: media.genres.length ? media.genres : undefined,
     datePublished: /^\d{4}$/.test(media.year) ? media.year : undefined,
     publisher: { '@id': ORG_ID },
@@ -691,8 +707,7 @@ function mediaJsonLd(media: Media) {
       uploadDate: media.publishedAt,
       embedUrl: media.video,
       url: media.url,
-      inLanguage: 'ka',
-      ...(duration ? { duration } : {}),
+        ...(duration ? { duration } : {}),
       publisher: { '@id': ORG_ID },
     });
   }
@@ -710,7 +725,7 @@ function episodeJsonLd(media: Media, episode: Episode) {
   const description = episode.description
     || `${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`;
   // Only assert a language when the episode text actually is that language.
-  const language = hasGeorgian(`${episode.title} ${episode.description}`) ? 'ka' : '';
+  const language = episode.languages.filter(value=>/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(value));
   const graph: any[] = [
     organizationNode(),
     websiteNode(),
@@ -721,7 +736,7 @@ function episodeJsonLd(media: Media, episode: Episode) {
       name: episode.title,
       description,
       url,
-      ...(language ? { inLanguage: language } : {}),
+      ...(language.length ? { inLanguage: language } : {}),
       episodeNumber: episode.number,
       partOfSeason: { '@type': 'TVSeason', seasonNumber: episode.season, name: `სეზონი ${episode.season}` },
       partOfSeries: {
@@ -744,11 +759,11 @@ function episodeJsonLd(media: Media, episode: Episode) {
       '@id': `${url}#video`,
       name: `${episode.title} — ${media.titleKa} (სეზონი ${episode.season}, ეპიზოდი ${episode.number})`,
       description,
-      thumbnailUrl: [media.image],
+      thumbnailUrl: [episode.image || media.image],
       uploadDate: episode.publishedAt,
       embedUrl: episode.videoUrl,
       url,
-      ...(language ? { inLanguage: language } : {}),
+      ...(language.length ? { inLanguage: language } : {}),
       publisher: { '@id': ORG_ID },
     });
   }
@@ -839,12 +854,14 @@ function documentHtml(options: {
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/detail-page.css">
   <link rel="stylesheet" href="/watch-player.css">
+  <link rel="stylesheet" href="/episode-ui.css">
   <link rel="stylesheet" href="/cinema-shell.css">
   <style>${SHARED_CSS}</style>
 </head>
 <body class="${options.bodyClass}">
 ${options.body}
 <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide&&window.lucide.createIcons()"></script>
+<script src="/episode-ui.js"></script>
 ${options.scripts || ''}
 <script src="/tv.js?v=16" defer></script>
 </body>
@@ -865,14 +882,14 @@ function swap(html: string, from: string, to: string, label: string): string {
 function filmPage(media: Media, shell: string): string {
   const typeLabel = media.kind === 'series' ? 'სერიალი' : 'ფილმი';
   const titleTag = media.kind === 'series'
-    ? `${media.titleKa} ქართულად | ${SITE_NAME}`
-    : `${media.titleKa}${/^\d{4}$/.test(media.year) ? ` (${media.year})` : ''} ქართულად | ${SITE_NAME}`;
+    ? `${media.titleKa} | ${SITE_NAME}`
+    : `${media.titleKa}${/^\d{4}$/.test(media.year) ? ` (${media.year})` : ''} | ${SITE_NAME}`;
   const kicker = [typeLabel, media.year, media.duration, clean(media.row.content_rating)].filter(Boolean).join(' · ');
   const head = renderHead({
     title: titleTag,
     description: media.metaDescription,
     canonical: media.url,
-    image: media.image,
+    image: media.socialImage || media.image,
     imageAlt: media.titleKa,
     ogType: media.kind === 'series' ? 'video.tv_show' : 'video.movie',
     robots: 'index,follow,max-image-preview:large,max-video-preview:-1',
@@ -905,7 +922,7 @@ function filmPage(media: Media, shell: string): string {
     `<aside class="movie-preview" id="movie-preview"><div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.titleKa)} — პოსტერი" decoding="async" fetchpriority="high"></div></aside>`, 'preview');
   html = swap(html, '<div id="movie-sections"></div>', '<div id="movie-sections"></div>', 'sections');
   html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
-    `${media.kind === 'series' ? episodeIndexHtml(media) : ''}\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+    `${media.kind === 'series' ? '<noscript>'+episodeIndexHtml(media)+'</noscript>' : ''}\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
   html = swap(html, '<script src="seo-paths.js"></script>', '<script src="/seo-paths.js"></script>', 'seo paths');
   html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
     '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
@@ -923,69 +940,23 @@ function episodeIndexHtml(media: Media): string {
 </section>`;
 }
 
+function staticEpisodeCards(media:Media,season?:number):string {
+  return `<div class="ds-episode-grid">${media.episodes.filter(ep=>season===undefined||ep.season===season).map(ep=>`<a class="ds-episode-card${ep.videoUrl?'':' is-pending'}" href="${esc(ep.path)}"><span class="ds-episode-art"><img src="${esc(ep.image||media.backdrop)}" width="1600" height="900" alt="" loading="lazy"><span class="ds-episode-number">ეპიზოდი ${ep.number}</span><span class="ds-episode-play" aria-hidden="true">${ep.videoUrl?'▶':'◷'}</span></span><span class="ds-episode-copy"><span class="ds-episode-meta">${esc([ep.duration,ep.videoUrl?'ხელმისაწვდომია':'მალე დაემატება'].filter(Boolean).join(' · '))}</span><strong>${esc(ep.title)}</strong>${ep.description?`<span class="ds-episode-description">${esc(ep.description)}</span>`:''}</span></a>`).join('')}</div>`;
+}
+function seasonPage(media:Media,number:number):string {
+ const episodes=media.episodes.filter(ep=>ep.season===number),name=episodes[0]?.seasonTitle||`სეზონი ${number}`,url=media.url+`season-${number}/`;
+ const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:truncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი. ${media.description}`,158),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:'index,follow,max-image-preview:large',json:{'@context':'https://schema.org','@type':'TVSeason',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries',name:media.titleKa,url:media.url}}});
+ const body=`${headerHtml()}<main class="detail-shell" style="margin-top:70px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}])}<h1 class="detail-title">${esc(media.titleKa)} · ${esc(name)}</h1><nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(e=>e.season))).map(n=>`<a href="${esc(media.path)}season-${n}/" ${n===number?'aria-current="page"':''}>${esc(media.episodes.find(e=>e.season===n)?.seasonTitle||`სეზონი ${n}`)}</a>`).join('')}</nav>${staticEpisodeCards(media,number)}${footerHtml()}</main>`;
+ return documentHtml({head,bodyClass:'detail-body cinema-detail',body});
+}
 function episodePage(media: Media, episode: Episode): string {
-  const titleTag = `${episode.title} — ${media.titleKa}, სეზონი ${episode.season} ეპიზოდი ${episode.number} | ${SITE_NAME}`;
-  const description = episode.description
-    ? truncate(episode.description, 158)
-    : truncate(`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}. უყურეთ ქართულად.`, 158);
-  const url = `${SITE_URL}${episode.path}`;
-  const siblings = media.episodes.filter(item => item.indexable);
-  const position = siblings.findIndex(item => item.path === episode.path);
-  const previous = position > 0 ? siblings[position - 1] : null;
-  const next = position >= 0 && position < siblings.length - 1 ? siblings[position + 1] : null;
-  const crumbs: Crumb[] = [
-    { name: 'მთავარი', url: `${SITE_URL}/` },
-    { name: 'სერიალები', url: `${SITE_URL}/series/` },
-    { name: media.titleKa, url: media.url },
-    { name: `სეზონი ${episode.season} · ეპიზოდი ${episode.number}`, url },
-  ];
-  const head = renderHead({
-    title: titleTag,
-    description,
-    canonical: url,
-    image: media.image,
-    imageAlt: `${episode.title} — ${media.titleKa}`,
-    ogType: 'video.episode',
-    robots: episode.indexable ? 'index,follow,max-image-preview:large,max-video-preview:-1' : 'noindex,follow',
-    json: episodeJsonLd(media, episode),
-  });
-  const body = `${headerHtml()}
-<main class="detail-shell">
-  ${crumbsHtml(crumbs)}
-  <section class="movie-hero">
-    <div class="movie-copy">
-      <div class="movie-kicker"><span class="cinema-badge">${esc(SITE_NAME)}</span><span>სერიალი · სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div>
-      <h1 class="detail-title">${esc(episode.title)}</h1>
-      <p class="movie-tagline">${esc(media.titleKa)}</p>
-      <div class="movie-meta"><span>${esc(media.year || '—')}</span>${media.duration ? `<span>${esc(media.duration)}</span>` : ''}</div>
-      <p class="detail-description">${esc(episode.description || description)}</p>
-      <div class="movie-actions">
-        <a class="os-play" href="#player"><i data-lucide="play"></i><span>ყურება</span></a>
-        <a class="os-info" href="${esc(media.path)}">სერიალის გვერდი</a>
-      </div>
-    </div>
-    <aside class="movie-preview">
-      <div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.titleKa)} — პოსტერი" decoding="async" fetchpriority="high"></div>
-    </aside>
-  </section>
-  ${episode.videoUrl
-    ? `<div class="seo-player" id="player"><iframe src="${esc(episode.videoUrl)}" title="${esc(`${episode.title} — ${media.titleKa}`)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
-    : '<p class="seo-lead">ამ ეპიზოდის ვიდეო ჯერ არ არის დამატებული. სერიალის გვერდზე დაინახავთ ხელმისაწვდომ ეპიზოდებს.</p>'}
-  <section class="movie-facts" aria-label="ეპიზოდის ინფორმაცია">
-    <dl>
-      <div><dt>სერიალი</dt><dd><a href="${esc(media.path)}">${esc(media.titleKa)}</a></dd></div>
-      <div><dt>სეზონი</dt><dd>${episode.season}</dd></div>
-      <div><dt>ეპიზოდი</dt><dd>${episode.number}</dd></div>
-      ${media.year ? `<div><dt>გამოშვება</dt><dd>${esc(media.year)}</dd></div>` : ''}
-    </dl>
-  </section>
-  ${(previous || next) ? `<nav class="movie-section" aria-label="ეპიზოდების ნავიგაცია"><div class="seo-crumbs">
-    ${previous ? `<a href="${esc(previous.path)}" data-tv-prev>← ს${previous.season} · ე${previous.number} ${esc(previous.title)}</a>` : ''}
-    ${next ? `<a href="${esc(next.path)}" data-tv-next>${esc(next.title)} · ს${next.season} ე${next.number} →</a>` : ''}
-  </div></nav>` : ''}
-  ${footerHtml()}
-</main>`;
-  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
+ const titleTag=`${episode.title} — ${media.titleKa}, სეზონი ${episode.season} ეპიზოდი ${episode.number} | ${SITE_NAME}`;
+ const description=episode.description||`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`;
+ const url=SITE_URL+episode.path;
+ const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
+ const data={site:SITE_URL,title:media.titleKa,path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
+ const body=`${headerHtml()}<main class="detail-shell" id="detail-content" style="margin-top:65px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline">${esc(media.titleKa)}</p><div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><main class="watch-shell" id="watch-shell" hidden></main><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
+ return documentHtml({head,bodyClass:'detail-body cinema-detail episode-page',body,scripts:'<script src="/watch-player.js"></script><script src="/episode-player-page.js"></script>'});
 }
 
 interface HubItem {
@@ -1087,6 +1058,7 @@ function sitemapEntries(media: Media[], videos: ShortVideo[], articles: Article[
     <loc>${xmlEsc(item.url)}</loc>${item.createdAt ? `\n    <lastmod>${dateOnly(item.createdAt)}</lastmod>` : ''}
     <image:image><image:loc>${xmlEsc(item.image)}</image:loc></image:image>
   </url>`);
+    for(const number of new Set(item.episodes.map(ep=>ep.season)))rows.push(`  <url><loc>${xmlEsc(item.url+`season-${number}/`)}</loc></url>`);
     for (const episode of item.episodes) {
       if (!episode.indexable) continue;
       rows.push(`  <url>
@@ -1189,7 +1161,7 @@ function seoPathsJs(media: Media[], videos: ShortVideo[], articles: Article[]): 
     map[item.id] = item.path;
     if (item.titleKa && item.titleKa !== clean(item.row.title).split('|')[0].trim()) titlesKa[item.id] = item.titleKa;
     for (const episode of item.episodes) {
-      if (episode.indexable) episodes[`${item.id}:${episode.season}:${episode.number}`] = episode.path;
+      episodes[`${item.id}:${episode.season}:${episode.number}`] = episode.path;
     }
   }
   for (const video of videos) map[video.id] = video.path;
@@ -1197,14 +1169,14 @@ function seoPathsJs(media: Media[], videos: ShortVideo[], articles: Article[]): 
   return `/* generated at build time — maps database ids to their canonical URL */\nwindow.__SEO_PATHS__=${JSON.stringify(map)};\nwindow.__SEO_EPISODE_PATHS__=${JSON.stringify(episodes)};\nwindow.__SEO_SITE_URL__=${JSON.stringify(SITE_URL)};\nwindow.__SEO_TITLE_KA__=${JSON.stringify(titlesKa)};\n`;
 }
 
-function videoPage(video: ShortVideo): string {
+function videoPage(video: ShortVideo, publicCounter: {url:string;key:string}|null = null): string {
   const crumbs: Crumb[] = [
     { name: 'მთავარი', url: `${SITE_URL}/` },
     { name: 'ვიდეოები', url: `${SITE_URL}/videos/` },
     { name: video.title, url: video.url },
   ];
   const description = truncate(video.description, 155)
-    || `${video.title}${video.year ? ` (${video.year})` : ''} — ვიდეო ქართულად, ყურება ონლაინ ${SITE_NAME}-ზე.`;
+    || `${video.title}${video.year ? ` (${video.year})` : ''} — ვიდეო, ყურება ონლაინ ${SITE_NAME}-ზე.`;
   const graph: any[] = [organizationNode(), websiteNode(), breadcrumbNode(crumbs)];
   if (video.video && video.publishedAt) {
     graph.push({
@@ -1216,41 +1188,22 @@ function videoPage(video: ShortVideo): string {
       uploadDate: video.publishedAt,
       embedUrl: video.video,
       url: video.url,
-      inLanguage: 'ka',
       publisher: { '@id': ORG_ID },
     });
   }
   const head = renderHead({
-    title: `${video.title} — ვიდეო ქართულად | ${SITE_NAME}`,
+    title: `${video.title} — ვიდეო | ${SITE_NAME}`,
     description,
     canonical: video.url,
-    image: video.image,
+    image: video.socialImage || video.image,
     imageAlt: video.title,
     ogType: 'video.other',
     robots: 'index,follow,max-image-preview:large,max-video-preview:-1',
     json: { '@context': 'https://schema.org', '@graph': graph },
   });
-  const body = `${headerHtml()}
-<main class="detail-shell">
-  ${crumbsHtml(crumbs)}
-  <section class="movie-hero">
-    <div class="movie-copy">
-      <div class="movie-kicker"><span class="cinema-badge">${esc(SITE_NAME)}</span><span>ვიდეო${video.category ? ` · ${esc(video.category)}` : ''}</span></div>
-      <h1 class="detail-title">${esc(video.title)}</h1>
-      <div class="movie-meta">${[video.year, video.duration].filter(Boolean).map(item => `<span>${esc(item)}</span>`).join('')}</div>
-      <p class="detail-description">${esc(video.description || description)}</p>
-    </div>
-    <aside class="movie-preview">
-      <div class="movie-preview-still"><img src="${esc(video.image)}" alt="${esc(video.title)}" decoding="async" fetchpriority="high"></div>
-    </aside>
-  </section>
-  ${video.video
-    ? `<div class="seo-player" id="player"><iframe src="${esc(video.video)}" title="${esc(video.title)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
-    : '<p class="seo-lead">ამ ვიდეოს ფლეერი ჯერ არ არის დამატებული.</p>'}
-  <nav class="movie-section" aria-label="სხვა ვიდეოები"><div class="seo-crumbs"><a href="/videos/">ყველა ვიდეო →</a></div></nav>
-  ${footerHtml()}
-</main>`;
-  return documentHtml({ head, bodyClass: 'detail-body cinema-detail', body });
+  const data={site:SITE_URL,title:video.title,path:video.path,description:video.description||description,artwork:video.image,socialImage:video.socialImage,viewId:video.id,publicCounter,source:video.video,duration:video.duration,episodes:[]};
+  const body=`${headerHtml()}<main class="detail-shell" id="detail-content" style="margin-top:65px">${crumbsHtml(crumbs)}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">ვიდეო</span></div><h1 class="detail-title" id="episode-heading">${esc(video.title)}</h1><div class="movie-meta">${video.duration?`<span>${esc(video.duration)}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(video.description||description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${video.video?'':'disabled'}>▶ ${video.video?'ვიდეოს ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(video.image)}" width="1200" height="675" alt="${esc(video.title)}" decoding="async"></div></aside></section><nav class="movie-section"><a class="os-info" href="/videos/">ყველა ვიდეო</a></nav>${video.video?`<noscript><iframe src="${esc(video.video)}" title="${esc(video.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><main class="watch-shell" id="watch-shell" hidden></main><script id="episode-page-data" type="application/json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
+  return documentHtml({head,bodyClass:'detail-body cinema-detail short-video-page',body,scripts:'<script src="/watch-player.js"></script><script src="/episode-player-page.js"></script>'});
 }
 
 function articlePage(article: Article): string {
@@ -1265,7 +1218,7 @@ function articlePage(article: Article): string {
     title: `${article.title} | ${SITE_NAME}`,
     description,
     canonical: article.url,
-    image: article.image,
+    image: article.socialImage || article.image,
     imageAlt: article.title,
     ogType: 'article',
     robots: 'index,follow,max-image-preview:large',
@@ -1298,7 +1251,7 @@ function articlePage(article: Article): string {
   const body = `${headerHtml()}
 <main class="detail-shell">
   ${crumbsHtml(crumbs)}
-  <article class="seo-article">
+  <article class="seo-article"><button type="button" class="os-info" data-share-canonical>გაზიარება</button><span data-share-status role="status"></span>
     <h1 class="detail-title">${esc(article.title)}</h1>
     ${meta.length ? `<p class="seo-article-meta">${meta.map(item => `<span>${esc(item)}</span>`).join('<span aria-hidden="true">·</span>')}</p>` : ''}
     ${article.description ? `<p class="seo-lead">${esc(article.description)}</p>` : ''}
@@ -1368,14 +1321,27 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     throw new Error('[seo] the catalog returned no titles; refusing to deploy an empty sitemap. Set SEO_ALLOW_EMPTY=1 to override.');
   }
 
+  const social= socialImages(projectDir,outDir,SITE_URL);
+  // Sequential generation bounds CPU/memory; source artwork is fetched once per build.
+  for(const item of media){
+    item.socialImage=await social({key:item.path,title:item.titleKa,subtitle:[item.year,item.kind==='series'?'სერიალი':'ფილმი'].filter(Boolean).join(' · '),artwork:[item.image,item.backdrop,DEFAULT_OG_IMAGE]});
+    item.seasonImages={};
+    for(const ep of item.episodes){ep.socialImage=await social({key:ep.path,title:ep.title,subtitle:[`სეზონი ${ep.season} · ეპიზოდი ${ep.number}`,ep.duration,ep.languages.join(', '),item.titleKa].filter(Boolean).join(' · '),dedicated:ep.socialSource,artwork:[ep.image,item.backdrop,item.image,DEFAULT_OG_IMAGE]});}
+    for(const number of new Set(item.episodes.map(ep=>ep.season))){item.seasonImages[number]=await social({key:item.path+'season-'+number,title:item.titleKa,subtitle:item.episodes.find(e=>e.season===number)?.seasonTitle||`სეზონი ${number}`,artwork:[item.backdrop,item.image,DEFAULT_OG_IMAGE]});}
+  }
+  for(const item of videos)item.socialImage=await social({key:item.path,title:item.title,subtitle:['ვიდეო',item.duration].filter(Boolean).join(' · '),artwork:[item.image,DEFAULT_OG_IMAGE]});
+  for(const item of articles)item.socialImage=await social({key:item.path,title:item.title,subtitle:'სტატია · DocStream',artwork:[item.image,DEFAULT_OG_IMAGE]});
+
   for (const item of media) {
     write(outDir, `${item.path.slice(1)}index.html`, filmPage(item, shell));
+    for(const number of new Set(item.episodes.map(ep=>ep.season)))write(outDir,`${item.path.slice(1)}season-${number}/index.html`,seasonPage(item,number));
     for (const episode of item.episodes) {
-      if (!episode.indexable) continue;
       write(outDir, `${episode.path.slice(1)}index.html`, episodePage(item, episode));
     }
   }
-  for (const video of videos) write(outDir, `${video.path.slice(1)}index.html`, videoPage(video));
+  let publicCounter: {url:string;key:string}|null=null;
+  try { const config=readLegacyConfig(projectDir);const claims=JSON.parse(Buffer.from(config.key.split('.')[1]||'','base64url').toString());if(claims.role==='anon'&&config.url==='https://azrthnztbdenebqygcmp.supabase.co')publicCounter=config;} catch { /* Isolated fixtures intentionally have no public client config. */ }
+  for (const video of videos) write(outDir, `${video.path.slice(1)}index.html`, videoPage(video, publicCounter));
   for (const article of articles) write(outDir, `${article.path.slice(1)}index.html`, articlePage(article));
 
   const movies = media.filter(item => item.kind === 'movie');
@@ -1434,6 +1400,12 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   write(outDir, 'video-sitemap.xml', videoSitemapXml(media, videos));
   write(outDir, 'robots.txt', robotsTxt());
   write(outDir, 'seo-paths.js', seoPathsJs(media, videos, articles));
+  const legacy:any={movies:{},videos:{},articles:{}};
+  for(const item of media)legacy.movies[item.id]={path:item.path,seasons:Object.fromEntries(Array.from(new Set(item.episodes.map(ep=>ep.season))).map(number=>[number,item.path+`season-${number}/`])),episodes:Object.fromEntries(item.episodes.map(ep=>[`${ep.season}:${ep.number}`,ep.path]))};
+  for(const item of videos)legacy.videos[item.id]={path:item.path};
+  for(const item of articles){legacy.articles[item.legacySlug||item.slug]={path:item.path};legacy.articles[item.slug]={path:item.path};}
+  writeFileSync(path.join(projectDir,'seo/legacy-routes.json'),JSON.stringify(legacy));
+
 
   const nextLock = { ...lock };
   for (const item of media) nextLock[item.id] = item.slug;
