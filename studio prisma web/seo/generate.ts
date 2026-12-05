@@ -1324,6 +1324,22 @@ export interface GenerateOptions {
 }
 
 export async function generateSeo({ projectDir, outDir }: GenerateOptions): Promise<void> {
+  // Capture BEFORE reading any content; concurrent later edits stay pending.
+  let publicationRevision: string | null = null;
+  if (process.env.VERCEL_ENV === 'production') {
+    if (process.env.SEO_FIXTURE_FILE || process.env.SEO_ALLOW_EMPTY === '1')
+      throw new Error('Production builds require the complete live catalogue');
+    const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) throw new Error('Production durable publishing credentials are required');
+    const response = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/rpc/docstream_build_revision`, {
+      method: 'POST', headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: '{}', signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Publication revision unavailable (${response.status})`);
+    publicationRevision = await response.json();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(publicationRevision || ''))
+      throw new Error('Invalid publication revision');
+  }
   const shell = readFileSync(path.resolve(projectDir, '..', 'watch_movie.html'), 'utf8');
   const publishedSlugs = await readPublishedSlugs();
   const lock = { ...publishedSlugs, ...readSlugLock(projectDir) };
@@ -1334,19 +1350,11 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   try {
     const movieRows = fixture ? fixture.movies : await fetchRows(projectDir, 'movies');
     media = buildCatalog(movieRows, lock, readTitleOverrides(projectDir));
-    // Secondary types must never block the core catalogue: warn and continue.
-    try {
-      const videoRows = fixture ? fixture.short_videos : await fetchRows(projectDir, 'short_videos');
-      videos = buildVideos(videoRows, lock);
-    } catch (error) {
-      console.warn(`[seo] short videos could not be read (${(error as Error).message}); continuing without them`);
-    }
-    try {
-      const articleRows = fixture ? fixture.articles : await fetchRows(projectDir, 'articles');
-      articles = buildArticles(articleRows, lock);
-    } catch (error) {
-      console.warn(`[seo] articles could not be read (${(error as Error).message}); continuing without them`);
-    }
+    // A partial catalogue must fail the build and retain the previous release.
+    const videoRows = fixture ? fixture.short_videos : await fetchRows(projectDir, 'short_videos');
+    videos = buildVideos(videoRows, lock);
+    const articleRows = fixture ? fixture.articles : await fetchRows(projectDir, 'articles');
+    articles = buildArticles(articleRows, lock);
   } catch (error) {
     // A deploy whose sitemap lists nothing is worse than a failed build: Google
     // would keep reporting "Discovered pages: 0" without anyone noticing.
@@ -1421,6 +1429,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     })),
   }));
 
+  if (publicationRevision) write(outDir, 'rebuild-version.json', JSON.stringify({ revision: publicationRevision }));
   write(outDir, 'sitemap.xml', sitemapXml(media, videos, articles));
   write(outDir, 'video-sitemap.xml', videoSitemapXml(media, videos));
   write(outDir, 'robots.txt', robotsTxt());

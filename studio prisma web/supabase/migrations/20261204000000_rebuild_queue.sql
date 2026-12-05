@@ -1,3 +1,5 @@
+-- SUPERSEDED: do not apply this draft. Apply root supabase/migrations/20261205000000_durable_publishing.sql instead.
+-- The final implementation fails closed without durable storage; it has no memory fallback.
 -- Durable rebuild queue for /api/rebuild.
 --
 -- One row holds the whole state, so a publication event is never lost when it
@@ -5,8 +7,7 @@
 -- (server side, never in the browser) may read or write this table.
 --
 -- NOT executed by tooling. Apply manually after approval (see the release
--- report): Supabase → SQL editor → paste → Run. The endpoint degrades to an
--- in-memory queue when SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are absent.
+-- report). Historical draft retained for reference only.
 
 create table if not exists public.rebuild_queue (
   id integer primary key,

@@ -193,6 +193,42 @@ const sitemap2 = readFileSync(out2('sitemap.xml'), 'utf8');
 check('sitemap drops unpublished video', !sitemap2.includes('/video/'));
 check('sitemap keeps stable movie URL', sitemap2.includes(`${SITE}/film/test-filmi-test-movie/`));
 
+console.log('\nproduction — live artifact and incomplete catalogue protection');
+writeFileSync(path.join(root, 'supabase-config.js'), "const SUPABASE_URL = 'https://public.test';const SUPABASE_KEY = 'public-test';");
+process.env.VERCEL_ENV = 'production';
+process.env.SUPABASE_URL = 'https://server.test';
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'isolated-service-role';
+delete process.env.SEO_FIXTURE_FILE;
+const realFetch = globalThis.fetch;
+const requests = [];
+const revision = '12345678-1234-4234-8234-123456789012';
+let failingTable = '';
+globalThis.fetch = async (input) => {
+  const url = String(input); requests.push(url);
+  if (url.includes('/rpc/')) return new Response(JSON.stringify(revision));
+  const table = new URL(url).pathname.split('/').pop();
+  if (table === failingTable) return new Response('unavailable', {status:503});
+  return new Response(JSON.stringify({movies:[movie(),series()],short_videos:[video()],articles:[article()]}[table] || []));
+};
+try {
+  const output = path.join(projectDir, 'production');
+  await generateSeo({projectDir,outDir:output});
+  check('revision read before content', requests[0].includes('/rpc/docstream_build_revision'));
+  check('live marker contains only the captured UUID', readFileSync(path.join(output,'rebuild-version.json'),'utf8') === JSON.stringify({revision}));
+  for (const table of ['short_videos','articles']) {
+    failingTable = table;
+    const failedOutput = path.join(projectDir,`failed-${table}`);
+    let rejected = false;
+    try { await generateSeo({projectDir,outDir:failedOutput}); } catch { rejected = true; }
+    check(`${table} outage fails build without a publication marker`,rejected && !existsSync(path.join(failedOutput,'rebuild-version.json')));
+  }
+} finally {
+  globalThis.fetch = realFetch;
+  delete process.env.VERCEL_ENV;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
+
 rmSync(root, { recursive: true, force: true });
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall automation checks passed');

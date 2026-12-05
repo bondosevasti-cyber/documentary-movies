@@ -25,7 +25,8 @@
 .os-ambient img.is-active { opacity: .68; }
 .os-ambient::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #0a081231, #100d19a1); }
 
-.os-hero { position: relative; height: max(680px, 100svh); max-height: 1160px; }
+.os-hero { position: relative; }
+.os-hero, .sk-hero { height: max(680px, 100svh); max-height: 1160px; }
 .os-hero-media, .os-hero-slide { position: absolute; inset: 0; overflow: hidden; }
 .os-hero-slide { opacity: 0; transition: opacity .95s ease; }
 .os-hero-slide.is-active { opacity: 1; }
@@ -182,7 +183,7 @@
 .search-hit strong { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; }
 
 .catalog-skeleton { min-height: 100vh; }
-.sk-hero { height: min(78vh, 820px); background: linear-gradient(180deg, #151518, #0c0c0e 80%); }
+.sk-hero { background: linear-gradient(180deg, #151518, #0c0c0e 80%); }
 .sk-block { padding: 28px 4.6vw; }
 .sk-line { width: 180px; height: 18px; border-radius: 8px; background: #1b1b1f; margin-bottom: 16px; }
 .sk-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
@@ -200,7 +201,7 @@
   .cinema-footer { padding-bottom: 84px; }
 }
 @media (max-width: 730px) {
-  .os-hero { height: max(630px, 81svh); }
+  .os-hero, .sk-hero { height: max(630px, 81svh); }
   .os-hero-inner { display: block; bottom: clamp(145px, 22svh, 210px); }
   .os-hero-slide img { object-position: center; }
   .os-hero-shade { background: linear-gradient(#000a 0%, #0002 24%, #0006 47%, #08070db5 100%); }

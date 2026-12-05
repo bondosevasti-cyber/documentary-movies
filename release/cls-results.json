@@ -1,0 +1,174 @@
+{
+  "method": "Chrome Layout Instability API, exclude hadRecentInput, CLS = max 5-second session window with <=1-second gaps",
+  "viewports": {
+    "desktop": [
+      1440,
+      900
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "tv": [
+      1920,
+      1080
+    ]
+  },
+  "data": "Read-only public catalogue snapshot, 16 movies / 42 short_videos / 7 articles; REST delay 800ms; live image/font resources; no CPU throttling",
+  "baselineDurationMs": 35000,
+  "before": [
+    {
+      "viewport": "desktop",
+      "run": 1,
+      "cls": 0.11064471946266291,
+      "totalShifts": 0.3757074137034894,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "desktop",
+      "run": 2,
+      "cls": 0.11064471946266291,
+      "totalShifts": 0.3757074137034894,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "desktop",
+      "run": 3,
+      "cls": 0.11064471946266291,
+      "totalShifts": 0.3757074137034894,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "mobile",
+      "run": 1,
+      "cls": 0.12429797606315429,
+      "totalShifts": 0.3678482323812617,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "mobile",
+      "run": 2,
+      "cls": 0.12429797606315429,
+      "totalShifts": 0.3678482323812617,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "mobile",
+      "run": 3,
+      "cls": 0.12429797606315429,
+      "totalShifts": 0.3678482323812617,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "tv",
+      "run": 1,
+      "cls": 0.06443659758862155,
+      "totalShifts": 0.21682239363713524,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "tv",
+      "run": 2,
+      "cls": 0.06443659758862155,
+      "totalShifts": 0.16085764174598727,
+      "shiftCount": 6
+    },
+    {
+      "viewport": "tv",
+      "run": 3,
+      "cls": 0.06443659758862155,
+      "totalShifts": 0.21682239363713524,
+      "shiftCount": 7
+    }
+  ],
+  "fullCycleDurationMs": 105000,
+  "afterFullCycle": [
+    {
+      "viewport": "mobile",
+      "run": 1,
+      "cls": 0.036006449068762714,
+      "totalShifts": 0.14060987281139006,
+      "shiftCount": 7
+    },
+    {
+      "viewport": "desktop",
+      "run": 1,
+      "cls": 0.09253144457572446,
+      "totalShifts": 0.3306385975946288,
+      "shiftCount": 9
+    },
+    {
+      "viewport": "tv",
+      "run": 1,
+      "cls": 0.05072672151243736,
+      "totalShifts": 0.2016803596245408,
+      "shiftCount": 10
+    }
+  ],
+  "chrome": "158.0.8127.88",
+  "after": [
+    {
+      "viewport": "desktop",
+      "run": 1,
+      "cls": 0.01278042481138546,
+      "totalShifts": 0.0343191995670439,
+      "shiftCount": 3
+    },
+    {
+      "viewport": "desktop",
+      "run": 2,
+      "cls": 0.01278042481138546,
+      "totalShifts": 0.038341274434156386,
+      "shiftCount": 3
+    },
+    {
+      "viewport": "desktop",
+      "run": 3,
+      "cls": 0.01278042481138546,
+      "totalShifts": 0.038341274434156386,
+      "shiftCount": 3
+    },
+    {
+      "viewport": "mobile",
+      "run": 1,
+      "cls": 0.01744261135194627,
+      "totalShifts": 0.03488522270389254,
+      "shiftCount": 2
+    },
+    {
+      "viewport": "mobile",
+      "run": 2,
+      "cls": 0.01744261135194627,
+      "totalShifts": 0.03488522270389254,
+      "shiftCount": 2
+    },
+    {
+      "viewport": "mobile",
+      "run": 3,
+      "cls": 0.01744261135194627,
+      "totalShifts": 0.03488522270389254,
+      "shiftCount": 2
+    },
+    {
+      "viewport": "tv",
+      "run": 1,
+      "cls": 0.008471845697473597,
+      "totalShifts": 0.025415537092420788,
+      "shiftCount": 3
+    },
+    {
+      "viewport": "tv",
+      "run": 2,
+      "cls": 0.008471845697473597,
+      "totalShifts": 0.025415537092420788,
+      "shiftCount": 3
+    },
+    {
+      "viewport": "tv",
+      "run": 3,
+      "cls": 0.008471845697473597,
+      "totalShifts": 0.016943691394947193,
+      "shiftCount": 2
+    }
+  ]
+}

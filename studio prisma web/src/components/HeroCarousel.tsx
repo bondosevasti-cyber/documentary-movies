@@ -4,6 +4,10 @@ import { Bookmark, ChevronLeft, ChevronRight, Clapperboard, Info, Play, Star } f
 import type { CatalogItem } from '../data/catalog';
 
 const slideTime = 9500;
+type ImageSize = { width: number; height: number } | null;
+// Intrinsic dimensions keep a newly keyed slide from collapsing for one frame,
+// even when the title image is already in the HTTP cache.
+const titleSizeCache = new Map<string, ImageSize>();
 
 export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onToggleSave }: {
   items: CatalogItem[];
@@ -19,9 +23,29 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
   const [hidden, setHidden] = useState(document.hidden);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const startTouch = useRef<{ x: number; y: number } | null>(null);
+  const [titleSizes, setTitleSizes] = useState(() => new Map(titleSizeCache));
+  useEffect(() => {
+    let disposed = false;
+    const images: HTMLImageElement[] = [];
+    for (const src of new Set(items.filter(item => !item.hideHeroTitle).map(item => item.titleImageUrl).filter(Boolean))) {
+      if (titleSizeCache.has(src)) continue;
+      const image = new Image();
+      const finish = (size: ImageSize) => {
+        titleSizeCache.set(src, size);
+        if (!disposed) setTitleSizes(new Map(titleSizeCache));
+      };
+      image.onload = () => finish({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => finish(null);
+      image.src = src;
+      images.push(image);
+    }
+    return () => { disposed = true; for (const image of images) image.onload = image.onerror = null; };
+  }, [items]);
   const count = items.length;
   const current = items[index];
   const paused = hovering || focused || hidden || reduced;
+  const titleSize = titleSizes.get(current?.titleImageUrl || '');
+  const titleReady = !current?.titleImageUrl || current.hideHeroTitle || titleSizes.has(current.titleImageUrl);
 
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,7 +96,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
           <div className="os-hero-shade" />
         </div>
         <span className="hero-watermark" aria-hidden="true">{BRAND.name.toUpperCase()}</span>
-        <div className="os-hero-inner">
+        <div className="os-hero-inner" style={titleReady ? undefined : { visibility: 'hidden' }}>
           <div className="os-hero-copy">
             <div key={current.id} className="hero-reveal">
               <p className="hero-kicker">
@@ -84,7 +108,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
                 ].filter(Boolean).join(' · ')}</span>
               </p>
               {current.titleImageUrl && !current.hideHeroTitle
-                ? <h1><img className="hero-title-image" src={current.titleImageUrl} alt={current.title} /></h1>
+                ? <h1><img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt={current.title} /></h1>
                 : <h1 className={current.hideHeroTitle ? 'sr-only' : ''}>{current.title.split('|')[0].trim()}</h1>}
               <div className="hero-metadata">
                 {current.rating > 0 && <span className="hero-score">
