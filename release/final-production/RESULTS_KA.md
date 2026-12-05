@@ -23,7 +23,11 @@ Supabase პროექტი მხოლოდ `azrthnztbdenebqygcmp`:
 
 ## გამჭვირვალობა და დარჩენილი ეტაპები
 
-Protected Preview, authenticated hosted photo upload, fresh Production build და signed automation E2E ჯერ არ არის დასრულებული; ამ დოკუმენტში წარმატებად არ ითვლება. Preview fixture key Production-ისგან იზოლირებულია.
+Protected Preview `dpl_FiUqnNuP3kgEep7P5Dxd78j3k4sQ`, SHA `fa6590e46827dd3c52c101fb24ca7e4cd2081480` READY. Desktop/mobile/TV modes, SEO/sitemaps, Analytics/Speed Insights ერთი script თითოეულზე, 10% sampling, private telemetry exclusion PASS. Unsigned rebuild=401; valid isolated Preview signature=403 production guard.
+
+ნამდვილი authenticated hosted upload PASS: 900×1600 WebP (8440B) + 480×853 thumbnail (4124B), owner UID დადასტურებულია; ორივე public URL decode წარმატებულია. Storage objects 257→259, existing files deleted=0, public content writes=0. Preview admin panel visible/login overlay hidden. მეორე რეალური non-admin account-ით login არ გამოგვიყენებია: denial დადასტურებულია hosted anonymous HTTP + isolated authenticated-role fixtures-ით.
+
+Fresh Production build და signed automation E2E ჯერ დარჩენილია. Preview fixture key Production-ისგან იზოლირებულია.
 
 Supabase advisor-ის pre-existing mutable-search-path warnings 4 ძველ ფუნქციაზე რჩება. Public view-counter definer RPC-ები განზრახ საჯაროა; is_admin მხოლოდ საკუთარი UID-ის boolean-ს აბრუნებს. Nonce/queue RLS-ს client policy განზრახ არ აქვს. Leaked-password protection არ ჩაგვირთავს ფასიანი შესაძლებლობის დასაშვებად მიჩნევის გარეშე.
 
