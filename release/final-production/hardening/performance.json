@@ -1,0 +1,53 @@
+{
+  "note": "Single unthrottled lab sample per viewport, 16s observation; origins differ, not field CWV or controlled LCP comparison.",
+  "results": [
+    {
+      "label": "before",
+      "mode": "desktop",
+      "cls": 0.01278042481138546,
+      "lcp": 1260,
+      "fcp": 572,
+      "ttfb": 215.59999999962747,
+      "h1": "დოკსტრიმი — დოკუმენტური ფილმები, სერიალები და ვიდეოები ქართულად",
+      "overflow": false,
+      "links": 1,
+      "errors": []
+    },
+    {
+      "label": "before",
+      "mode": "mobile",
+      "cls": 0.01744261135194627,
+      "lcp": 1028,
+      "fcp": 592,
+      "ttfb": 242.19999999925494,
+      "h1": "დოკსტრიმი — დოკუმენტური ფილმები, სერიალები და ვიდეოები ქართულად",
+      "overflow": false,
+      "links": 1,
+      "errors": []
+    },
+    {
+      "label": "after",
+      "mode": "desktop",
+      "cls": 0.01278042481138546,
+      "lcp": 872,
+      "fcp": 384,
+      "ttfb": 8.5,
+      "h1": "დოკსტრიმი — ფილმები, სერიალები, ანიმაცია და ვიდეოები",
+      "overflow": false,
+      "links": 67,
+      "errors": []
+    },
+    {
+      "label": "after",
+      "mode": "mobile",
+      "cls": 0.01744261135194627,
+      "lcp": 460,
+      "fcp": 372,
+      "ttfb": 5.099999999627471,
+      "h1": "დოკსტრიმი — ფილმები, სერიალები, ანიმაცია და ვიდეოები",
+      "overflow": false,
+      "links": 67,
+      "errors": []
+    }
+  ]
+}

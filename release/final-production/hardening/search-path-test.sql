@@ -1,0 +1,43 @@
+\set ON_ERROR_STOP on
+create role anon;
+create role authenticated;
+create table public.movies(id uuid primary key, views integer, title text);
+create table public.short_videos(id uuid primary key, views integer);
+create table public.videos(id uuid primary key, views integer);
+create table public.articles(id integer primary key, updated_at timestamptz);
+create schema storage;
+create table storage.objects(id integer primary key, updated_at timestamptz);
+insert into public.movies values ('11111111-1111-4111-8111-111111111111',null,'preserved');
+insert into public.short_videos values ('11111111-1111-4111-8111-111111111111',null);
+insert into public.videos values ('11111111-1111-4111-8111-111111111111',1);
+insert into public.articles values(1,'2020-01-01');
+insert into storage.objects values(1,'2020-01-01');
+\i /migration.sql
+create trigger timestamp_article before update on public.articles for each row execute function public.update_updated_at_column();
+create trigger timestamp_storage before update on storage.objects for each row execute function public.update_updated_at_column();
+alter table public.movies enable row level security;
+alter table public.short_videos enable row level security;
+grant select,update on public.movies,public.short_videos to anon,authenticated;
+grant usage on schema public to anon,authenticated;
+create temp table movies (like public.movies);
+create temp table short_videos (like public.short_videos);
+insert into pg_temp.movies select * from public.movies;
+insert into pg_temp.short_videos select * from public.short_videos;
+set search_path=pg_temp,public;
+set role anon;
+select public.increment_movie_views('11111111-1111-4111-8111-111111111111');
+select public.increment_short_views('11111111-1111-4111-8111-111111111111');
+update public.movies set title='forbidden';
+reset role;
+select public.increment_views('11111111-1111-4111-8111-111111111111');
+update public.articles set updated_at='2020-01-01';
+update storage.objects set updated_at='2020-01-01';
+do $$begin
+ if (select views from public.movies)<>1 or (select title from public.movies)<>'preserved' then raise exception 'counter/RLS regression'; end if;
+ if (select views from public.short_videos)<>1 or (select views from public.videos)<>2 then raise exception 'counter regression'; end if;
+ if (select views from pg_temp.movies) is not null or (select views from pg_temp.short_videos) is not null then raise exception 'temporary shadow table targeted'; end if;
+ if (select updated_at from public.articles)<'2026-01-01' or (select updated_at from storage.objects)<'2026-01-01' then raise exception 'timestamp regression'; end if;
+ if exists(select from pg_proc where proname in ('increment_views','update_updated_at_column') and prosecdef) then raise exception 'invoker changed'; end if;
+ if not has_function_privilege('anon','public.increment_movie_views(uuid)','execute') then raise exception 'public counter revoked'; end if;
+end$$;
+select 'PASS counters, null handling, RLS, shadow paths, invoker/definer modes, article/storage timestamp triggers' result;

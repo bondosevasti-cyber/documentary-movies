@@ -145,7 +145,7 @@ if (remote) {
    shell is excluded because it injects the script from its bundle; counting it
    twice would double page views. */
 {
-  const ANALYTICS = '/_vercel/insights/script.js';
+  const ANALYTICS = '/analytics-init.js';
   const EXCLUDED = new Set(['index.html', 'admin.html', 'admin_articles.html', '404.html']);
   const pages = [];
   const walk = directory => {
@@ -158,18 +158,22 @@ if (remote) {
   if (existsSync(dist)) walk(dist);
 
   let instrumented = 0;
+  let excluded = 0;
   let duplicates = 0;
   for (const page of pages) {
     const relative = path.relative(dist, page);
-    if (EXCLUDED.has(relative)) continue;
+    if (EXCLUDED.has(relative)) {excluded++; continue;}
     const html = readFileSync(page, 'utf8');
     const count = html.split(ANALYTICS).length - 1;
+    if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i.test(html)) {
+      excluded++; if (count) fail(`${relative}: noindex page unexpectedly loads Analytics`); continue;
+    }
     if (count === 1) instrumented += 1;
     else if (count > 1) { duplicates += 1; fail(`${relative}: ${count} analytics scripts (duplicate page views)`); }
     else fail(`${relative}: no Vercel Analytics script (page views would be lost)`);
   }
   if (duplicates) fail('duplicate analytics tags found');
-  console.log(`Vercel Analytics: ${instrumented}/${pages.length - [...EXCLUDED].filter(name => existsSync(path.join(dist, name))).length} public pages instrumented`);
+  console.log(`Vercel Analytics: ${instrumented}/${pages.length - excluded} public pages instrumented`);
 
   const spa = readIfExists(path.join(dist, 'index.html')) || '';
   if (spa.includes(ANALYTICS)) fail('index.html carries a static analytics tag as well as the bundle inject() call (double counting)');

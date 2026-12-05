@@ -1,0 +1,3274 @@
+{
+  "at": "2026-12-05T16:56:03.496Z",
+  "origin": "https://www.docstream.live",
+  "resources": {
+    "robots.txt": {
+      "status": 200,
+      "url": "https://www.docstream.live/robots.txt",
+      "type": "text/plain; charset=utf-8",
+      "robots": null,
+      "count": 0
+    },
+    "sitemap.xml": {
+      "status": 200,
+      "url": "https://www.docstream.live/sitemap.xml",
+      "type": "application/xml",
+      "robots": null,
+      "count": 172
+    },
+    "video-sitemap.xml": {
+      "status": 200,
+      "url": "https://www.docstream.live/video-sitemap.xml",
+      "type": "application/xml",
+      "robots": null,
+      "count": 57
+    }
+  },
+  "pages": [
+    {
+      "url": "https://www.docstream.live/",
+      "status": 200,
+      "final": "https://www.docstream.live/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "DocStream — დოკსტრიმი | ფილმები და სერიალები ქართულად",
+      "canonical": "https://www.docstream.live/",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite"
+      ],
+      "anchorCount": 0,
+      "homeLinks": []
+    },
+    {
+      "url": "https://www.docstream.live/privacy.html",
+      "status": 200,
+      "final": "https://www.docstream.live/privacy.html",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "კონფიდენციალურობის პოლიტიკა — DocStream",
+      "canonical": "https://www.docstream.live/privacy.html",
+      "h1": "კონფიდენციალურობის პოლიტიკა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [],
+      "anchorCount": 9
+    },
+    {
+      "url": "https://www.docstream.live/films/",
+      "status": 200,
+      "final": "https://www.docstream.live/films/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ფილმები ქართულად — სრული კატალოგი | DocStream",
+      "canonical": "https://www.docstream.live/films/",
+      "h1": "ფილმები ქართულად",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/articles/",
+      "status": 200,
+      "final": "https://www.docstream.live/articles/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სტატიები — DocStream | DocStream",
+      "canonical": "https://www.docstream.live/articles/",
+      "h1": "სტატიები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "anchorCount": 25
+    },
+    {
+      "url": "https://www.docstream.live/about.html",
+      "status": 200,
+      "final": "https://www.docstream.live/about.html",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ჩვენ შესახებ — DocStream",
+      "canonical": "https://www.docstream.live/about.html",
+      "h1": "„DocStream“: მაღალი ხარისხის ქართული დუბლირება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [],
+      "anchorCount": 9
+    },
+    {
+      "url": "https://www.docstream.live/videos/",
+      "status": 200,
+      "final": "https://www.docstream.live/videos/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ვიდეოები ქართულად — მოკლე ვიდეოები და რეპორტაჟები | DocStream",
+      "canonical": "https://www.docstream.live/videos/",
+      "h1": "ვიდეოები ქართულად",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "anchorCount": 60
+    },
+    {
+      "url": "https://www.docstream.live/series/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სერიალები ქართულად — სეზონები და ეპიზოდები | DocStream",
+      "canonical": "https://www.docstream.live/series/",
+      "h1": "სერიალები ქართულად",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "anchorCount": 22
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიყვარული, სიკვდილი და რობოტები | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/",
+      "h1": "სიყვარული, სიკვდილი და რობოტები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVSeries"
+      ],
+      "anchorCount": 71
+    },
+    {
+      "url": "https://www.docstream.live/terms.html",
+      "status": 200,
+      "final": "https://www.docstream.live/terms.html",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სარგებლობის წესები — DocStream",
+      "canonical": "https://www.docstream.live/terms.html",
+      "h1": "სარგებლობის წესები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [],
+      "anchorCount": 9
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიყვარული, სიკვდილი და რობოტები — Volume 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/",
+      "h1": "სიყვარული, სიკვდილი და რობოტები · Volume 1",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 41
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიყვარული, სიკვდილი და რობოტები — Volume 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/",
+      "h1": "სიყვარული, სიკვდილი და რობოტები · Volume 2",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 31
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიყვარული, სიკვდილი და რობოტები — Volume 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/",
+      "h1": "სიყვარული, სიკვდილი და რობოტები · Volume 3",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 32
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიყვარული, სიკვდილი და რობოტები — Volume 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/",
+      "h1": "სიყვარული, სიკვდილი და რობოტები · Volume 4",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 33
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სონის უპირატესობა — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-1/",
+      "h1": "სონის უპირატესობა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სამი რობოტი — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-2/",
+      "h1": "სამი რობოტი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მოწმე — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-3/",
+      "h1": "მოწმე",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ჯავშნები — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-4/",
+      "h1": "ჯავშნები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სულების მწოველი — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-5/",
+      "h1": "სულების მწოველი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როცა იოგურტმა ძალაუფლება ჩაიგდო ხელში — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-6/",
+      "h1": "როცა იოგურტმა ძალაუფლება ჩაიგდო ხელში",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "BEYOND THE AQUILA RIFT — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-7/",
+      "h1": "BEYOND THE AQUILA RIFT",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "GOOD HUNTING — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-8/",
+      "h1": "GOOD HUNTING",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "SHAPE-SHIFTERS — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-10/",
+      "h1": "SHAPE-SHIFTERS",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-11/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-11/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "HELPING HAND — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 11 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-11/",
+      "h1": "HELPING HAND",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "THE DUMP — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-9/",
+      "h1": "THE DUMP",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-12/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-12/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "FISH NIGHT — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 12 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-12/",
+      "h1": "FISH NIGHT",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-13/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-13/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "LUCKY 13 — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 13 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-13/",
+      "h1": "LUCKY 13",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-15/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-15/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "BLINDSPOT — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 15 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-15/",
+      "h1": "BLINDSPOT",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-14/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-14/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ZIMA BLUE — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 14 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-14/",
+      "h1": "ZIMA BLUE",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-16/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-16/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ICE AGE — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 16 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-16/",
+      "h1": "ICE AGE",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-18/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-18/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "THE SECRET WAR — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 18 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-18/",
+      "h1": "THE SECRET WAR",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-1/episode-17/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-1/episode-17/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ALTERNATE HISTORIES — სიყვარული, სიკვდილი და რობოტები, სეზონი 1 ეპიზოდი 17 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-17/",
+      "h1": "ALTERNATE HISTORIES",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 38
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Automated Customer Service — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-1/",
+      "h1": "Automated Customer Service",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Ice — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-2/",
+      "h1": "Ice",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Pop Squad — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-3/",
+      "h1": "Pop Squad",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Snow in the Desert — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-4/",
+      "h1": "Snow in the Desert",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Tall Grass — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-5/",
+      "h1": "The Tall Grass",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "All Through the House — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-6/",
+      "h1": "All Through the House",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Life Hutch — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-7/",
+      "h1": "Life Hutch",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Three Robots: Exit Strategies — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-1/",
+      "h1": "Three Robots: Exit Strategies",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-2/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-2/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Drowned Giant — სიყვარული, სიკვდილი და რობოტები, სეზონი 2 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-2/episode-8/",
+      "h1": "The Drowned Giant",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 28
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Bad Travelling — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-2/",
+      "h1": "Bad Travelling",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Very Pulse of the Machine — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-3/",
+      "h1": "The Very Pulse of the Machine",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Night of the Mini Dead — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-4/",
+      "h1": "Night of the Mini Dead",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Kill Team Kill — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-5/",
+      "h1": "Kill Team Kill",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Swarm — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-6/",
+      "h1": "Swarm",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Mason&#39;s Rats — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-7/",
+      "h1": "Mason&#39;s Rats",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "In Vaulted Halls Entombed — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-8/",
+      "h1": "In Vaulted Halls Entombed",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-3/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-3/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Jibaro — სიყვარული, სიკვდილი და რობოტები, სეზონი 3 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-3/episode-9/",
+      "h1": "Jibaro",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 29
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Can&#39;t Stop — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-1/",
+      "h1": "Can&#39;t Stop",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Close Encounters of the Mini Kind — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-2/",
+      "h1": "Close Encounters of the Mini Kind",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Spider Rose — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-3/",
+      "h1": "Spider Rose",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Other Large Thing — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-5/",
+      "h1": "The Other Large Thing",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "400 Boys — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-4/",
+      "h1": "400 Boys",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Golgotha — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-6/",
+      "h1": "Golgotha",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Screaming of the Tyrannosaur — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-7/",
+      "h1": "The Screaming of the Tyrannosaur",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "How Zeke Got Religion — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-8/",
+      "h1": "How Zeke Got Religion",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Smart Appliances, Stupid Owners — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-9/",
+      "h1": "Smart Appliances, Stupid Owners",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/love-death-robots/season-4/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/love-death-robots/season-4/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "For He Can Creep — სიყვარული, სიკვდილი და რობოტები, სეზონი 4 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-4/episode-10/",
+      "h1": "For He Can Creep",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Primal | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/",
+      "h1": "Primal",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVSeries"
+      ],
+      "anchorCount": 56
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Primal — Season 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/",
+      "h1": "Primal · Season 1",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 32
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Primal — Season 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/",
+      "h1": "Primal · Season 2",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 32
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Primal — Season 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/",
+      "h1": "Primal · Season 3",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 32
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Spear and Fang — Primal, სეზონი 1 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-1/",
+      "h1": "Spear and Fang",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "River of Snakes — Primal, სეზონი 1 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-2/",
+      "h1": "River of Snakes",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Terror Under the Blood Moon — Primal, სეზონი 1 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-4/",
+      "h1": "Terror Under the Blood Moon",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Rage of the Ape-Men — Primal, სეზონი 1 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-5/",
+      "h1": "Rage of the Ape-Men",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Plague of Madness — Primal, სეზონი 1 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-6/",
+      "h1": "Plague of Madness",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "A Cold Death — Primal, სეზონი 1 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-3/",
+      "h1": "A Cold Death",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Scent of Prey — Primal, სეზონი 1 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-7/",
+      "h1": "Scent of Prey",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Night Feeder — Primal, სეზონი 1 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-9/",
+      "h1": "The Night Feeder",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Slave of the Scorpion — Primal, სეზონი 1 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-10/",
+      "h1": "Slave of the Scorpion",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Sea of Despair — Primal, სეზონი 2 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-1/",
+      "h1": "Sea of Despair",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-1/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-1/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Coven of the Damned — Primal, სეზონი 1 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-1/episode-8/",
+      "h1": "Coven of the Damned",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Shadow of Fate — Primal, სეზონი 2 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-2/",
+      "h1": "Shadow of Fate",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Dawn of Man — Primal, სეზონი 2 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-3/",
+      "h1": "Dawn of Man",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Red Mist — Primal, სეზონი 2 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-4/",
+      "h1": "The Red Mist",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Primal Theory — Primal, სეზონი 2 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-5/",
+      "h1": "The Primal Theory",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Vidarr — Primal, სეზონი 2 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-6/",
+      "h1": "Vidarr",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Colossaeus (1) — Primal, სეზონი 2 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-7/",
+      "h1": "The Colossaeus (1)",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Colossaeus (2) — Primal, სეზონი 2 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-8/",
+      "h1": "The Colossaeus (2)",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Colossaeus (3) — Primal, სეზონი 2 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-9/",
+      "h1": "The Colossaeus (3)",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-2/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-2/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Echoes of Eternity — Primal, სეზონი 2 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-2/episode-10/",
+      "h1": "Echoes of Eternity",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Vengeance of Death — Primal, სეზონი 3 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-1/",
+      "h1": "Vengeance of Death",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Kingdom of Sorrow — Primal, სეზონი 3 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-2/",
+      "h1": "Kingdom of Sorrow",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Feast of Flesh — Primal, სეზონი 3 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-3/",
+      "h1": "Feast of Flesh",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Prey for the Wicked — Primal, სეზონი 3 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-4/",
+      "h1": "Prey for the Wicked",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Dead Cast No Shadow — Primal, სეზონი 3 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-5/",
+      "h1": "The Dead Cast No Shadow",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Heart of the Undead — Primal, სეზონი 3 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-7/",
+      "h1": "Heart of the Undead",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Cavern of Horrors — Primal, სეზონი 3 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-6/",
+      "h1": "Cavern of Horrors",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Common Side Effects | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/",
+      "h1": "Common Side Effects",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVSeries"
+      ],
+      "anchorCount": 36
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The River of Life — Primal, სეზონი 3 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-8/",
+      "h1": "The River of Life",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Hollow Crown — Primal, სეზონი 3 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-9/",
+      "h1": "The Hollow Crown",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/primal/season-3/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/primal/season-3/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "An Echo of Eternity — Primal, სეზონი 3 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/primal/season-3/episode-10/",
+      "h1": "An Echo of Eternity",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Common Side Effects — Season 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-2/",
+      "h1": "Common Side Effects · Season 2",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 22
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Common Side Effects — Season 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/",
+      "h1": "Common Side Effects · Season 1",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 31
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Pilot — Common Side Effects, სეზონი 1 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-1/",
+      "h1": "Pilot",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Lakeshore Limited — Common Side Effects, სეზონი 1 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-2/",
+      "h1": "Lakeshore Limited",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Hildy — Common Side Effects, სეზონი 1 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-3/",
+      "h1": "Hildy",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Dumpsite — Common Side Effects, სეზონი 1 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-4/",
+      "h1": "Dumpsite",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-6/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-6/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "In the System — Common Side Effects, სეზონი 1 ეპიზოდი 6 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-6/",
+      "h1": "In the System",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-5/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-5/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Star-Tel-Lite — Common Side Effects, სეზონი 1 ეპიზოდი 5 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-5/",
+      "h1": "Star-Tel-Lite",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-7/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-7/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Blowfish — Common Side Effects, სეზონი 1 ეპიზოდი 7 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-7/",
+      "h1": "Blowfish",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-8/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-8/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Amelia &amp; Wyatt — Common Side Effects, სეზონი 1 ეპიზოდი 8 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-8/",
+      "h1": "Amelia &amp; Wyatt",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "დინოზავრები — თავი 1: აღზევება | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/",
+      "h1": "დინოზავრები — თავი 1: აღზევება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVSeries"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-9/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-9/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Cliff&#39;s Edge — Common Side Effects, სეზონი 1 ეპიზოდი 9 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-9/",
+      "h1": "Cliff&#39;s Edge",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/common-side-effects/season-1/episode-10/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/common-side-effects/season-1/episode-10/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Raid — Common Side Effects, სეზონი 1 ეპიზოდი 10 | DocStream",
+      "canonical": "https://www.docstream.live/series/common-side-effects/season-1/episode-10/",
+      "h1": "Raid",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 30
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "დინოზავრები — თავი 1: აღზევება — დინოზავრები | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/",
+      "h1": "დინოზავრები — თავი 1: აღზევება · დინოზავრები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "TVSeason"
+      ],
+      "anchorCount": 24
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-1/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-1/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ეპიზოდი 1: აღზევება — დინოზავრები — თავი 1: აღზევება, სეზონი 1 ეპიზოდი 1 | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-1/",
+      "h1": "ეპიზოდი 1: აღზევება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 24
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-2/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-2/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ეპიზოდი 2: დაპყრობა — დინოზავრები — თავი 1: აღზევება, სეზონი 1 ეპიზოდი 2 | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-2/",
+      "h1": "ეპიზოდი 2: დაპყრობა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 24
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-3/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-3/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ეპიზოდი 3: იმპერია — დინოზავრები — თავი 1: აღზევება, სეზონი 1 ეპიზოდი 3 | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-3/",
+      "h1": "ეპიზოდი 3: იმპერია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 24
+    },
+    {
+      "url": "https://www.docstream.live/film/rogor-shetsvalo-sheni-goneba-how-to-change-your-mind/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/rogor-shetsvalo-sheni-goneba-how-to-change-your-mind/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როგორ შეცვალო შენი გონება (2022) | DocStream",
+      "canonical": "https://www.docstream.live/film/rogor-shetsvalo-sheni-goneba-how-to-change-your-mind/",
+      "h1": "როგორ შეცვალო შენი გონება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-4/",
+      "status": 200,
+      "final": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-4/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ეპიზოდი 4: დაცემა — დინოზავრები — თავი 1: აღზევება, სეზონი 1 ეპიზოდი 4 | DocStream",
+      "canonical": "https://www.docstream.live/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-4/",
+      "h1": "ეპიზოდი 4: დაცემა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "TVEpisode"
+      ],
+      "anchorCount": 24
+    },
+    {
+      "url": "https://www.docstream.live/film/gatsnobierebuli-tsnobierebis-gaelvebebi-aware-glimpses-of-consciousness/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/gatsnobierebuli-tsnobierebis-gaelvebebi-aware-glimpses-of-consciousness/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "გაცნობიერებული: ცნობიერების გაელვებები (2021) | DocStream",
+      "canonical": "https://www.docstream.live/film/gatsnobierebuli-tsnobierebis-gaelvebebi-aware-glimpses-of-consciousness/",
+      "h1": "გაცნობიერებული: ცნობიერების გაელვებები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/the-sunshine-makers/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/the-sunshine-makers/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "The Sunshine Makers (2015) | DocStream",
+      "canonical": "https://www.docstream.live/film/the-sunshine-makers/",
+      "h1": "The Sunshine Makers",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/internetis-shvili-aaron-shvartsis-istoria-the-internet-s-own-boy-the-story-of-aaron-swartz/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/internetis-shvili-aaron-shvartsis-istoria-the-internet-s-own-boy-the-story-of-aaron-swartz/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ინტერნეტის შვილი: აარონ შვარცის ისტორია (2014) | DocStream",
+      "canonical": "https://www.docstream.live/film/internetis-shvili-aaron-shvartsis-istoria-the-internet-s-own-boy-the-story-of-aaron-swartz/",
+      "h1": "ინტერნეტის შვილი: აარონ შვარცის ისტორია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie",
+        "VideoObject"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/akhali-korporatsia-the-new-corporation-the-unfortunately-necessary-sequel/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/akhali-korporatsia-the-new-corporation-the-unfortunately-necessary-sequel/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ახალი კორპორაცია (2020) | DocStream",
+      "canonical": "https://www.docstream.live/film/akhali-korporatsia-the-new-corporation-the-unfortunately-necessary-sequel/",
+      "h1": "ახალი კორპორაცია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/korporatsia-the-corporation/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/korporatsia-the-corporation/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "კორპორაცია (2003) | DocStream",
+      "canonical": "https://www.docstream.live/film/korporatsia-the-corporation/",
+      "h1": "კორპორაცია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/qvelaze-didi-patara-ferma-the-biggest-little-farm/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/qvelaze-didi-patara-ferma-the-biggest-little-farm/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ყველაზე დიდი პატარა ფერმა (2017) | DocStream",
+      "canonical": "https://www.docstream.live/film/qvelaze-didi-patara-ferma-the-biggest-little-farm/",
+      "h1": "ყველაზე დიდი პატარა ფერმა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/fantastikuri-sokoebi-fantastic-fungi/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/fantastikuri-sokoebi-fantastic-fungi/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ფანტასტიკური სოკოები (2019) | DocStream",
+      "canonical": "https://www.docstream.live/film/fantastikuri-sokoebi-fantastic-fungi/",
+      "h1": "ფანტასტიკური სოკოები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie",
+        "VideoObject"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/video/monstrebi-romlebmats-ghmerti-uarqves/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/monstrebi-romlebmats-ghmerti-uarqves/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მონსტრები რომლებმაც ღმერთი უარყვეს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/monstrebi-romlebmats-ghmerti-uarqves/",
+      "h1": "მონსტრები რომლებმაც ღმერთი უარყვეს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/film/kiss-the-ground/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/kiss-the-ground/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "Kiss the Ground (2020) | DocStream",
+      "canonical": "https://www.docstream.live/film/kiss-the-ground/",
+      "h1": "Kiss the Ground",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie",
+        "VideoObject"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/intelektis-dzieba-seeking-intelligence/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/intelektis-dzieba-seeking-intelligence/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ინტელექტის ძიება (2024) | DocStream",
+      "canonical": "https://www.docstream.live/film/intelektis-dzieba-seeking-intelligence/",
+      "h1": "ინტელექტის ძიება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie",
+        "VideoObject"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/film/drakonta-frena-the-flight-of-dragons/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/drakonta-frena-the-flight-of-dragons/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "დრაკონთა ფრენა (1982) | DocStream",
+      "canonical": "https://www.docstream.live/film/drakonta-frena-the-flight-of-dragons/",
+      "h1": "დრაკონთა ფრენა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie",
+        "VideoObject"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/video/tsarmoudgeneli-kadrebi-achvenebs-rogor-iqenebs-bu-khmas-tovlis-kvesh-nadirobistvis/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/tsarmoudgeneli-kadrebi-achvenebs-rogor-iqenebs-bu-khmas-tovlis-kvesh-nadirobistvis/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "წარმოუდგენელი კადრები აჩვენებს, როგორ იყენებს ბუ ხმას თოვლის ქვეშ ნადირობისთვის — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/tsarmoudgeneli-kadrebi-achvenebs-rogor-iqenebs-bu-khmas-tovlis-kvesh-nadirobistvis/",
+      "h1": "წარმოუდგენელი კადრები აჩვენებს, როგორ იყენებს ბუ ხმას თოვლის ქვეშ ნადირობისთვის",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/film/hobiti-the-hobbit/",
+      "status": 200,
+      "final": "https://www.docstream.live/film/hobiti-the-hobbit/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ჰობიტი (1977) | DocStream",
+      "canonical": "https://www.docstream.live/film/hobiti-the-hobbit/",
+      "h1": "ჰობიტი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Movie"
+      ],
+      "anchorCount": 26
+    },
+    {
+      "url": "https://www.docstream.live/video/ratom-ver-shedzlebs-vertserti-mankana-chvens-srulad-gameorebas/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ratom-ver-shedzlebs-vertserti-mankana-chvens-srulad-gameorebas/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "რატომ ვერ შეძლებს ვერცერთი მანქანა ჩვენს სრულად გამეორებას — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ratom-ver-shedzlebs-vertserti-mankana-chvens-srulad-gameorebas/",
+      "h1": "რატომ ვერ შეძლებს ვერცერთი მანქანა ჩვენს სრულად გამეორებას",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/khelovnuri-intelektis-6-shesadzlo-dasasruli-grim-times/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/khelovnuri-intelektis-6-shesadzlo-dasasruli-grim-times/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ხელოვნური ინტელექტის 6 შესაძლო დასასრული — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/khelovnuri-intelektis-6-shesadzlo-dasasruli-grim-times/",
+      "h1": "ხელოვნური ინტელექტის 6 შესაძლო დასასრული",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/rogori-ikneba-katsobriobis-saboloo-bedi-ukanaskneli-kitkhva/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/rogori-ikneba-katsobriobis-saboloo-bedi-ukanaskneli-kitkhva/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როგორი იქნება კაცობრიობის საბოლოო ბედი? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/rogori-ikneba-katsobriobis-saboloo-bedi-ukanaskneli-kitkhva/",
+      "h1": "როგორი იქნება კაცობრიობის საბოლოო ბედი?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/mshvidobismqofelebis-bneli-saidumloebebis-mkhileba/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/mshvidobismqofelebis-bneli-saidumloebebis-mkhileba/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "„მშვიდობისმყოფელების“ ბნელი საიდუმლოებების მხილება — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/mshvidobismqofelebis-bneli-saidumloebebis-mkhileba/",
+      "h1": "„მშვიდობისმყოფელების“ ბნელი საიდუმლოებების მხილება",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/ratom-ar-surs-google-s-rom-chromium-is-shesakheb-itsodet/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ratom-ar-surs-google-s-rom-chromium-is-shesakheb-itsodet/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "რატომ არ სურს Google-ს, რომ Chromium-ის შესახებ იცოდეთ? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ratom-ar-surs-google-s-rom-chromium-is-shesakheb-itsodet/",
+      "h1": "რატომ არ სურს Google-ს, რომ Chromium-ის შესახებ იცოდეთ?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/sheni-kalaki-shemdegia-shechra-romelits-akhla-mimdinareobs/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/sheni-kalaki-shemdegia-shechra-romelits-akhla-mimdinareobs/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "შენი ქალაქი შემდეგია: შეჭრა, რომელიც ახლა მიმდინარეობს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/sheni-kalaki-shemdegia-shechra-romelits-akhla-mimdinareobs/",
+      "h1": "შენი ქალაქი შემდეგია: შეჭრა, რომელიც ახლა მიმდინარეობს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/lortsovani-obis-tsarmoudgeneli-biologia/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/lortsovani-obis-tsarmoudgeneli-biologia/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ლორწოვანი ობის წარმოუდგენელი ბიოლოგია — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/lortsovani-obis-tsarmoudgeneli-biologia/",
+      "h1": "ლორწოვანი ობის წარმოუდგენელი ბიოლოგია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/gamotvlebis-dasasruli-rogorts-chven-vitsit-akhali-chipi-romelmats-qvelaferi-sheidzleba-she/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/gamotvlebis-dasasruli-rogorts-chven-vitsit-akhali-chipi-romelmats-qvelaferi-sheidzleba-she/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "გამოთვლების დასასრული, როგორც ჩვენ ვიცით — ახალი ჩიპი, რომელმაც ყველაფერი შეიძლება შეცვალოს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/gamotvlebis-dasasruli-rogorts-chven-vitsit-akhali-chipi-romelmats-qvelaferi-sheidzleba-she/",
+      "h1": "გამოთვლების დასასრული, როგორც ჩვენ ვიცით — ახალი ჩიპი, რომელმაც ყველაფერი შეიძლება შეცვალოს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/chkviani-mtserebi-bumberazi-futkrebis-krazanebisa-da-skhvata-gasaotsari-intelekti/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/chkviani-mtserebi-bumberazi-futkrebis-krazanebisa-da-skhvata-gasaotsari-intelekti/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ჭკვიანი მწერები — ბუმბერაზი ფუტკრების, კრაზანებისა და სხვათა გასაოცარი ინტელექტი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/chkviani-mtserebi-bumberazi-futkrebis-krazanebisa-da-skhvata-gasaotsari-intelekti/",
+      "h1": "ჭკვიანი მწერები — ბუმბერაზი ფუტკრების, კრაზანებისა და სხვათა გასაოცარი ინტელექტი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ახალი ჩიპი, რომელმაც ყველაფერი შეიძლება შეცვალოს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "h1": "ახალი ჩიპი, რომელმაც ყველაფერი შეიძლება შეცვალოს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/qvelaze-akhlos-utskhoplanetelta-teknologiastan-asml-is-400-milioniani-aparati-veritasium/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/qvelaze-akhlos-utskhoplanetelta-teknologiastan-asml-is-400-milioniani-aparati-veritasium/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ყველაზე ახლოს უცხოპლანეტელთა ტექნოლოგიასთან — ASML-ის 400-მილიონიანი აპარატი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/qvelaze-akhlos-utskhoplanetelta-teknologiastan-asml-is-400-milioniani-aparati-veritasium/",
+      "h1": "ყველაზე ახლოს უცხოპლანეტელთა ტექნოლოგიასთან — ASML-ის 400-მილიონიანი აპარატი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/odesme-chatserili-qvelaze-sashishi-interviu-doktori-pit-pitersoni/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/odesme-chatserili-qvelaze-sashishi-interviu-doktori-pit-pitersoni/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ოდესმე ჩაწერილი ყველაზე საშიში ინტერვიუ? დოქტორი პიტ პიტერსონი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/odesme-chatserili-qvelaze-sashishi-interviu-doktori-pit-pitersoni/",
+      "h1": "ოდესმე ჩაწერილი ყველაზე საშიში ინტერვიუ? დოქტორი პიტ პიტერსონი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/impostoris-sindromi-rogor-gavkhadot-tavdaujerebloba-zrdis-shesadzleblobad-harvard-business/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/impostoris-sindromi-rogor-gavkhadot-tavdaujerebloba-zrdis-shesadzleblobad-harvard-business/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "იმპოსტორის სინდრომი — როგორ გავხადოთ თავდაუჯერებლობა ზრდის შესაძლებლობად (Harvard Business Review) — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/impostoris-sindromi-rogor-gavkhadot-tavdaujerebloba-zrdis-shesadzleblobad-harvard-business/",
+      "h1": "იმპოსტორის სინდრომი — როგორ გავხადოთ თავდაუჯერებლობა ზრდის შესაძლებლობად (Harvard Business Review)",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/internetis-qvelaze-ghrma-saidumlo-egon-shelakiani-da-alatras-faruli-kulti/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/internetis-qvelaze-ghrma-saidumlo-egon-shelakiani-da-alatras-faruli-kulti/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ინტერნეტის ყველაზე ღრმა საიდუმლო: ეგონ შელაკიანი და &quot;ალატრას&quot; ფარული კულტი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/internetis-qvelaze-ghrma-saidumlo-egon-shelakiani-da-alatras-faruli-kulti/",
+      "h1": "ინტერნეტის ყველაზე ღრმა საიდუმლო: ეგონ შელაკიანი და &quot;ალატრას&quot; ფარული კულტი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/mkhtomeli-obobebis-daujerebeli-intelekti-portia-s-saotsari-unarebi-jumping-spiders-kartula/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/mkhtomeli-obobebis-daujerebeli-intelekti-portia-s-saotsari-unarebi-jumping-spiders-kartula/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მხტომელი ობობების დაუჯერებელი ინტელექტი: Portia-ს საოცარი უნარები — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/mkhtomeli-obobebis-daujerebeli-intelekti-portia-s-saotsari-unarebi-jumping-spiders-kartula/",
+      "h1": "მხტომელი ობობების დაუჯერებელი ინტელექტი: Portia-ს საოცარი უნარები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/nvidia-s-akhali-epoka-vera-rubin-arkitektura-da-khelovnuri-intelektis-momavali/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/nvidia-s-akhali-epoka-vera-rubin-arkitektura-da-khelovnuri-intelektis-momavali/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "NVIDIA-ს ახალი ეპოქა: Vera Rubin არქიტექტურა და ხელოვნური ინტელექტის მომავალი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/nvidia-s-akhali-epoka-vera-rubin-arkitektura-da-khelovnuri-intelektis-momavali/",
+      "h1": "NVIDIA-ს ახალი ეპოქა: Vera Rubin არქიტექტურა და ხელოვნური ინტელექტის მომავალი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/100-milioni-tslis-tsivilizatsia-futkrebis-saotsari-samqaro-dokumenturi-video/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/100-milioni-tslis-tsivilizatsia-futkrebis-saotsari-samqaro-dokumenturi-video/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "100 მილიონი წლის ცივილიზაცია: ფუტკრების საოცარი სამყარო — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/100-milioni-tslis-tsivilizatsia-futkrebis-saotsari-samqaro-dokumenturi-video/",
+      "h1": "100 მილიონი წლის ცივილიზაცია: ფუტკრების საოცარი სამყარო",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/tvinis-100-is-gamoqeneba-glialuri-ujredebi-da-mitebi-doktori-brus-liptoni/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/tvinis-100-is-gamoqeneba-glialuri-ujredebi-da-mitebi-doktori-brus-liptoni/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ტვინის 100%-ის გამოყენება: გლიალური უჯრედები და მითები — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/tvinis-100-is-gamoqeneba-glialuri-ujredebi-da-mitebi-doktori-brus-liptoni/",
+      "h1": "ტვინის 100%-ის გამოყენება: გლიალური უჯრედები და მითები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/rogor-gavkhadot-ojakhi-khelsheukhebeli-gadarchenis-mtavari-kanonebi/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/rogor-gavkhadot-ojakhi-khelsheukhebeli-gadarchenis-mtavari-kanonebi/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როგორ გავხადოთ ოჯახი ხელშეუხებელი: გადარჩენის მთავარი კანონები — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/rogor-gavkhadot-ojakhi-khelsheukhebeli-gadarchenis-mtavari-kanonebi/",
+      "h1": "როგორ გავხადოთ ოჯახი ხელშეუხებელი: გადარჩენის მთავარი კანონები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/akrdzaluli-sistemebi-operatsiuli-sistemebi-romelta-arsebobats-ar-surdat/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/akrdzaluli-sistemebi-operatsiuli-sistemebi-romelta-arsebobats-ar-surdat/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "აკრძალული სისტემები: ოპერაციული სისტემები, რომელთა არსებობაც არ სურდათ — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/akrdzaluli-sistemebi-operatsiuli-sistemebi-romelta-arsebobats-ar-surdat/",
+      "h1": "აკრძალული სისტემები: ოპერაციული სისტემები, რომელთა არსებობაც არ სურდათ",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/sikvdilit-vachroba-rogor-qidulobs-uol-striti-saavadmqofoebs/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/sikvdilit-vachroba-rogor-qidulobs-uol-striti-saavadmqofoebs/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სიკვდილით ვაჭრობა: როგორ ყიდულობს უოლ სტრიტი საავადმყოფოებს? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/sikvdilit-vachroba-rogor-qidulobs-uol-striti-saavadmqofoebs/",
+      "h1": "სიკვდილით ვაჭრობა: როგორ ყიდულობს უოლ სტრიტი საავადმყოფოებს?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/sul-raghats-0-5-tsami-rogor-gadaarchina-ertma-inzhinerma-mteli-interneti-kolafss/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/sul-raghats-0-5-tsami-rogor-gadaarchina-ertma-inzhinerma-mteli-interneti-kolafss/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "სულ რაღაც 0.5 წამი: როგორ გადაარჩინა ერთმა ინჟინერმა მთელი ინტერნეტი კოლაფსს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/sul-raghats-0-5-tsami-rogor-gadaarchina-ertma-inzhinerma-mteli-interneti-kolafss/",
+      "h1": "სულ რაღაც 0.5 წამი: როგორ გადაარჩინა ერთმა ინჟინერმა მთელი ინტერნეტი კოლაფსს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/rodis-aris-gamartlebuli-ambokhi-zghvari-revolutsiasa-da-kaoss-shoris/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/rodis-aris-gamartlebuli-ambokhi-zghvari-revolutsiasa-da-kaoss-shoris/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როდის არის გამართლებული ამბოხი? ზღვარი რევოლუციასა და ქაოსს შორის — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/rodis-aris-gamartlebuli-ambokhi-zghvari-revolutsiasa-da-kaoss-shoris/",
+      "h1": "როდის არის გამართლებული ამბოხი? ზღვარი რევოლუციასა და ქაოსს შორის",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/marilis-saidumlo-rogor-gakhada-iodma-katsobrioba-ufro-chkviani/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/marilis-saidumlo-rogor-gakhada-iodma-katsobrioba-ufro-chkviani/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მარილის საიდუმლო: როგორ გახადა იოდმა კაცობრიობა უფრო ჭკვიანი? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/marilis-saidumlo-rogor-gakhada-iodma-katsobrioba-ufro-chkviani/",
+      "h1": "მარილის საიდუმლო: როგორ გახადა იოდმა კაცობრიობა უფრო ჭკვიანი?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/kselis-dzala-rogor-asheneben-mtrebi-detsentralizebul-imperiebs/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/kselis-dzala-rogor-asheneben-mtrebi-detsentralizebul-imperiebs/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ქსელის ძალა: როგორ აშენებენ მტრები დეცენტრალიზებულ იმპერიებს? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/kselis-dzala-rogor-asheneben-mtrebi-detsentralizebul-imperiebs/",
+      "h1": "ქსელის ძალა: როგორ აშენებენ მტრები დეცენტრალიზებულ იმპერიებს?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/mtsenareebis-faruli-goneba-aghmochenebi-romlebmats-metsniereba-shedzra/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/mtsenareebis-faruli-goneba-aghmochenebi-romlebmats-metsniereba-shedzra/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მცენარეების ფარული გონება: აღმოჩენები, რომლებმაც მეცნიერება შეძრა — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/mtsenareebis-faruli-goneba-aghmochenebi-romlebmats-metsniereba-shedzra/",
+      "h1": "მცენარეების ფარული გონება: აღმოჩენები, რომლებმაც მეცნიერება შეძრა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/katsobriobis-momavali-3-stsenari-tu-ra-elis-dedamitsas/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/katsobriobis-momavali-3-stsenari-tu-ra-elis-dedamitsas/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "კაცობრიობის მომავალი: 3 სცენარი, თუ რა ელის დედამიწას — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/katsobriobis-momavali-3-stsenari-tu-ra-elis-dedamitsas/",
+      "h1": "კაცობრიობის მომავალი: 3 სცენარი, თუ რა ელის დედამიწას",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/dostoevski-katsi-romelits-sikvdils-gadaurcha-da-jojokheti-gaiara/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/dostoevski-katsi-romelits-sikvdils-gadaurcha-da-jojokheti-gaiara/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "დოსტოევსკი: კაცი, რომელიც სიკვდილს გადაურჩა და ჯოჯოხეთი გაიარა — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/dostoevski-katsi-romelits-sikvdils-gadaurcha-da-jojokheti-gaiara/",
+      "h1": "დოსტოევსკი: კაცი, რომელიც სიკვდილს გადაურჩა და ჯოჯოხეთი გაიარა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/ratom-gchirdebat-motsqeniloba-gadasarchenad/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ratom-gchirdebat-motsqeniloba-gadasarchenad/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "რატომ გჭირდებათ მოწყენილობა გადასარჩენად? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ratom-gchirdebat-motsqeniloba-gadasarchenad/",
+      "h1": "რატომ გჭირდებათ მოწყენილობა გადასარჩენად?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/korporatsiuli-boroteba-msoflios-qvelaze-sashishi-kompaniebis-saidumloebebi/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/korporatsiuli-boroteba-msoflios-qvelaze-sashishi-kompaniebis-saidumloebebi/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "კორპორაციული ბოროტება: მსოფლიოს ყველაზე საშიში კომპანიების საიდუმლოებები — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/korporatsiuli-boroteba-msoflios-qvelaze-sashishi-kompaniebis-saidumloebebi/",
+      "h1": "კორპორაციული ბოროტება: მსოფლიოს ყველაზე საშიში კომპანიების საიდუმლოებები",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/rogor-gvaprogrameben-7-tslamde-da-ratom-tsqvets-es-qvelafers/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/rogor-gvaprogrameben-7-tslamde-da-ratom-tsqvets-es-qvelafers/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როგორ გვაპროგრამებენ 7 წლამდე და რატომ წყვეტს ეს ყველაფერს? — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/rogor-gvaprogrameben-7-tslamde-da-ratom-tsqvets-es-qvelafers/",
+      "h1": "როგორ გვაპროგრამებენ 7 წლამდე და რატომ წყვეტს ეს ყველაფერს?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/ekonomikis-saidumlo-amis-gagebis-shemdeg-veghar-mogatqueben/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ekonomikis-saidumlo-amis-gagebis-shemdeg-veghar-mogatqueben/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ეკონომიკის საიდუმლო: ამის გაგების შემდეგ ვეღარ მოგატყუებენ — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ekonomikis-saidumlo-amis-gagebis-shemdeg-veghar-mogatqueben/",
+      "h1": "ეკონომიკის საიდუმლო: ამის გაგების შემდეგ ვეღარ მოგატყუებენ",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/vin-martavs-tkvens-azrs-cia-da-holivudis-faruli-kavshiri/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/vin-martavs-tkvens-azrs-cia-da-holivudis-faruli-kavshiri/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ვინ მართავს თქვენს აზრს — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/vin-martavs-tkvens-azrs-cia-da-holivudis-faruli-kavshiri/",
+      "h1": "ვინ მართავს თქვენს აზრს",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/ekimi-gabor-mates-analizi-adhd-da-shfotva/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ekimi-gabor-mates-analizi-adhd-da-shfotva/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ექიმი გაბორ მატეს ანალიზი: ADHD და შფოთვა — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ekimi-gabor-mates-analizi-adhd-da-shfotva/",
+      "h1": "ექიმი გაბორ მატეს ანალიზი: ADHD და შფოთვა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/rogor-aktsevs-kerdzo-sainvestitsio-kapitali-tkvens-saqvarel-arkhebs-ukhariskho-kontentad/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/rogor-aktsevs-kerdzo-sainvestitsio-kapitali-tkvens-saqvarel-arkhebs-ukhariskho-kontentad/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "როგორ აქცევს კერძო საინვესტიციო კაპიტალი თქვენს საყვარელ არხებს უხარისხო კონტენტად — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/rogor-aktsevs-kerdzo-sainvestitsio-kapitali-tkvens-saqvarel-arkhebs-ukhariskho-kontentad/",
+      "h1": "როგორ აქცევს კერძო საინვესტიციო კაპიტალი თქვენს საყვარელ არხებს უხარისხო კონტენტად",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/ratom-aris-obis-mokvla-rtuli/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/ratom-aris-obis-mokvla-rtuli/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "რატომ არის ობის მოკვლა რთული — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/ratom-aris-obis-mokvla-rtuli/",
+      "h1": "რატომ არის ობის მოკვლა რთული",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/gugl-dorkingi/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/gugl-dorkingi/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "გუგლ დორკინგი — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/gugl-dorkingi/",
+      "h1": "გუგლ დორკინგი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/biocharis-dzala/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/biocharis-dzala/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ბიოჩარის ძალა — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/biocharis-dzala/",
+      "h1": "ბიოჩარის ძალა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/tikhnari-niadagis-saidumlo-rogor-vaktsiot-problema-shesadzleblobad/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/tikhnari-niadagis-saidumlo-rogor-vaktsiot-problema-shesadzleblobad/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "თიხნარი ნიადაგის საიდუმლო: როგორ ვაქციოთ პრობლემა შესაძლებლობად — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/tikhnari-niadagis-saidumlo-rogor-vaktsiot-problema-shesadzleblobad/",
+      "h1": "თიხნარი ნიადაგის საიდუმლო: როგორ ვაქციოთ პრობლემა შესაძლებლობად",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/video/antikuri-gamogoneba-romelmats-industriuli-revolutsia-gamoitsvia/",
+      "status": 200,
+      "final": "https://www.docstream.live/video/antikuri-gamogoneba-romelmats-industriuli-revolutsia-gamoitsvia/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ანტიკური გამოგონება, რომელმაც ინდუსტრიული რევოლუცია გამოიწვია — ვიდეო | DocStream",
+      "canonical": "https://www.docstream.live/video/antikuri-gamogoneba-romelmats-industriuli-revolutsia-gamoitsvia/",
+      "h1": "ანტიკური გამოგონება, რომელმაც ინდუსტრიული რევოლუცია გამოიწვია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "VideoObject"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/mastikatsiis-groteski-ratom-gvdzuls-maimuni-sufrastan/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/mastikatsiis-groteski-ratom-gvdzuls-maimuni-sufrastan/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მასტიკაციის გროტესკი: რატომ გვძულს „მაიმუნი“ სუფრასთან? | DocStream",
+      "canonical": "https://www.docstream.live/article/mastikatsiis-groteski-ratom-gvdzuls-maimuni-sufrastan/",
+      "h1": "მასტიკაციის გროტესკი: რატომ გვძულს „მაიმუნი“ სუფრასთან?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/preludiis-preludia-homo-sapiensis-seksualuri-mekanika/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/preludiis-preludia-homo-sapiensis-seksualuri-mekanika/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "პრელუდიის პრელუდია: ჰომო საპიენსის სექსუალური მექანიკა | DocStream",
+      "canonical": "https://www.docstream.live/article/preludiis-preludia-homo-sapiensis-seksualuri-mekanika/",
+      "h1": "პრელუდიის პრელუდია: ჰომო საპიენსის სექსუალური მექანიკა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/tsnobiereba-tu-materia-realobis-mentaluri-modeli/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/tsnobiereba-tu-materia-realobis-mentaluri-modeli/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ცნობიერება თუ მატერია? რეალობის მენტალური მოდელი | DocStream",
+      "canonical": "https://www.docstream.live/article/tsnobiereba-tu-materia-realobis-mentaluri-modeli/",
+      "h1": "ცნობიერება თუ მატერია? რეალობის მენტალური მოდელი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/zneobis-demontazhi-dzalaufleba-da-aris-unda-iluzia/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/zneobis-demontazhi-dzalaufleba-da-aris-unda-iluzia/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ზნეობის დემონტაჟი: ძალაუფლება და „არის-უნდა“ ილუზია | DocStream",
+      "canonical": "https://www.docstream.live/article/zneobis-demontazhi-dzalaufleba-da-aris-unda-iluzia/",
+      "h1": "ზნეობის დემონტაჟი: ძალაუფლება და „არის-უნდა“ ილუზია",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/maradiuli-dabruneba-identobis-tqveoba-da-usasrulo-lupi/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/maradiuli-dabruneba-identobis-tqveoba-da-usasrulo-lupi/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "მარადიული დაბრუნება: იდენტობის ტყვეობა და უსასრულო ლუპი | DocStream",
+      "canonical": "https://www.docstream.live/article/maradiuli-dabruneba-identobis-tqveoba-da-usasrulo-lupi/",
+      "h1": "მარადიული დაბრუნება: იდენტობის ტყვეობა და უსასრულო ლუპი",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/adamiani-evolutsiis-dizaineruli-katastrofa/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/adamiani-evolutsiis-dizaineruli-katastrofa/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "ადამიანი: ევოლუციის დიზაინერული კატასტროფა | DocStream",
+      "canonical": "https://www.docstream.live/article/adamiani-evolutsiis-dizaineruli-katastrofa/",
+      "h1": "ადამიანი: ევოლუციის დიზაინერული კატასტროფა",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 20
+    },
+    {
+      "url": "https://www.docstream.live/article/ratom-gakrnen-dedamitsis-udidesi-tsivilizatsiebi-da-ra-mtavari-fsikologiuri-shetsdoma-davu/",
+      "status": 200,
+      "final": "https://www.docstream.live/article/ratom-gakrnen-dedamitsis-udidesi-tsivilizatsiebi-da-ra-mtavari-fsikologiuri-shetsdoma-davu/",
+      "type": "text/html; charset=utf-8",
+      "robots": null,
+      "title": "რატომ გაქრნენ დედამიწის უდიდესი ცივილიზაციები და რა მთავარი ფსიქოლოგიური შეცდომა დავუშვით? | DocStream",
+      "canonical": "https://www.docstream.live/article/ratom-gakrnen-dedamitsis-udidesi-tsivilizatsiebi-da-ra-mtavari-fsikologiuri-shetsdoma-davu/",
+      "h1": "რატომ გაქრნენ დედამიწის უდიდესი ცივილიზაციები და რა მთავარი ფსიქოლოგიური შეცდომა დავუშვით?",
+      "lang": "ka",
+      "oldBrand": false,
+      "schemaTypes": [
+        "Organization",
+        "WebSite",
+        "BreadcrumbList",
+        "Article"
+      ],
+      "anchorCount": 21
+    }
+  ],
+  "invalid": [
+    {
+      "path": "/series/not-a-real-docstream-title/",
+      "status": 404
+    },
+    {
+      "path": "/film/not-a-real-docstream-title/",
+      "status": 404
+    },
+    {
+      "path": "/missing-docstream-route-404/",
+      "status": 404
+    }
+  ],
+  "discovery": {
+    "rawHtmlReachableFromHome": 1,
+    "eligiblePages": 172,
+    "unreached": 171
+  }
+}

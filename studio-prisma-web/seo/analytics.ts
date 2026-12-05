@@ -14,8 +14,9 @@
  */
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {build} from 'esbuild';
 
-export const ANALYTICS_SRC = '/_vercel/insights/script.js';
+export const ANALYTICS_SRC = '/analytics-init.js';
 export const ANALYTICS_TAG = `<script defer src="${ANALYTICS_SRC}"></script>`;
 
 /** Pages that must never be measured: the SPA shell injects analytics itself
@@ -39,7 +40,7 @@ async function htmlFiles(directory: string): Promise<string[]> {
  */
 export function withAnalytics(html: string): {html: string; action: 'added' | 'present' | 'skipped'} {
   if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i.test(html)) return {html, action: 'skipped'};
-  if (html.includes(ANALYTICS_SRC)) return {html, action: 'present'};
+  if (html.includes(ANALYTICS_SRC) || html.includes('/_vercel/insights/script.js')) return {html, action: 'present'};
   const bodyEnd = html.lastIndexOf('</body>');
   if (bodyEnd === -1) {
     const htmlEnd = html.lastIndexOf('</html>');
@@ -51,6 +52,7 @@ export function withAnalytics(html: string): {html: string; action: 'added' | 'p
 
 export async function injectAnalytics(outDir: string, log: (message: string) => void = console.log): Promise<{added: number; already: number; skipped: number}> {
   const root = path.resolve(outDir);
+  await build({entryPoints:[path.join(path.dirname(root),'src/telemetry/analytics.ts')],outfile:path.join(root,'analytics-init.js'),bundle:true,minify:true,platform:'browser',format:'iife',target:'es2019',define:{'process.env.NODE_ENV':'"production"'}});
   const files = await htmlFiles(root);
   let added = 0;
   let already = 0;

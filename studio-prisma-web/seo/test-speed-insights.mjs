@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp,symlink, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -13,8 +13,9 @@ try {
   const source = (await readFile(module,'utf8')).replace('from "esbuild"', `from ${JSON.stringify(pathToFileURL(path.join(project,'node_modules/esbuild/lib/main.js')).href)}`);
   await writeFile(module,source);
   const {injectAllSpeedInsights,withSpeedInsights,SPEED_INIT} = await import(pathToFileURL(module).href);
+  await symlink(path.join(project,'node_modules'),path.join(temp,'node_modules'),'dir');
   const analyticsModule=path.join(temp,'analytics.mjs');
-  await build({entryPoints:[path.join(project,'seo/analytics.ts')],outfile:analyticsModule,bundle:true,platform:'node',format:'esm'});
+  await build({entryPoints:[path.join(project,'seo/analytics.ts')],outfile:analyticsModule,bundle:true,external:['esbuild'],platform:'node',format:'esm'});
   const {withAnalytics}=await import(pathToFileURL(analyticsModule).href);
   const privateHtml='<html><head><meta name="robots" content="noindex,nofollow"></head><body></body></html>';
   assert.equal(withAnalytics(privateHtml).action,'skipped');

@@ -1,0 +1,27 @@
+CREATE ROLE
+CREATE ROLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+GRANT
+CREATE POLICY
+CREATE POLICY
+INSERT 0 3
+BEGIN
+CREATE POLICY
+COMMIT
+SET
+DO
+RESET
+SET
+SET
+DO
+SET
+DO
+RESET
+                                                                 result
+----------------------------------------------------------------------------------------------------------------------------------------
+ PASS published public; false/null unpublished hidden from anon and nonadmin despite legacy ALL policy; verified admin retains all rows
+(1 row)

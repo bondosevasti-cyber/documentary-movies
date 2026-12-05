@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, {type OverlayOptions} from 'sharp';
 import {createHash} from 'node:crypto';
 import {lookup} from 'node:dns/promises';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
@@ -48,7 +48,7 @@ export function socialImages(projectDir:string,outDir:string,site:string){
   let output:Buffer;
   if(dedicated&&art)output=await sharp(art,{limitInputPixels:32000000}).rotate().resize(1200,630,{fit:'contain',background:'#101119'}).jpeg({quality:84,mozjpeg:true}).toBuffer();
   else{
-   const layers:sharp.OverlayOptions[]=[];
+   const layers:OverlayOptions[]=[];
    if(art)layers.push({input:await sharp(art,{limitInputPixels:32000000}).rotate().resize(510,566,{fit:'contain',background:'#15151e'}).png().toBuffer(),left:30,top:32});
    else layers.push({input:await text('DOCSTREAM',480,200,46,'#666477'),left:50,top:230});
    layers.push({input:await text('DOCSTREAM',560,48,24,'#dba77e'),left:588,top:45});

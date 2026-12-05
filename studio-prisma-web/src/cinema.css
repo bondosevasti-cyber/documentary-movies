@@ -102,7 +102,7 @@
 .rail-track { grid-auto-columns: clamp(235px, 25.6vw, 490px); }
 .media-card { min-width: 0; scroll-snap-align: start; }
 .media-card-art { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #ffffff0b; border: 1px solid #ffffff12; }
-.media-card-art > button:first-child { display: block; width: 100%; height: 100%; }
+.media-card-art > :is(button,a):first-child { display: block; width: 100%; height: 100%; }
 .media-card img, .rank-art img, .genre-tile img, .search-hit img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease, transform .35s ease; }
 .media-card img.is-loaded, .rank-art img.is-loaded, .genre-tile img.is-loaded { opacity: 1; }
 .media-card-art:hover img, .media-card-art:focus-within img { transform: scale(1.06); }
@@ -117,7 +117,7 @@
 .media-card-hover span { margin-top: 4px; font-size: 11px; color: #ddd; }
 .card-save { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #0008; border: 1px solid #fff2; color: white; opacity: 0; transition: opacity .2s ease; }
 .media-card:hover .card-save, .card-save:focus-visible, .card-save[aria-pressed="true"] { opacity: 1; }
-.card-title, .rank-meta button { display: block; width: 100%; margin-top: 7px; text-align: left; font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-title, .rank-meta :is(button,a) { display: block; width: 100%; margin-top: 7px; text-align: left; font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-meta, .rank-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); font-size: 11px; }
 .kind { padding: 2px 8px; font-size: 9px; letter-spacing: .08em; font-weight: 700; }
 .card-meta .rating, .rank-meta .rating { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; }
@@ -130,7 +130,7 @@
 .rank-art { display: block; width: calc(100% - var(--rank-space)); margin-left: var(--rank-space); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #ffffff0b; border: 1px solid #ffffff12; position: relative; box-shadow: 0 8px 24px #0004; }
 .rank-art:hover img { transform: scale(1.05); }
 .rank-meta { margin-left: var(--rank-space); }
-.rank-meta button { margin-top: 4px; color: var(--text); }
+.rank-meta :is(button,a) { margin-top: 4px; color: var(--text); }
 
 .genre-block .genre-rail { margin-bottom: 24px; }
 .genre-track { grid-auto-columns: clamp(154px, 15vw, 252px); gap: 12px; }
@@ -342,3 +342,6 @@
   .reveal-ready .genre-block { opacity: 1; transform: none; transition: none; }
   .media-card:hover { transform: none; }
 }
+
+/* Canonical anchors retain the existing card appearance and TV focus targets. */
+.media-card a,.rank-card a { color:inherit; text-decoration:none; }

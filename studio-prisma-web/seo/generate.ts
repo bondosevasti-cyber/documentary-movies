@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BRAND } from '../brand';
 import {socialImages} from './social-images';
+import {homeSnapshot} from './home-snapshot';
+import sanitizeArticleHtml from 'sanitize-html';
 
 /**
  * Build-time technical SEO generator for docstream.live.
@@ -166,6 +168,7 @@ interface Episode {
   videoUrl: string;
   /** Only set when the episode data itself carries a publication date. */
   publishedAt: string;
+  updatedAt: string;
   path: string;
   indexable: boolean;
 }
@@ -197,10 +200,8 @@ interface Media {
 }
 
 /**
- * Publication date of a video, taken only from fields that actually describe
- * publication. `created_at` is the row's insertion time on this site, which is
- * a truthful "uploaded to docstream.live" date for a title, but it is NOT the
- * upload date of every episode inside a series, so episodes never inherit it.
+ * Publication date of a video, taken only from explicit publication fields.
+ * Row insertion timestamps and series dates are not video upload dates.
  */
 function publicationDate(source: Record<string, any> | null | undefined): string {
   if (!source) return '';
@@ -325,11 +326,11 @@ function writeSlugLock(projectDir: string, lock: Record<string, string>): number
 }
 
 function metaDescriptionFor(media: Media): string {
-  const base = truncate(media.description, 150);
-  const suffix = media.kind === 'series'
-    ? `${media.titleKa} — სერიალი, ყურება ონლაინ.`
-    : `${media.titleKa} — ფილმი, ყურება ონლაინ.`;
-  return base.length >= 80 ? base : truncate(`${base} ${suffix}`, 158);
+  const available = media.episodes.filter(ep=>ep.videoUrl).length;
+  const detail = media.kind === 'series'
+    ? `${media.titleKa}${media.titleEn && media.titleEn !== media.titleKa ? ` (${media.titleEn})` : ''} — სერიალის აღწერა, სეზონები და ეპიზოდები. ${available ? `${available} ეპიზოდი ვიდეოთი.` : 'ვიდეო ჯერ არ არის ხელმისაწვდომი.'}`
+    : `${media.titleKa} — ${media.video && !media.comingSoon ? 'ფილმის გვერდი და ვიდეო.' : 'ფილმის აღწერა; ვიდეო ჯერ არ არის ხელმისაწვდომი.'}`;
+  return truncate(`${detail} ${media.description}`, 180);
 }
 
 
@@ -377,13 +378,18 @@ interface Article {
 
 /** Admin-authored rich text: keep the markup, drop anything executable. */
 function sanitizeHtml(raw: unknown): string {
-  return String(raw ?? '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<(iframe|object|embed|form)[\s\S]*?<\/\1>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '')
-    .trim();
+  return sanitizeArticleHtml(String(raw ?? ''), {
+    allowedTags: sanitizeArticleHtml.defaults.allowedTags.concat(['img']),
+    allowedAttributes: {
+      a: ['href', 'rel', {name:'target',values:['_blank','_self']}],
+      img: ['src','alt','width','height','loading'],
+      td: ['colspan','rowspan'], th: ['colspan','rowspan','scope'],
+    },
+    allowedSchemes: ['https','http','mailto'],
+    allowedSchemesByTag: {img:['https','http']},
+    allowProtocolRelative: false,
+    transformTags: {a: (_tag,attrs)=>({tagName:'a',attribs:{...attrs,rel:'noopener noreferrer'}})},
+  }).trim();
 }
 
 /** Shared slug allocation: honour the stored slug, then the lock, then the title. */
@@ -417,7 +423,7 @@ function buildVideos(rows: Row[], lock: Record<string, string>): ShortVideo[] {
         video: rumbleEmbed(row.rumble_link || row.video_url),
         duration: clean(row.duration),
         year: clean(row.release_year),
-        publishedAt: publicationDate(row) || isoDate(row.created_at),
+        publishedAt: publicationDate(row),
         createdAt: isoDate(row.created_at),
       };
     });
@@ -497,6 +503,7 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
               description,
               videoUrl,
               publishedAt: publicationDate(episode),
+              updatedAt: isoDate(episode.updated_at),
               path: `/series/${slug}/season-${seasonNumber}/episode-${episodeNumber}/`,
               indexable: Boolean(videoUrl || description),
             });
@@ -525,7 +532,7 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
         video: rumbleEmbed(row.video_id),
         episodes,
         createdAt: isoDate(row.created_at),
-        publishedAt: publicationDate(row) || isoDate(row.created_at),
+        publishedAt: publicationDate(row),
       };
       media.metaDescription = metaDescriptionFor(media);
       return media;
@@ -684,6 +691,7 @@ function mediaJsonLd(media: Media) {
     const seasons = Array.from(new Set(media.episodes.map(episode => episode.season)));
     if (seasons.length) common.numberOfSeasons = seasons.length;
     if (media.episodes.length) common.numberOfEpisodes = media.episodes.length;
+    common.containsSeason = seasons.map(number=>({'@type':'TVSeason','@id':`${media.url}season-${number}/#season`,url:`${media.url}season-${number}/`,seasonNumber:number,name:media.episodes.find(ep=>ep.season===number)?.seasonTitle||`სეზონი ${number}`}));
     if (media.episodes.length) {
       common.episode = media.episodes.filter(episode => episode.indexable).map(episode => ({
         '@type': 'TVEpisode',
@@ -691,7 +699,7 @@ function mediaJsonLd(media: Media) {
         name: episode.title,
         url: `${SITE_URL}${episode.path}`,
         episodeNumber: episode.number,
-        partOfSeason: { '@type': 'TVSeason', seasonNumber: episode.season },
+        partOfSeason: { '@type': 'TVSeason', '@id': `${media.url}season-${episode.season}/#season`, url: `${media.url}season-${episode.season}/`, seasonNumber: episode.season },
       }));
     }
   }
@@ -740,7 +748,7 @@ function episodeJsonLd(media: Media, episode: Episode) {
       url,
       ...(language.length ? { inLanguage: language } : {}),
       episodeNumber: episode.number,
-      partOfSeason: { '@type': 'TVSeason', seasonNumber: episode.season, name: `სეზონი ${episode.season}` },
+      partOfSeason: { '@type': 'TVSeason', '@id': `${media.url}season-${episode.season}/#season`, url: `${media.url}season-${episode.season}/`, seasonNumber: episode.season, name: episode.seasonTitle || `სეზონი ${episode.season}` },
       partOfSeries: {
         '@type': 'TVSeries',
         '@id': `${media.url}#series`,
@@ -748,7 +756,7 @@ function episodeJsonLd(media: Media, episode: Episode) {
         url: media.url,
         ...(media.titleEn && media.titleEn !== media.titleKa ? { alternateName: media.titleEn } : {}),
       },
-      ...(media.image ? { image: [media.image] } : {}),
+      ...((episode.image || media.image) ? { image: [episode.image || media.image] } : {}),
       publisher: { '@id': ORG_ID },
     },
   ];
@@ -916,15 +924,16 @@ function filmPage(media: Media, shell: string): string {
     `<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true" style="background-image:url('${esc(media.backdrop).replace(/'/g, '%27')}')"></div>`, 'backdrop');
   html = swap(html, '<span id="movie-kicker"></span>', `<span id="movie-kicker">${esc(kicker)}</span>`, 'kicker');
   html = swap(html, '<span id="detail-title"></span>', `<span id="detail-title">${esc(media.titleKa)}</span>`, 'h1');
+  html = swap(html, '<p class="movie-tagline" id="movie-tagline" hidden></p>', `<p class="movie-tagline" id="movie-tagline">${esc(media.titleEn && media.titleEn!==media.titleKa ? media.titleEn : clean(media.row.tagline))}</p>`, 'original title');
   html = swap(html, '<div class="detail-genres" id="detail-genres"></div>',
     `<div class="detail-genres" id="detail-genres">${media.genres.map(genre => `<span>${esc(genre)}</span>`).join('')}</div>`, 'genres');
   html = swap(html, '<p class="detail-description" id="detail-description"></p>',
     `<p class="detail-description" id="detail-description">${esc(media.description || media.metaDescription)}</p>`, 'description');
   html = swap(html, '<aside class="movie-preview" id="movie-preview" hidden></aside>',
     `<aside class="movie-preview" id="movie-preview"><div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.titleKa)} — პოსტერი" decoding="async" fetchpriority="high"></div></aside>`, 'preview');
-  html = swap(html, '<div id="movie-sections"></div>', '<div id="movie-sections"></div>', 'sections');
+  html = swap(html, '<div id="movie-sections"></div>', `<div id="movie-sections">${media.kind==='series' ? episodeIndexHtml(media) : ''}</div>`, 'sections');
   html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
-    `${media.kind === 'series' ? '<noscript>'+episodeIndexHtml(media)+'</noscript>' : ''}\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+    `\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
   html = swap(html, '<script src="seo-paths.js"></script>', '<script src="/seo-paths.js"></script>', 'seo paths');
   html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
     '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
@@ -936,8 +945,10 @@ function episodeIndexHtml(media: Media): string {
   if (!indexable.length) return '';
   return `<section class="movie-section" aria-labelledby="episode-index-title">
   <div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები</p><h2 id="episode-index-title">ეპიზოდების სია</h2></div><span class="movie-heading-badge">${indexable.length} ეპიზოდი</span></div>
+  <p class="seo-lead">${media.episodes.filter(ep=>ep.videoUrl).length} ეპიზოდს აქვს ვიდეო; დანარჩენი ეპიზოდების აღწერები საინფორმაციოა.</p>
+  <nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(ep=>ep.season))).map(number=>`<a href="${esc(media.path)}season-${number}/">${esc(media.episodes.find(ep=>ep.season===number)?.seasonTitle||`სეზონი ${number}`)}</a>`).join('')}</nav>
   <ul class="seo-episode-list">
-    ${indexable.map(episode => `<li><a href="${esc(episode.path)}"><small>ს${episode.season} · ე${episode.number}</small>${esc(episode.title)}</a></li>`).join('')}
+    ${indexable.map(episode => `<li><a href="${esc(episode.path)}"><small>ს${episode.season} · ე${episode.number}</small>${esc(episode.title)} · ${episode.videoUrl?'ხელმისაწვდომია':'ვიდეო ჯერ არ არის ხელმისაწვდომი'}</a></li>`).join('')}
   </ul>
 </section>`;
 }
@@ -950,13 +961,14 @@ function staticEpisodeCards(media:Media,season?:number,current?:Episode):string 
 }
 function seasonPage(media:Media,number:number):string {
  const episodes=media.episodes.filter(ep=>ep.season===number),name=episodes[0]?.seasonTitle||`სეზონი ${number}`,url=media.url+`season-${number}/`;
- const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:truncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი. ${media.description}`,158),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:'index,follow,max-image-preview:large',json:{'@context':'https://schema.org','@type':'TVSeason',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries',name:media.titleKa,url:media.url}}});
+ const crumbs=[{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}];
+ const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:truncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი; ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი. ${media.description}`,180),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:episodes.some(ep=>ep.indexable)?'index,follow,max-image-preview:large':'noindex,follow',json:{'@context':'https://schema.org','@graph':[organizationNode(),websiteNode(),breadcrumbNode(crumbs),{'@type':'TVSeason','@id':url+'#season',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries','@id':media.url+'#series',name:media.titleKa,url:media.url},episode:episodes.filter(ep=>ep.indexable).map(ep=>({'@type':'TVEpisode','@id':SITE_URL+ep.path+'#episode',name:ep.title,url:SITE_URL+ep.path,episodeNumber:ep.number}))}]}});
  const body=`${headerHtml()}<main class="detail-shell" style="margin-top:70px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}])}<h1 class="detail-title">${esc(media.titleKa)} · ${esc(name)}</h1><nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(e=>e.season))).map(n=>`<a href="${esc(media.path)}season-${n}/" ${n===number?'aria-current="page"':''}>${esc(media.episodes.find(e=>e.season===n)?.seasonTitle||`სეზონი ${n}`)}</a>`).join('')}</nav>${staticEpisodeCards(media,number)}${footerHtml()}</main>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail',body});
 }
 function episodePage(media: Media, episode: Episode): string {
  const titleTag=`${episode.title} — ${media.titleKa}, სეზონი ${episode.season} ეპიზოდი ${episode.number} | ${SITE_NAME}`;
- const description=episode.description||`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`;
+ const description=(episode.description||`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`)+(episode.videoUrl?'':' ვიდეო ჯერ არ არის ხელმისაწვდომი.');
  const url=SITE_URL+episode.path;
  const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
  const data={site:SITE_URL,title:media.titleKa,path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,artwork_aspect:ep.artworkAspect,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
@@ -1060,20 +1072,20 @@ function sitemapEntries(media: Media[], videos: ShortVideo[], articles: Article[
   }
   for (const item of media) {
     rows.push(`  <url>
-    <loc>${xmlEsc(item.url)}</loc>${item.createdAt ? `\n    <lastmod>${dateOnly(item.createdAt)}</lastmod>` : ''}
+    <loc>${xmlEsc(item.url)}</loc>${isoDate(item.row.updated_at) ? `\n    <lastmod>${dateOnly(item.row.updated_at)}</lastmod>` : ''}
     <image:image><image:loc>${xmlEsc(item.image)}</image:loc></image:image>
   </url>`);
-    for(const number of new Set(item.episodes.map(ep=>ep.season)))rows.push(`  <url><loc>${xmlEsc(item.url+`season-${number}/`)}</loc></url>`);
+    for(const number of new Set(item.episodes.filter(ep=>ep.indexable).map(ep=>ep.season)))rows.push(`  <url><loc>${xmlEsc(item.url+`season-${number}/`)}</loc></url>`);
     for (const episode of item.episodes) {
       if (!episode.indexable) continue;
       rows.push(`  <url>
-    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>${item.createdAt ? `\n    <lastmod>${dateOnly(item.createdAt)}</lastmod>` : ''}
+    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>${episode.updatedAt ? `\n    <lastmod>${dateOnly(episode.updatedAt)}</lastmod>` : ''}
   </url>`);
     }
   }
   for (const video of videos) {
     rows.push(`  <url>
-    <loc>${xmlEsc(video.url)}</loc>${video.createdAt ? `\n    <lastmod>${dateOnly(video.createdAt)}</lastmod>` : ''}
+    <loc>${xmlEsc(video.url)}</loc>
     <image:image><image:loc>${xmlEsc(video.image)}</image:loc></image:image>
   </url>`);
   }
@@ -1116,7 +1128,7 @@ function videoSitemapXml(media: Media[], videos: ShortVideo[]): string {
       rows.push(`  <url>
     <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>
     <video:video>
-      <video:thumbnail_loc>${xmlEsc(item.image)}</video:thumbnail_loc>
+      <video:thumbnail_loc>${xmlEsc(episode.image || item.image)}</video:thumbnail_loc>
       <video:title>${xmlEsc(truncate(`${episode.title} — ${item.titleKa} (ს${episode.season} ე${episode.number})`, 100))}</video:title>
       <video:description>${xmlEsc(truncate(episode.description || `${episode.title} — ${item.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}`, 2048))}</video:description>
       <video:player_loc>${xmlEsc(episode.videoUrl)}</video:player_loc>${episode.publishedAt ? `
@@ -1132,7 +1144,7 @@ function videoSitemapXml(media: Media[], videos: ShortVideo[]): string {
     <video:video>
       <video:thumbnail_loc>${xmlEsc(video.image)}</video:thumbnail_loc>
       <video:title>${xmlEsc(truncate(video.title, 100))}</video:title>
-      <video:description>${xmlEsc(truncate(video.description || `${video.title} — ვიდეო ქართულად`, 2048))}</video:description>
+      <video:description>${xmlEsc(truncate(video.description || `${video.title} — ვიდეო DocStream-ზე`, 2048))}</video:description>
       <video:player_loc>${xmlEsc(video.video)}</video:player_loc>${video.publishedAt ? `
       <video:publication_date>${xmlEsc(video.publishedAt)}</video:publication_date>` : ''}
     </video:video>
@@ -1146,6 +1158,7 @@ ${rows.join('\n')}
 `;
 }
 function robotsTxt(): string {
+  if (process.env.VERCEL_ENV === 'preview') return 'User-agent: *\nDisallow: /\n';
   return `# robots.txt — ${SITE_NAME}
 User-agent: *
 Allow: /
@@ -1302,12 +1315,14 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   const publishedSlugs = await readPublishedSlugs();
   const lock = { ...publishedSlugs, ...readSlugLock(projectDir) };
   const fixture = readFixture();
+  let homeRows: Row[] = [];
   let media: Media[] = [];
   let videos: ShortVideo[] = [];
   let articles: Article[] = [];
   try {
     const movieRows = fixture ? fixture.movies : await fetchRows(projectDir, 'movies');
     media = buildCatalog(movieRows, lock, readTitleOverrides(projectDir));
+    homeRows = movieRows.filter(isPublic);
     // A partial catalogue must fail the build and retain the previous release.
     const videoRows = fixture ? fixture.short_videos : await fetchRows(projectDir, 'short_videos');
     videos = buildVideos(videoRows, lock);
@@ -1354,16 +1369,16 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
 
   write(outDir, 'films/index.html', hubPage({
     title: 'ფილმები ქართულად — სრული კატალოგი',
-    description: 'დოკუმენტური და სამეცნიერო ფილმები ქართული გახმოვანებით: აღწერები, გამოშვების წლები და ყურება ონლაინ.',
+    description: 'DocStream-ის ფილმების კატალოგი: დოკუმენტური, ანიმაციური და სხვა ფილმების აღწერები, გამოშვების წლები და ხელმისაწვდომი ვიდეოები.',
     path: '/films/',
     heading: 'ფილმები ქართულად',
-    lead: `DocStream-ის კატალოგში ${movies.length} ფილმია. ყველა ფილმს აქვს საკუთარი გვერდი აღწერით, ჟანრებითა და უშუალო ყურების ღილაკით.`,
+    lead: `DocStream-ის კატალოგში ${movies.length} ფილმია. იხილეთ აღწერები, ჟანრები და ვიდეოს ხელმისაწვდომობა თითოეული ფილმის გვერდზე.`,
     items: movies.map(mediaHubItem),
   }));
 
   write(outDir, 'series/index.html', hubPage({
     title: 'სერიალები ქართულად — სეზონები და ეპიზოდები',
-    description: 'სერიალები ქართული გახმოვანებით, სეზონებისა და ეპიზოდების სრული სიით. ყურება ონლაინ DocStream-ზე.',
+    description: 'სერიალები და ანიმაციები DocStream-ზე: ქართული და ორიგინალური სათაურები, სეზონები, ეპიზოდების აღწერები და ვიდეოს ფაქტობრივი ხელმისაწვდომობა.',
     path: '/series/',
     heading: 'სერიალები ქართულად',
     lead: `კატალოგში ${series.length} სერიალია. თითოეულ სერიალს აქვს საკუთარი გვერდი, ხოლო თითოეულ ეპიზოდს — ცალკე გვერდი სეზონისა და ეპიზოდის ნომრით.`,
@@ -1387,7 +1402,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
 
   write(outDir, 'articles/index.html', hubPage({
     title: 'სტატიები — DocStream',
-    description: 'სტატიები დოკუმენტურ ფილმებზე, სერიალებსა და ვიდეოებზე: მიმოხილვები და სიახლეები ქართულად.',
+    description: 'სტატიები ფილმებზე, სერიალებსა და ვიდეოებზე: მიმოხილვები და სიახლეები ქართულად.',
     path: '/articles/',
     heading: 'სტატიები',
     lead: `სულ ${articles.length} სტატია. ყველა სტატია სრულად ხელმისაწვდომია ბრაუზერშიც და საძიებო სისტემებისთვისაც.`,
@@ -1399,6 +1414,11 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
       meta: [article.category, article.createdAt ? dateOnly(article.createdAt) : ''].filter(Boolean).join(' · ') || 'სტატია',
     })),
   }));
+
+  const snapshot = await homeSnapshot(projectDir, homeRows, Object.fromEntries(media.map(item=>[item.id,item.path])));
+  const homeFile=path.join(outDir,'index.html');
+  const homeHtml=readFileSync(homeFile,'utf8').replace('<div id="root"></div>',()=>`<div id="root">${snapshot.html}</div><script type="application/json" id="docstream-catalog">${snapshot.bootstrap}</script><script src="/seo-paths.js"></script><noscript><style>.os-hero-inner{visibility:visible!important}.media-card img,.rank-art img,.genre-tile img{opacity:1}</style></noscript>`);
+  writeFileSync(homeFile,homeHtml);
 
   if (publicationRevision) write(outDir, 'rebuild-version.json', JSON.stringify({ revision: publicationRevision }));
   write(outDir, 'sitemap.xml', sitemapXml(media, videos, articles));

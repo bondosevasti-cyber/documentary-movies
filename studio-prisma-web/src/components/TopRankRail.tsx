@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Star } from 'lucide-react';
 import { sectionLabels, type CatalogItem } from '../data/catalog';
 import { MediaRail } from './MediaRail';
@@ -22,17 +22,21 @@ export function TopRankRail({ title, items, eyebrow = 'დღეს ტრენ
 
 function RankCard({ item, rank, onOpen }: { item: CatalogItem; rank: number; onOpen: (item: CatalogItem) => void }) {
   const [loaded, setLoaded] = useState(false);
+  const visit = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); onOpen(item);
+  };
   const src = item.backdropUrl || item.thumbnailUrl;
   return (
     <article className="rank-card">
       <div className="rank-visual">
         <span className="rank-num" aria-hidden="true">{rank}</span>
-        <button type="button" className="rank-art" onClick={() => onOpen(item)} aria-label={`${rank}. ${item.title}`}>
+        <a href={item.href} className="rank-art" onClick={visit} aria-label={`${rank}. ${item.title}`}>
           {src && <img src={src} alt="" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
-        </button>
+        </a>
       </div>
       <div className="rank-meta">
-        <button type="button" onClick={() => onOpen(item)}>{item.title.split('|')[0].trim()}</button>
+        <a href={item.href} onClick={visit}>{item.title.split('|')[0].trim()}</a>
         <span className="kind">{item.isSeries ? 'სერიალი' : kind[item.section]}</span>
         {item.year > 0 && <span>{item.year}</span>}
         {item.rating > 0 && <span className="rating"><Star size={11} fill="currentColor" /> {item.rating}</span>}

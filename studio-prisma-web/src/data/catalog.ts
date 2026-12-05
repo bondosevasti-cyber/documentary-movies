@@ -42,10 +42,8 @@ async function query(table: string, signal: AbortSignal, filter = ''): Promise<R
   return response.json();
 }
 
-export async function loadSection(section: Section, signal: AbortSignal) {
-  const table = { Movies: 'movies', Videos: 'short_videos', Articles: 'articles' }[section];
-  const rows = await query(table, signal, section === 'Articles' ? '&is_published=eq.true' : '');
-  const items: CatalogItem[] = rows.map(row => {
+export function mapCatalogRows(rows: Row[], section: Section): CatalogItem[] {
+  return rows.filter(row => row.is_published !== false && row.is_draft !== true && row.is_private !== true && row.visibility !== 'private' && !['draft','private','unpublished','archived'].includes(String(row.status || '').toLowerCase())).map(row => {
     const text = (field: string) => typeof row[field] === 'string' ? row[field] as string : '';
     const categories = section === 'Movies'
       ? (text('genre') || text('category') || 'სხვა').split(/\s*[/,]\s*/).filter(Boolean)
@@ -69,6 +67,13 @@ export async function loadSection(section: Section, signal: AbortSignal) {
       videoUrl, tags: categories,
     };
   });
+}
+
+export async function loadSection(section: Section, signal: AbortSignal) {
+  const table = { Movies: 'movies', Videos: 'short_videos', Articles: 'articles' }[section];
+  const rows = await query(table, signal, section === 'Articles' ? '&is_published=eq.true' : '');
+  const paths = typeof window === 'undefined' ? {} : (window as Window & {__SEO_PATHS__?: Record<string,string>}).__SEO_PATHS__ || {};
+  const items = mapCatalogRows(rows, section).map(item => ({...item, href: paths[item.id.split(':').slice(1).join(':')] || item.href}));
   let categories = [...new Set(items.flatMap(item => item.categories))];
   let categoryWarning = '';
   if (section === 'Articles') {

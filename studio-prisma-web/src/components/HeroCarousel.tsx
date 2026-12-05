@@ -20,8 +20,8 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [hidden, setHidden] = useState(document.hidden);
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hidden, setHidden] = useState(typeof document !== 'undefined' && document.hidden);
+  const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const startTouch = useRef<{ x: number; y: number } | null>(null);
   const [titleSizes, setTitleSizes] = useState(() => new Map(titleSizeCache));
   useEffect(() => {

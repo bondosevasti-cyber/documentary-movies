@@ -18,7 +18,7 @@ import type { ActiveNavTab } from './types';
 const isSection = (value: string): value is Section => Object.hasOwn(sectionLabels, value);
 
 function initialTab(): ActiveNavTab {
-  const value = new URLSearchParams(location.search).get('section') || 'Home';
+  const value = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('section') || 'Home';
   return isSection(value) || value === 'Watchlist' || value === 'History' || value === 'TV Series' || value === 'Discover' ? value : 'Home';
 }
 
@@ -29,12 +29,14 @@ function readSaved(key: string): CatalogItem[] {
   } catch { return []; }
 }
 
-export default function CatalogApp() {
+export interface InitialCatalog { items: CatalogItem[]; categories: string[] }
+export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCatalog} = {}) {
+  const initialMovies = initialCatalog && ['Home','Movies','TV Series','Discover'].includes(initialTab()) ? initialCatalog : undefined;
   const [activeTab, setActiveTab] = useState<ActiveNavTab>(initialTab);
   const [category, setCategory] = useState<string | null>(null);
-  const [items, setItems] = useState<CatalogItem[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<CatalogItem[]>(initialMovies?.items || []);
+  const [categories, setCategories] = useState<string[]>(initialMovies?.categories || []);
+  const [loading, setLoading] = useState(!initialMovies);
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
   const [retry, setRetry] = useState(0);
@@ -42,7 +44,7 @@ export default function CatalogApp() {
     try { return localStorage.getItem('prisma-theme') !== 'soft'; } catch { return true; }
   });
   const [scrolled, setScrolled] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(() => new URLSearchParams(location.search).has('search'));
+  const [searchOpen, setSearchOpen] = useState(() => typeof location !== 'undefined' && new URLSearchParams(location.search).has('search'));
   const [saved, setSaved] = useState(() => readSaved('prisma-saved'));
   const [history, setHistory] = useState(() => readSaved('prisma-history'));
   const [genre, setGenre] = useState<string | null>(null);
@@ -82,16 +84,17 @@ export default function CatalogApp() {
     const controller = new AbortController();
     setError('');
     setWarning('');
-    setItems([]);
-    setCategories([]);
+    const snapshot = section === 'Movies' ? initialCatalog : undefined;
+    setItems(snapshot?.items || []);
+    setCategories(snapshot?.categories || []);
     if (!section) { setLoading(false); return () => controller.abort(); }
-    setLoading(true);
+    setLoading(!snapshot);
     loadSection(section, controller.signal).then(result => {
       if (!controller.signal.aborted) { setItems(result.items); setCategories(result.categories); setWarning(result.categoryWarning); }
-    }).catch(loadError => { if (!controller.signal.aborted) setError(loadError.message); })
+    }).catch(loadError => { if (!controller.signal.aborted) { if (snapshot) setWarning(loadError.message); else setError(loadError.message); } })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [section, retry]);
+  }, [section, retry, initialCatalog]);
 
   useEffect(() => {
     if (!category) return;
@@ -157,7 +160,7 @@ export default function CatalogApp() {
   };
   const visit = (item: CatalogItem) => {
     remember(item);
-    location.assign(item.section === 'Videos' ? `${item.href}&play=1` : item.href);
+    location.assign(item.section === 'Videos' ? `${item.href}${item.href.includes('?') ? '&' : '?'}play=1` : item.href);
   };
   const toggleSaved = (item: CatalogItem) => setSaved(prev => prev.some(entry => entry.id === item.id) ? prev.filter(entry => entry.id !== item.id) : [...prev, item]);
 
@@ -251,7 +254,7 @@ export default function CatalogApp() {
       </main>
       <footer className="cinema-footer">
         <div><div className="footer-brand"><Clapperboard size={18} /> {BRAND.combined}</div><p>სხვა კუთხით დანახული სამყარო.</p></div>
-        <nav><a href="/films/">ფილმები</a><a href="/series/">სერიალები</a><a href="/about.html">ჩვენ შესახებ</a><a href="/privacy.html">კონფიდენციალურობა</a><a href="/terms.html">სარგებლობის წესები</a></nav>
+        <nav><a href="/films/">ფილმები</a><a href="/series/">სერიალები</a><a href="/videos/">ვიდეოები</a><a href="/articles/">სტატიები</a><a href="/about.html">ჩვენ შესახებ</a><a href="/privacy.html">კონფიდენციალურობა</a><a href="/terms.html">სარგებლობის წესები</a></nav>
         <p className="footer-note">ფილმები, ვიდეოები და სტატიები — ერთ სივრცეში.</p>
       </footer>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={visit} />

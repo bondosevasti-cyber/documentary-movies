@@ -201,7 +201,8 @@
     const type = isSeries ? 'სერიალი' : kind;
     byId('movie-kicker').textContent = [type, row.release_year, row.duration, row.content_rating].filter(Boolean).join(' · ');
     const tagline = byId('movie-tagline');
-    tagline.textContent = value(row, 'tagline');
+    tagline.textContent = value(row, 'tagline') || value(row, 'original_title') || String(row.title || '').split('|')[1]?.trim() || '';
+    if (tagline.textContent === displayTitle(row, title)) tagline.textContent = '';
     tagline.hidden = !tagline.textContent;
     const rating = Number(row.rating);
     const ratingElement = byId('movie-rating');

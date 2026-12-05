@@ -19,9 +19,9 @@ export const BRAND = {
   defaultTitle: 'DocStream — დოკსტრიმი | ფილმები და სერიალები ქართულად',
   /** Homepage meta description / Open Graph description. */
   defaultDescription:
-    'DocStream — დოკსტრიმი. აღმოაჩინე ქართულად გახმოვანებული დოკუმენტური ფილმები, სერიალები, სამეცნიერო და შემეცნებითი ვიდეოები.',
+    'DocStream — დოკსტრიმი. ფილმების, სერიალების, ანიმაციის, ვიდეოებისა და სტატიების კატალოგი. იხილეთ აღწერები, სეზონები და ხელმისაწვდომი ეპიზოდები.',
   /** Homepage <h1> (rendered visually hidden above the catalog). */
-  homeHeading: 'დოკსტრიმი — დოკუმენტური ფილმები, სერიალები და ვიდეოები ქართულად',
+  homeHeading: 'დოკსტრიმი — ფილმები, სერიალები, ანიმაცია და ვიდეოები',
   /** Organization metadata for schema.org. */
   organization: {
     name: 'DocStream',

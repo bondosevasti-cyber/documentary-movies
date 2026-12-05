@@ -39,6 +39,9 @@ function prepare() {
   copyFileSync(path.join(HERE,'fonts/NotoSansGeorgian.ttf'),path.join(projectDir,'seo/fonts/NotoSansGeorgian.ttf'));
   symlinkSync(path.join(APP,'node_modules'),path.join(root,'node_modules'),'dir');
   writeFileSync(path.join(root, 'watch_movie.html'), readFileSync(path.join(REPO, 'watch_movie.html')));
+  symlinkSync(path.join(APP,'src'),path.join(projectDir,'src'),'dir');
+  copyFileSync(path.join(APP,'brand.ts'),path.join(projectDir,'brand.ts'));
+  copyFileSync(path.join(HERE,'home-render.tsx'),path.join(projectDir,'seo/home-render.tsx'));
   writeFileSync(path.join(projectDir, 'seo', 'slugs.json'), '{}\n');
   writeFileSync(path.join(projectDir, 'seo', 'titles-ka.json'), JSON.stringify({ 'test-series': 'სატესტო სერიალი' }));
 }
@@ -83,6 +86,7 @@ const video = (over = {}) => ({
   description: 'მოკლე ვიდეოს აღწერა.',
   rumble_link: 'https://rumble.com/embed/vVIDEO/',
   created_at: '2026-03-01T10:00:00+00:00',
+  published_at: '2026-03-01T10:00:00+00:00',
   category: 'მეცნიერება',
   cover_url: 'https://cdn.example/video.jpg',
   ...over,
@@ -93,7 +97,7 @@ const article = (over = {}) => ({
   title: 'ტესტ სტატია',
   slug: 'test-statiis-slug',
   excerpt: 'სტატიის მოკლე აღწერა.',
-  content: '<p>პირველი აბზაცი</p><script>alert(1)</script><p onclick="x()">მეორე</p>',
+  content: '<p>პირველი აბზაცი</p><script>alert(1)</script><p onclick="x()">მეორე</p><a href="jav&#x61;script:alert(1)">unsafe link</a><img src="data:text/html,bad" onerror="alert(1)"><svg><a href="javascript:alert(1)">bad</a></svg>',
   category: 'მიმოხილვა',
   created_at: '2026-04-01T10:00:00+00:00',
   updated_at: '2026-04-02T10:00:00+00:00',
@@ -103,6 +107,8 @@ const article = (over = {}) => ({
 });
 
 function fixture(movies, videos, articles) {
+  mkdirSync(path.join(projectDir,'dist'),{recursive:true});
+  writeFileSync(path.join(projectDir,'dist/index.html'),readFileSync(path.join(APP,'index.html')));
   writeFileSync(fixtureFile, JSON.stringify({ movies, short_videos: videos, articles }));
 }
 
@@ -114,7 +120,7 @@ async function bundleGenerator() {
   await build({
     entryPoints: [path.join(HERE, 'generate.ts')],
     bundle: true,
-    external:['sharp'],
+    external:['sharp','esbuild','sanitize-html'],
     platform: 'node',
     format: 'esm',
     target: 'node20',
@@ -139,6 +145,10 @@ fixture(
 );
 await generateSeo({ projectDir, outDir: path.join(projectDir, 'dist') });
 
+const homeHtml = read('index.html');
+check('home contains real HTML catalogue and canonical links',homeHtml.includes('/film/test-filmi-test-movie/') && homeHtml.includes('ტესტ ფილმი') && homeHtml.includes('<h1'));
+check('private title excluded from home bootstrap',!homeHtml.includes('დრაფტი ფილმი'));
+check('no synthetic video upload date',!read('film/test-filmi-test-movie/index.html').includes('\"uploadDate\"'));
 check('movie page generated', existsSync(path.join(projectDir, 'dist/film/test-filmi-test-movie/index.html')));
 check('draft movie excluded', dirs('film').length === 1, `film pages: ${dirs('film').join(', ')}`);
 check('series page generated', existsSync(path.join(projectDir, 'dist/series/test-series/index.html')));
@@ -154,6 +164,7 @@ const articleHtml = read('article/test-statiis-slug/index.html');
 check('article content kept', articleHtml.includes('პირველი აბზაცი'));
 check('article script stripped', !articleHtml.includes('<script>alert(1)</script>'));
 check('article inline handler stripped', !articleHtml.includes('onclick="x()"'));
+check('entity-obfuscated protocols, inline handlers and SVG are removed',!articleHtml.includes('&#x61;') && !articleHtml.includes('data:text/html') && !articleHtml.includes('<svg') && !articleHtml.includes('onerror='));
 check('article canonical', articleHtml.includes(`<link rel="canonical" href="${SITE}/article/test-statiis-slug/">`));
 check('article JSON-LD Article', articleHtml.includes('"@type":"Article"') && articleHtml.includes('"dateModified":"2026-04-02T10:00:00Z"'));
 
@@ -184,6 +195,8 @@ fixture(
   [video({ title: 'განახლებული ვიდეო', is_published: false })],
   [],
 );
+mkdirSync(path.join(projectDir,'dist2'),{recursive:true});
+copyFileSync(path.join(APP,'index.html'),path.join(projectDir,'dist2/index.html'));
 await generateSeo({ projectDir, outDir: path.join(projectDir, 'dist2') });
 
 const out2 = (file) => path.join(projectDir, 'dist2', file);
@@ -215,6 +228,8 @@ globalThis.fetch = async (input) => {
 };
 try {
   const output = path.join(projectDir, 'production');
+  mkdirSync(output,{recursive:true});
+  copyFileSync(path.join(APP,'index.html'),path.join(output,'index.html'));
   await generateSeo({projectDir,outDir:output});
   check('revision read before content', requests[0].includes('/rpc/docstream_build_revision'));
   check('live marker contains only the captured UUID', readFileSync(path.join(output,'rebuild-version.json'),'utf8') === JSON.stringify({revision}));
