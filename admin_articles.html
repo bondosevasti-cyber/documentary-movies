@@ -637,13 +637,17 @@
                 btn.disabled = false;
                 btn.innerText = 'შესვლა';
             } else {
-                initAdmin();
+                document.getElementById('login-pass').value='';
+                await initAdmin();
+                btn.disabled=false;btn.innerText='შესვლა';
             }
         }
 
         async function initAdmin() {
             const { data: { session } } = await _supabase.auth.getSession();
             if (!session) return;
+            const {data: allowed,error}=await _supabase.rpc('is_admin');
+            if(error||allowed!==true){const message=document.getElementById('login-error');message.textContent='ამ ანგარიშს ადმინისტრატორის უფლება არ აქვს.';message.style.display='block';return;}
 
             document.getElementById('login-overlay').style.display = 'none';
             document.getElementById('admin-panel').style.display = 'block';
@@ -877,8 +881,6 @@
             if (session) initAdmin();
         });
     </script>
-<!-- Cloudflare Web Analytics -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5cde59b674a44d51ae71192e79c6dac6"}'></script>
-<!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>

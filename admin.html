@@ -1067,7 +1067,7 @@
         window.onload = async () => {
             const { data: { session } } = await _supabase.auth.getSession();
             if (session) {
-                showAdminPanel();
+                await showAdminPanel();
             }
         };
 
@@ -1347,7 +1347,7 @@
                 const { error } = await _supabase.auth.signInWithPassword({ email, password: pass });
                 if (error) throw error;
                 document.getElementById('login-pass').value = '';
-                showAdminPanel();
+                await showAdminPanel();
             } catch (error) {
                 errorEl.textContent = 'ავტორიზაციის შეცდომა: ' + error.message;
                 errorEl.style.display = 'block';
@@ -1362,7 +1362,12 @@
             window.location.reload();
         }
 
-        function showAdminPanel() {
+        async function showAdminPanel() {
+            const {data: allowed,error}=await _supabase.rpc('is_admin');
+            if(error || allowed!==true){
+                const message=document.getElementById('login-error');message.textContent='ამ ანგარიშს ადმინისტრატორის უფლება არ აქვს.';message.style.display='block';
+                document.getElementById('login-overlay').style.display='flex';document.getElementById('admin-content').style.display='none';return;
+            }
             document.getElementById('login-overlay').style.display = 'none';
             document.getElementById('admin-content').style.display = 'grid';
             document.getElementById('submit-btn').disabled = false;
@@ -2455,8 +2460,6 @@
             }
         };
     </script>
-<!-- Cloudflare Web Analytics -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5cde59b674a44d51ae71192e79c6dac6"}'></script>
-<!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>

@@ -1,3 +1,5 @@
+> ისტორიული დოკუმენტი: ძველი deployment/security ინსტრუქციები არ გამოიყენოთ. მოქმედია [DEPLOYMENT_ORDER_KA.md](DEPLOYMENT_ORDER_KA.md) და საბოლოო ფაქტობრივი verification.
+
 # DocStream.live — ეპიზოდების ფოტოების ფუნქციის გამოქვეყნება
 
 ## 📋 მიმოხილვა

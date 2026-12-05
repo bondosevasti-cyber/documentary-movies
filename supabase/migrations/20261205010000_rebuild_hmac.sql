@@ -1,5 +1,7 @@
 -- APPROVAL REQUIRED. New migration: primitives only; no jobs, webhooks or HTTP calls.
 BEGIN;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 CREATE SCHEMA IF NOT EXISTS docstream_private AUTHORIZATION postgres;
 REVOKE ALL ON SCHEMA docstream_private FROM PUBLIC, anon, authenticated, service_role;

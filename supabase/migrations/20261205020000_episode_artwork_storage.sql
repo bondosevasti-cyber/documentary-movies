@@ -97,29 +97,6 @@ USING (bucket_id = 'episode-images');
 
 COMMIT;
 
--- ===== IMPORTANT SECURITY NOTES =====
--- 
--- 1. Admin Authorization:
---    This migration allows ANY authenticated user to upload to their own folder.
---    Admin-only restriction must be enforced at the APPLICATION LAYER:
---    - Only grant admin.html access to authorized administrators
---    - Use Supabase Auth and RLS on the content table to restrict who can publish
---    - Consider adding a separate admin_users table if needed
---
--- 2. File Isolation:
---    Files are stored in {user_id}/{random_uuid}.webp format
---    Each user can only access their own uploaded files
---    The RESTRICTIVE policy prevents cross-user access even if other policies allow it
---
--- 3. Public Read:
---    Published episode images are publicly readable via /object/public/
---    This is required for the website to display episode artwork
---    No authentication tokens are needed in image URLs
---
--- 4. Rollback:
---    To rollback, run the rollback SQL provided in the deployment instructions
---    Existing files will remain in storage but policies will be removed
---
--- 5. Testing:
---    Test with the provided read-only verification query before production deployment
---    Verify that the bucket exists and policies are correctly configured
+-- Admin-only writes are enforced by the following Admin Roles migration's
+-- RESTRICTIVE write boundaries, including existing broad legacy policies.
+-- Apply Storage + Admin Roles + verified first-admin grant atomically.
