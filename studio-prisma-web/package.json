@@ -12,7 +12,8 @@
     "seo:verify": "node seo/verify.mjs",
     "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live",
     "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs",
-    "seo:test:fixtures": "node seo/test-automation.mjs"
+    "seo:test:fixtures": "node seo/test-automation.mjs",
+    "publishing:test:hmac": "sh seo/fixtures/hmac-run.sh"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

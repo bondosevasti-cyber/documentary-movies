@@ -1,3 +1,5 @@
+> HMAC branch-ის შენიშვნა: ქვემოთ HTTP ავტორიზაციისა და scheduler-ის ძველი ინსტრუქციები ისტორიულია. ახალი უსაფრთხოების პროტოკოლი და დამტკიცების ეტაპები იხილეთ [HMAC_PUBLISHING_KA.md](HMAC_PUBLISHING_KA.md). Production კვლავ 5569c81-ზეა; HMAC migration და აქტივაცია ჯერ არ შესრულებულა.
+
 # DocStream — საბოლოო გამოშვების ანგარიში
 
 საწყისი commit: `6bfb11638a7fb382fa80ecb59da8d17720ee8722`. სამუშაო გაგრძელდა ამ ვერსიიდან. Production deployment, push, merge, production SQL და scheduler-ის აქტივაცია არ შესრულებულა. დამატებითი ხარჯი: **$0**.
