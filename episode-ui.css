@@ -11,3 +11,12 @@ html.tv-mode .ds-episode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:
 .ds-episode-copy strong{overflow-wrap:anywhere}.watch-stage[data-custom] .watch-frame iframe[data-tv-managed-player]{pointer-events:none}
 /* The TV mode badge must not cover the player's fullscreen control. */
 html.tv-mode body.is-watching #docstream-tv-badge{display:none!important}
+/* Generated episode/video landing pages use readable text, rather than movie-logo sizing. */
+.cinema-detail:is(.short-video-page,.episode-page) .detail-shell{padding-top:110px;max-width:1480px}
+.cinema-detail:is(.short-video-page,.episode-page) .movie-hero{min-height:0;align-items:center;grid-template-columns:minmax(0,1.08fr) minmax(280px,1fr);gap:40px;padding:28px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(140deg,#24212caa,#111119dd)}
+.cinema-detail:is(.short-video-page,.episode-page) .movie-copy{padding-top:0;align-self:center}
+.cinema-detail:is(.short-video-page,.episode-page) .detail-title{font-size:clamp(26px,2.5vw,38px);line-height:1.35;letter-spacing:-.02em;margin:16px 0}
+.cinema-detail:is(.short-video-page,.episode-page) .movie-preview{margin:0;align-self:center}
+.cinema-detail:is(.short-video-page,.episode-page) .detail-description{font-size:15px;line-height:1.75}
+html.tv-mode .cinema-detail:is(.short-video-page,.episode-page) .detail-title{font-size:42px}
+@media(max-width:760px){.cinema-detail:is(.short-video-page,.episode-page) .detail-shell{padding-top:92px}.cinema-detail:is(.short-video-page,.episode-page) .movie-hero{display:grid;grid-template-columns:1fr;gap:20px;padding:18px}.cinema-detail:is(.short-video-page,.episode-page) .movie-preview{order:-1;padding:8px}.cinema-detail:is(.short-video-page,.episode-page) .detail-title{font-size:25px}.cinema-detail:is(.short-video-page,.episode-page) .detail-description{font-size:13px}}
