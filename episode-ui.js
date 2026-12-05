@@ -7,7 +7,7 @@
   }
   function key(item) { return item ? String(item.season) + ':' + String(item.episode || item.number) : ''; }
   function duration(item) {
-    if (typeof item.duration === 'string') return item.duration.trim();
+    if (typeof item.duration === 'string' && item.duration.trim()) return item.duration.trim();
     var seconds = Number(item.duration_seconds || item.duration);
     return Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0') : '';
   }
