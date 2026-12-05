@@ -15,7 +15,7 @@ Build დროს გენერირდება 1200×630 JPEG კომპ
 ტესტები:
 
 - `npm run lint`, `npm run seo:test`, `node seo/test-social.mjs`, fixture build და `npm run seo:verify` — PASS.
-- 175 საჯარო HTML გვერდის Analytics/Speed Insights; 10% sampling; 3 private/noindex გამორიცხულია. 172 sitemap URL, 57 video-sitemap URL. არსებული SPA მთავარი გვერდის static h1 warning უცვლელია.
+- ლოკალური build-ის 175 საჯარო HTML გვერდის Analytics/Speed Insights; Vercel-ზე legacy HTML template-ების ნაცვლად 308 redirect ფუნქცია მუშაობს და 172 public HTML რჩება; 10% sampling; 3 private/noindex გამორიცხულია. 172 sitemap URL, 57 video-sitemap URL. არსებული SPA მთავარი გვერდის static h1 warning უცვლელია.
 - Desktop 1440×1000, mobile 390×844, TV 1920×1080: სეზონები, Arrow/Home/End კონტროლები, contain, overflow-ის არარსებობა, მიმდინარე პანელი, focus დაბრუნება, იგივე ვიდეოს node/progress შენარჩუნება — PASS.
 - ორიგინალური სინთეზური MP4: რეალური დაკვრა, ±10წმ seek, Play/Pause, fullscreen, next episode — PASS. TV remote კლავიშები სიმულირებულია; ფიზიკური TV არ შემოწმებულა.
 - ნამდვილი Rumble embed Chrome-ში: HTTP 200, origin/source/player_id შემოწმებით ready/state API კავშირი; წყაროს თავდაპირველი ნამდვილი click-ის შემდეგ დაკვრა და დროის წინსვლა, შემდეგ TV ArrowRight seek და MediaPause დადასტურდა. მხოლოდ ready შეტყობინების მიღებისთანავე overlay-ის ჩართვა წყაროს საწყის gesture-ს ბლოკავდა; custom კონტროლები ახლა iframe-ის რეალურად დაწყებული playback-ის შემდეგ ირთვება. Remote-only პირველი გაშვება/ყველა Rumble embed/რეკლამის სცენარი/ფიზიკური TV ჯერ არ დადასტურებულა; native controls და წყაროს გახსნა რჩება. პირდაპირ HTTP კლიენტზე ნანახი 403 ბრაუზერში არ განმეორებულა.
@@ -40,3 +40,5 @@ Build დროს გენერირდება 1200×630 JPEG კომპ
 ავტომატურად მოწმდება movie, series, season, ორი სხვადასხვა episode, სხვა სეზონი, short video და article; initial HTML-ის ყველა OG/Twitter tag, canonical, JPEG ზომა/MIME, replacement/fallback და unsafe URL rejection. დაცული Preview-ის crawler-ს საჯარო წვდომა არ ექნება. Facebook/Messenger/WhatsApp/Telegram/Discord/X/LinkedIn/iMessage-ში რეალური share preview ჯერ არ დადასტურებულა; იდენტური rendering გარანტირებული არ არის.
 
 დამტკიცებული Production release-ის შემდეგ შეიძლება canonical URL-ის განახლება Meta Sharing Debugger-ში (`https://developers.facebook.com/tools/debug/` → Scrape Again) და LinkedIn Post Inspector-ში (`https://www.linkedin.com/post-inspector/`). სხვა პლატფორმებს საკუთარი cache აქვთ; თვითნებური token/query გაზიარების ნაცვლად canonical URL გამოიყენეთ. Artwork-ის ახალი hash URL image cache-ის გაჭედვას ამცირებს, მაგრამ პლატფორმის page cache-ს თავისით ვერ აუქმებს.
+
+Vercel Preview-ზე HTTP ტესტმა გამოავლინა filesystem-ის პრიორიტეტი: სტატიკური legacy HTML rewrite-ს ფარავდა. Vercel build-ში სამი legacy HTML source/template აღარ გამოიცემა duplicate public asset-ად; იგივე URL-ებს არსებული `/api/legacy` rewrite ემსახურება. ლოკალური/dev fallback და გენერირებული canonical გვერდები რჩება. Production build-ის revision/სრული კატალოგის safeguards უცვლელია.
