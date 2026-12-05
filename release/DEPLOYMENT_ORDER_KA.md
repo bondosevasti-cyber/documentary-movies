@@ -50,7 +50,68 @@ episode-images | public=true | file_size_limit=5242880
 
 ---
 
-### ეტაპი 3: Vercel Preview Deployment
+### ეტაპი 3: Admin Roles Migration ✅
+
+**ფაილი:** `supabase/migrations/20261205025000_admin_roles.sql`
+
+**სად:** Supabase Dashboard → SQL Editor
+
+**რა ქმნის:**
+- `admin_users` table (ადმინისტრატორების სია)
+- `is_admin()` function (admin status შემოწმება)
+- RLS policies movies, short_videos, articles table-ებზე
+- Enhanced Storage policies (admin-only upload)
+
+**შემოწმება:** `release/admin-roles-verify-after.sql`
+
+**მოსალოდნელი შედეგი:**
+```
+admin_users table: EXISTS
+is_admin() function: EXISTS
+RLS enabled on: movies, short_videos, articles
+Storage policies: upload/update/delete with admin check
+```
+
+**⚠️ გაფრთხილება:** ამ migration-ის შემდეგ:
+- ადმინისტრატორი ჯერ არ არსებობს - ვერავინ ვერ გამოაქვეყნებს კონტენტს!
+- **დაუყოვნებლივ გადადით ეტაპ 4-ზე** - პირველი ადმინის დამატება
+
+---
+
+### ეტაპი 4: პირველი ადმინისტრატორის მინიჭება ✅
+
+**⚠️ ეს ნაბიჯი სავალდებულოა ეტაპი 3-ის დასრულების შემდეგ!**
+
+**სად:** Supabase Dashboard → SQL Editor
+
+**ნაბიჯები:**
+
+1. **იპოვეთ თქვენი User ID:**
+   - Authentication → Users → თქვენი email → User UID დააკოპირეთ
+
+2. **მიანიჭეთ Admin:**
+```sql
+INSERT INTO public.admin_users (user_id, email, notes)
+VALUES (
+  'YOUR_USER_ID_HERE',      -- ჩასვით თქვენი User UID
+  'your@email.com',          -- თქვენი email
+  'Initial admin - granted on 2024-12-05'
+);
+```
+
+3. **შეამოწმეთ:**
+```sql
+SELECT * FROM public.admin_users;
+SELECT public.is_admin(); -- უნდა დააბრუნოს true
+```
+
+**დეტალური ინსტრუქცია:** `release/GRANT_ADMIN_ACCESS.md`
+
+**⚠️ არ გააგრძელოთ შემდეგ ეტაპზე, სანამ ეს არ იმუშავებს!**
+
+---
+
+### ეტაპი 5: Vercel Preview Deployment
 
 **სად:** Terminal
 
@@ -85,9 +146,11 @@ git push origin main
 
 **ტესტი:** https://www.docstream.live/admin.html → ფოტოს ატვირთვა
 
+**⚠️ თუ წარმატებული, გადადით ეტაპ 7-ზე (HMAC არჩევითია)**
+
 ---
 
-### ეტაპი 5: HMAC Migration (არჩევითი - ცალკე დამტკიცება)
+### ეტაპი 7: HMAC Migration (არჩევითი - ცალკე დამტკიცება)
 
 **⚠️ ეს ეტაპი საჭიროებს ცალკე ტექნიკურ დამტკიცებას!**
 
@@ -105,7 +168,13 @@ git push origin main
 
 ---
 
-### ეტაპი 6: Admin Roles Migration (არჩევითი)
+### ეტაპი 6: Admin Roles Migration (სავალდებულო) ✅
+
+**ეს ეტაპი ახლა ეტაპი 3-ია!** (იხ. ზემოთ)
+
+---
+
+### ეტაპი 7: HMAC Migration (არჩევითი)
 
 **ფაილი:** `supabase/migrations/20261205025000_admin_roles.sql`
 
