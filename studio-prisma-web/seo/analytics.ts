@@ -38,6 +38,7 @@ async function htmlFiles(directory: string): Promise<string[]> {
  * page without a body close tag. Returns 'added', 'present' or 'skipped'.
  */
 export function withAnalytics(html: string): {html: string; action: 'added' | 'present' | 'skipped'} {
+  if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i.test(html)) return {html, action: 'skipped'};
   if (html.includes(ANALYTICS_SRC)) return {html, action: 'present'};
   const bodyEnd = html.lastIndexOf('</body>');
   if (bodyEnd === -1) {

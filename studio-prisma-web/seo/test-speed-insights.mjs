@@ -13,6 +13,12 @@ try {
   const source = (await readFile(module,'utf8')).replace('from "esbuild"', `from ${JSON.stringify(pathToFileURL(path.join(project,'node_modules/esbuild/lib/main.js')).href)}`);
   await writeFile(module,source);
   const {injectAllSpeedInsights,withSpeedInsights,SPEED_INIT} = await import(pathToFileURL(module).href);
+  const analyticsModule=path.join(temp,'analytics.mjs');
+  await build({entryPoints:[path.join(project,'seo/analytics.ts')],outfile:analyticsModule,bundle:true,platform:'node',format:'esm'});
+  const {withAnalytics}=await import(pathToFileURL(analyticsModule).href);
+  const privateHtml='<html><head><meta name="robots" content="noindex,nofollow"></head><body></body></html>';
+  assert.equal(withAnalytics(privateHtml).action,'skipped');
+  assert.equal(withAnalytics(privateHtml).html,privateHtml);
   const policy = path.join(temp,'policy.mjs');
   await build({entryPoints:[path.join(project,'src/telemetry/privacy.ts')],outfile:policy,bundle:true,platform:'node',format:'esm'});
   const {publicRoute,privacyOptOut} = await import(pathToFileURL(policy).href);
