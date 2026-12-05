@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { generateSeo } from './generate';
 import { injectAnalytics } from './analytics';
+import { injectAllSpeedInsights } from './speed-insights';
 
 /**
  * Runs the SEO generator after every production build so new movies, series
@@ -34,6 +35,7 @@ export function prismaSeoPlugin(projectDir: string): Plugin {
       // One page view per page: instrument every static and generated page after
       // the pages exist, so future pages are covered without editing templates.
       await injectAnalytics(outDir);
+      await injectAllSpeedInsights(projectDir, outDir);
     },
   };
 }

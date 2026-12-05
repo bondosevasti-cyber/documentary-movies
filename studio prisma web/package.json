@@ -11,13 +11,14 @@
     "lint": "tsc --noEmit",
     "seo:verify": "node seo/verify.mjs",
     "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live",
-    "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs",
+    "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs",
     "seo:test:fixtures": "node seo/test-automation.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "2.1.1",
     "@vitejs/plugin-react": "^5.0.4",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",

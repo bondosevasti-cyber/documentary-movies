@@ -1,0 +1,78 @@
+{
+  "sdk": "2.1.1",
+  "sampleRate": 0.1,
+  "publicHtmlPages": 165,
+  "excludedBuiltPages": 2,
+  "bootstrapBytes": 3911,
+  "bootstrapGzipBytes": 1871,
+  "collectorBytes": 20277,
+  "collectorGzipBytes": 7271,
+  "preview": "https://documentary-movies-ma629l0eh-bondosevasti-cybers-projects.vercel.app",
+  "protection": "vercel_authentication",
+  "browserTests": [
+    {
+      "name": "desktop",
+      "metrics": [
+        "FCP",
+        "TTFB",
+        "LCP",
+        "CLS",
+        "INP"
+      ],
+      "batches": 4,
+      "duplicateMetrics": 0,
+      "privacy": "redacted",
+      "errors": 0
+    },
+    {
+      "name": "mobile",
+      "metrics": [
+        "FCP",
+        "TTFB",
+        "LCP",
+        "CLS",
+        "INP"
+      ],
+      "batches": 4,
+      "duplicateMetrics": 0,
+      "privacy": "redacted",
+      "errors": 0
+    },
+    {
+      "name": "DNT",
+      "collectorRequests": 0,
+      "metricRequests": 0
+    },
+    {
+      "name": "GPC",
+      "collectorRequests": 0,
+      "metricRequests": 0
+    },
+    {
+      "name": "admin",
+      "collectorRequests": 0,
+      "metricRequests": 0
+    },
+    {
+      "name": "internal",
+      "collectorRequests": 0,
+      "metricRequests": 0
+    },
+    {
+      "name": "content blocker",
+      "collectorRequests": 1,
+      "metricRequests": 0
+    },
+    {
+      "name": "sample exclusion",
+      "collectorRequests": 1,
+      "metricRequests": 0
+    }
+  ],
+  "ingestProbe": {
+    "target": "protected-preview",
+    "httpStatus": 200,
+    "measurementOrigin": "local-browser",
+    "dashboardIndexing": "unconfirmed"
+  }
+}
