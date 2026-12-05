@@ -2,6 +2,8 @@
 
 ეს დოკუმენტი ანაცვლებს ძველ მითითებებს `published`, `user_roles`, `episode-artwork`, `REBUILD_HMAC_KEY` და `rebuild_hmac_key` შესახებ.
 
+2026-12-05-ის ფაქტობრივი შესრულება: HMAC `20261205154830`, combined Storage/Admin `20261205154916`, signed automation activation `20261205160927` უკვე applied-ია. Source SQL filenames და MCP-generated migration history timestamps განსხვავდება. `supabase db push` მთელ ძველ საქაღალდეზე ბრმად არ გაუშვათ; ჯერ history/object baseline შეაჯერეთ. ქვემოთ მოცემული შესრულების ნაბიჯები ამ release-ზე აღარ გაიმეოროთ. საბოლოო ფაქტები: [final-production/RESULTS_KA.md](final-production/RESULTS_KA.md).
+
 1. დააფიქსირეთ მიმდინარე READY Production deployment rollback-ისთვის. მიმდინარე reference: `dpl_2ssdBe3vGNh1AsxANAt6WRJ6sjbN`, commit `5569c81`.
 2. Supabase MCP-ით გადაამოწმეთ მხოლოდ DocStream `azrthnztbdenebqygcmp`: არსებული durable outbox/RPC, სქემა, policy-ები და აუცილებელი ობიექტები. Migration history თუ ცარიელია/არ არსებობს, მხოლოდ სახელებით applied სტატუსი არ გამოიცნოთ.
 3. უკვე შესრულებული `20261205000000_durable_publishing.sql` აღარ გაუშვათ: მისი ხელახალი გაშვება pending revision-ს ცვლის.
