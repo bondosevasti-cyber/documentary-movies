@@ -9,7 +9,7 @@ Vercel-ის არსებული პროექტია `documentary-mov
 | პარამეტრი | ფაქტობრივი კონფიგურაცია |
 |---|---|
 | Production framework | React 19 + Vite 6; Framework Preset: Vite |
-| Root Directory | `studio prisma web` |
+| Root Directory | `studio-prisma-web` |
 | Install / Build | `npm install` / `npm run build` |
 | Output / Node | `dist` / `24.x` |
 | Production branch | `main` |
@@ -51,7 +51,7 @@ Bootstrap: **3911 bytes** (gzip **1871 bytes**); შემოწმებულ�
 
 ## შეცვლილი ფაილები
 
-ყველა ქვემოთ ჩამოთვლილი app path არის `studio prisma web/`-ში:
+ყველა ქვემოთ ჩამოთვლილი app path არის `studio-prisma-web/`-ში:
 
 | ფაილი | ცვლილება |
 |---|---|
@@ -67,10 +67,10 @@ Repository root-ის `release/SPEED_INSIGHTS_KA.md` არის ეს ან
 
 ## lint/build/ავტომატური ტესტები
 
-- `npm --prefix "studio prisma web" run lint` — PASS.
-- `npm --prefix "studio prisma web" run seo:test` — PASS: არსებული SEO/URL/draft/delete/episode/rebuild ტესტები და ახალი privacy/coverage/idempotence ტესტები.
+- `npm --prefix "studio-prisma-web" run lint` — PASS.
+- `npm --prefix "studio-prisma-web" run seo:test` — PASS: არსებული SEO/URL/draft/delete/episode/rebuild ტესტები და ახალი privacy/coverage/idempotence ტესტები.
 - Build საჯარო კატალოგის უცვლელი read-only fixture-ით — PASS: 16 title, 89 episode, 42 video, 7 article. Production credentials ამ ლოკალურ build-ს არ გამოუყენებია.
-- `npm --prefix "studio prisma web" run seo:verify` — PASS: 162 sitemap URL; არსებული Vercel Analytics 164/164 public static გვერდზეა; SPA კვლავ runtime Analytics-ს იყენებს.
+- `npm --prefix "studio-prisma-web" run seo:verify` — PASS: 162 sitemap URL; არსებული Vercel Analytics 164/164 public static გვერდზეა; SPA კვლავ runtime Analytics-ს იყენებს.
 - `git diff --check` — PASS. ძველი informational warnings: SPA index-ის h1 React-ში იქმნება; standalone `tv.js` არ bundleდება module-ად. ამ ინტეგრაციით ახალი build error არ დამატებულა.
 
 ## desktop/mobile და რეალური collector-ის ტესტი
