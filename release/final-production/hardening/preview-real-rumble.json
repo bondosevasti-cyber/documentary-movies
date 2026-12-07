@@ -1,0 +1,18 @@
+{
+  "media": "actual Rumble embed",
+  "physicalTv": false,
+  "productionWrites": 0,
+  "scriptUrls": [
+    "https://rumble.com/j/pv/1152/ui.r2.js",
+    "https://rumble.com/j/pv/1152/hls.js",
+    "https://rumble.com/cdn-cgi/challenge-platform/h/g/scripts/jsd/8eb8d769d22a/main.js"
+  ],
+  "apiReady": true,
+  "step": "playing",
+  "remoteOkStartsPlayback": false,
+  "sourceRejectedInitialApiPlay": true,
+  "nativePlayClickWorks": true,
+  "timeAdvances": true,
+  "wheelFocused": true,
+  "remoteBackCloses": true
+}

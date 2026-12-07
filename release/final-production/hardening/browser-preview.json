@@ -1,0 +1,74 @@
+{
+  "base": "https://documentary-movies-bhxun8g0b-bondosevasti-cybers-projects.vercel.app",
+  "results": [
+    {
+      "mode": "desktop",
+      "search": true,
+      "canonicalCards": true,
+      "seasonSwitch": true,
+      "unavailableProtected": true,
+      "selectionDoesNotPlay": true,
+      "errors": [],
+      "collectorScriptRequests": [
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js"
+      ]
+    },
+    {
+      "mode": "mobile",
+      "search": true,
+      "canonicalCards": true,
+      "seasonSwitch": true,
+      "unavailableProtected": true,
+      "selectionDoesNotPlay": true,
+      "errors": [],
+      "collectorScriptRequests": [
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js"
+      ]
+    },
+    {
+      "mode": "tv",
+      "search": true,
+      "canonicalCards": true,
+      "seasonSwitch": true,
+      "unavailableProtected": true,
+      "selectionDoesNotPlay": true,
+      "errors": [],
+      "collectorScriptRequests": [
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js",
+        "/_vercel/insights/script.js",
+        "/_vercel/speed-insights/script.js"
+      ]
+    },
+    {
+      "signal": "dnt",
+      "vercelTelemetryRequests": 0
+    },
+    {
+      "signal": "gpc",
+      "vercelTelemetryRequests": 0
+    },
+    {
+      "javascript": false,
+      "homeCatalogueAndLinks": true
+    }
+  ]
+}

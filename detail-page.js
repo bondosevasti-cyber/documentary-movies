@@ -244,7 +244,7 @@
     const trailerCard = `<span class="movie-trailer-image">${artwork}<span class="movie-trailer-play"><i data-lucide="play"></i></span></span>`;
     const castTeaser = cast.length ? `<div class="movie-starring"><small>მსახიობები</small><div><span class="movie-avatar-stack">${cast.slice(0, 5).map(([name]) => createAvatar(name)).join('')}</span><span>${cast.slice(0, 3).map(([name]) => escapeHtml(name)).join(', ')}</span></div></div>` : '';
     const preview = byId('movie-preview');
-    preview.innerHTML = (trailer ? `<a class="movie-preview-link" href="${escapeHtml(trailer)}" target="_blank" rel="noopener">
+    preview.innerHTML = (trailer && !isSeries ? `<a class="movie-preview-link" href="${escapeHtml(trailer)}" target="_blank" rel="noopener">
       ${trailerCard}<span class="movie-trailer-label">ოფიციალური ტრეილერი</span><span class="movie-preview-caption">ტრეილერის ყურება <i data-lucide="arrow-right"></i></span></a>`
       : backdrop ? `<div class="movie-preview-still"><img src="${escapeHtml(backdrop)}" alt="" decoding="async"></div>` : '') + castTeaser;
     preview.hidden = !trailer && !backdrop && !cast.length;
@@ -264,11 +264,11 @@
     const seasons = [...new Set(episodes.map(episode => episode.season))];
     const seasonPicker = '<div class="movie-season-picker"></div>';
     byId('movie-sections').innerHTML = `
+      ${episodes.length ? `<section class="movie-section">${movieHeading('სეზონები', 'ეპიზოდები')}${seasonPicker}<div class="movie-episode-track"></div></section>` : ''}
       <section class="movie-facts" aria-label="ფილმის მონაცემები"><dl>${facts.map(([label, content]) => `<div><dt>${label}</dt><dd>${escapeHtml(content)}</dd></div>`).join('')}</dl>
         ${studio || studioLogo ? `<div class="movie-studio"><small>სტუდია</small>${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${studioContent}</a>` : studioContent}</div>` : ''}
       </section>
       ${trailer ? `<section class="movie-section">${movieHeading('უყურე', 'ტრეილერები', '1 ვიდეო')}<a class="movie-trailer-tile" href="${escapeHtml(trailer)}" target="_blank" rel="noopener">${trailerCard}<span>ოფიციალური ტრეილერი</span></a></section>` : ''}
-      ${episodes.length ? `<section class="movie-section">${movieHeading('სეზონები', 'ეპიზოდები')}${seasonPicker}<div class="movie-episode-track"></div></section>` : ''}
       ${cast.length || crew.length ? `<section class="movie-cast movie-section">${movieHeading('მონაწილეობენ', 'მსახიობები და გუნდი', cast.length ? `${cast.length} მსახიობი` : '')}
         <div class="movie-cast-body">
           ${cast.length ? `<div><p class="movie-credits-label"><i data-lucide="users"></i> მსახიობები</p><div class="movie-people">${cast.map(person).join('')}</div></div>` : ''}

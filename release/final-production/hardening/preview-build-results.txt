@@ -1,0 +1,106 @@
+Vercel CLI 65.11.0 (Node.js 20.20.2)
+2026-12-05T17:22:49.306Z  Running build in Washington, D.C., USA (East) – iad1
+2026-12-05T17:22:49.307Z  Build machine configuration: 2 cores, 8 GB
+2026-12-05T17:22:49.444Z  Cloning github.com/bondosevasti-cyber/documentary-movies (Branch: codex/final-discoverability-hardening, Commit: 6c2eaa6)
+2026-12-05T17:22:50.787Z  Cloning completed: 1.343s
+2026-12-05T17:22:50.896Z  Skipping build cache since Node.js version changed from "26.x" to "24.x"
+2026-12-05T17:22:51.532Z  Running "vercel build"
+2026-12-05T17:22:51.544Z  Vercel CLI 68.6.0
+2026-12-05T17:22:52.443Z  Running "install" command: `npm install`...
+2026-12-05T17:22:53.069Z  npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-05T17:22:54.914Z  npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-05T17:22:57.576Z  
+2026-12-05T17:22:57.577Z  added 239 packages, and audited 240 packages in 5s
+2026-12-05T17:22:57.577Z  
+2026-12-05T17:22:57.577Z  49 packages are looking for funding
+2026-12-05T17:22:57.578Z  run `npm fund` for details
+2026-12-05T17:22:57.578Z  
+2026-12-05T17:22:57.578Z  found 0 vulnerabilities
+2026-12-05T17:22:57.579Z  npm warn install-scripts 4 packages have install scripts not yet covered by allowScripts:
+2026-12-05T17:22:57.579Z  npm warn install-scripts   @google/genai@2.22.0 (preinstall: echo 'preinstall: no-op')
+2026-12-05T17:22:57.580Z  npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+2026-12-05T17:22:57.580Z  npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+2026-12-05T17:22:57.580Z  npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+2026-12-05T17:22:57.580Z  npm warn install-scripts
+2026-12-05T17:22:57.580Z  npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-05T17:22:57.808Z  npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-05T17:22:57.821Z  
+2026-12-05T17:22:57.821Z  > react-example@0.0.0 build
+2026-12-05T17:22:57.821Z  > vite build
+2026-12-05T17:22:57.821Z  
+2026-12-05T17:22:58.359Z  vite v6.4.6 building for production...
+2026-12-05T17:22:58.447Z  <script src="/tv.js?v=16"> in "/index.html" can't be bundled without type="module" attribute
+2026-12-05T17:22:58.460Z  transforming...
+2026-12-05T17:23:01.905Z  ✓ 2095 modules transformed.
+2026-12-05T17:23:02.158Z  rendering chunks...
+2026-12-05T17:23:02.244Z  computing gzip size...
+2026-12-05T17:23:02.313Z  dist/images/logo/docstream-mark.svg                     0.22 kB │ gzip:  0.19 kB
+2026-12-05T17:23:02.314Z  dist/manifest.webmanifest                               0.90 kB
+2026-12-05T17:23:02.315Z  dist/__release-storage-check.html                       4.20 kB │ gzip:  1.96 kB
+2026-12-05T17:23:02.315Z  dist/supabase-config.js                                 4.24 kB
+2026-12-05T17:23:02.316Z  dist/index.html                                         4.61 kB │ gzip:  1.34 kB
+2026-12-05T17:23:02.316Z  dist/episode-player-page.js                             5.24 kB
+2026-12-05T17:23:02.317Z  dist/images/logo/icon-192.png                           5.49 kB
+2026-12-05T17:23:02.317Z  dist/about.html                                         5.81 kB │ gzip:  1.82 kB
+2026-12-05T17:23:02.317Z  dist/terms.html                                         5.82 kB │ gzip:  1.69 kB
+2026-12-05T17:23:02.317Z  dist/privacy.html                                       6.74 kB │ gzip:  1.96 kB
+2026-12-05T17:23:02.318Z  dist/episode-ui.js                                      8.93 kB
+2026-12-05T17:23:02.318Z  dist/episode-artwork.js                                 9.23 kB
+2026-12-05T17:23:02.318Z  dist/images/logo/icon-512.png                          21.93 kB
+2026-12-05T17:23:02.319Z  dist/watch-player.js                                   24.61 kB
+2026-12-05T17:23:02.319Z  dist/tv.js                                             25.28 kB
+2026-12-05T17:23:02.319Z  dist/detail-page.js                                    34.49 kB
+2026-12-05T17:23:02.319Z  dist/admin_articles.html                               41.82 kB │ gzip:  9.31 kB
+2026-12-05T17:23:02.319Z  dist/images/og/docstream-og-1200x630.png               59.58 kB
+2026-12-05T17:23:02.320Z  dist/images/მოაშორე_ტექსტი_ფოტოს_202604030004.webp     94.47 kB
+2026-12-05T17:23:02.320Z  dist/images/kiss the ground.webp                      112.30 kB
+2026-12-05T17:23:02.320Z  dist/images/first/ყველაზე დიდი პატარა ფერმა.webp      119.80 kB
+2026-12-05T17:23:02.321Z  dist/images/ყველაზე დიდი პატარა ფერმა (copy).webp     119.80 kB
+2026-12-05T17:23:02.321Z  dist/images/ყველაზე დიდი პატარა ფერმა.webp            137.29 kB
+2026-12-05T17:23:02.321Z  dist/images/ინტელექტის ძიებ1.webp                     152.08 kB
+2026-12-05T17:23:02.322Z  dist/admin.html                                       165.77 kB │ gzip: 31.64 kB
+2026-12-05T17:23:02.322Z  dist/images/ფანტასტიკური სოკოები.webp                 224.80 kB
+2026-12-05T17:23:02.322Z  dist/images/დრაკონთა ფრენა.webp                       231.74 kB
+2026-12-05T17:23:02.322Z  dist/images/დრაკონების ფრენა.webp                     259.31 kB
+2026-12-05T17:23:02.322Z  dist/images/first/ჰობიტი.webp                         464.57 kB
+2026-12-05T17:23:02.322Z  dist/images/ჰობიტი (copy).webp                        464.57 kB
+2026-12-05T17:23:02.322Z  dist/images/ჰობიტი.webp                               476.51 kB
+2026-12-05T17:23:02.322Z  dist/images/official_badge.png                      1,452.14 kB
+2026-12-05T17:23:02.323Z  dist/episode-artwork.css                                0.90 kB │ gzip:  0.43 kB
+2026-12-05T17:23:02.323Z  dist/cinema-shell.css                                   5.13 kB │ gzip:  1.66 kB
+2026-12-05T17:23:02.323Z  dist/tv.css                                             6.76 kB │ gzip:  2.13 kB
+2026-12-05T17:23:02.323Z  dist/admin-workspace.css                               11.27 kB │ gzip:  2.84 kB
+2026-12-05T17:23:02.323Z  dist/watch-player.css                                  12.01 kB │ gzip:  3.22 kB
+2026-12-05T17:23:02.323Z  dist/episode-ui.css                                    14.64 kB │ gzip:  3.70 kB
+2026-12-05T17:23:02.323Z  dist/detail-page.css                                   24.29 kB │ gzip:  6.14 kB
+2026-12-05T17:23:02.323Z  dist/style.css                                         37.21 kB │ gzip:  7.18 kB
+2026-12-05T17:23:02.323Z  dist/assets/index-CKTxtsaX.css                        104.87 kB │ gzip: 19.74 kB
+2026-12-05T17:23:02.324Z  dist/assets/index-C5gCRuZl.js                          50.16 kB │ gzip: 15.67 kB
+2026-12-05T17:23:02.324Z  dist/episode-wheel.js                                 136.74 kB │ gzip: 45.34 kB
+2026-12-05T17:23:02.324Z  dist/assets/client-rtuF3O1N.js                        223.08 kB │ gzip: 69.17 kB
+2026-12-05T17:23:02.324Z  ✓ built in 3.92s
+2026-12-05T17:23:43.731Z  [seo] generated 16 title pages, 89 episode pages, 42 video pages, 7 article pages, sitemap.xml, video-sitemap.xml, robots.txt
+2026-12-05T17:23:43.958Z  [analytics] Vercel Web Analytics: 170 page(s) instrumented, 0 already covered, 6 excluded
+2026-12-05T17:23:44.075Z  [speed-insights] 171 public HTML pages, 5 private/noindex pages excluded; 10% sampling
+2026-12-05T17:23:44.211Z  Installing dependencies...
+2026-12-05T17:23:44.533Z  npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+2026-12-05T17:23:44.870Z  
+2026-12-05T17:23:44.870Z  up to date in 573ms
+2026-12-05T17:23:44.870Z  
+2026-12-05T17:23:44.870Z  49 packages are looking for funding
+2026-12-05T17:23:44.870Z  run `npm fund` for details
+2026-12-05T17:23:44.871Z  npm warn install-scripts 4 packages have install scripts not yet covered by allowScripts:
+2026-12-05T17:23:44.871Z  npm warn install-scripts   @google/genai@2.22.0 (preinstall: echo 'preinstall: no-op')
+2026-12-05T17:23:44.871Z  npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+2026-12-05T17:23:44.871Z  npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+2026-12-05T17:23:44.872Z  npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+2026-12-05T17:23:44.872Z  npm warn install-scripts
+2026-12-05T17:23:44.872Z  npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-05T17:23:45.178Z  Build Completed in /vercel/output [53s]
+2026-12-05T17:23:45.216Z  Deploying outputs...
+2026-12-05T17:23:46.725Z  Deployment completed
+2026-12-05T17:23:46.729Z  Creating build cache...
+2026-12-05T17:23:56.229Z  Created build cache: 9s
+2026-12-05T17:23:56.229Z  Uploading build cache [61.84 MB]
+2026-12-05T17:23:57.072Z  Build cache uploaded: 843.000ms
+status	● Ready
