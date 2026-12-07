@@ -16,6 +16,7 @@ import { loadSection, sectionLabels, type CatalogItem, type Section } from './da
 import type { ActiveNavTab } from './types';
 
 const isSection = (value: string): value is Section => Object.hasOwn(sectionLabels, value);
+const RECENT_LIMIT = 12;
 
 function initialTab(): ActiveNavTab {
   const value = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('section') || 'Home';
@@ -169,7 +170,8 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
     : activeTab === 'TV Series' ? items.filter(item => item.isSeries)
     : activeTab === 'Movies' ? items.filter(item => !item.isSeries) : items;
   const availableCategories = section === 'Articles' ? categories : [...new Set(source.flatMap(item => item.categories))];
-  const filtered = source.filter(item => !category || item.categories.includes(category));
+  const filtered = source.filter(item => (!category || item.categories.includes(category))
+    && (!['Movies', 'TV Series'].includes(activeTab) || !item.comingSoon));
   const title = isSection(activeTab) ? sectionLabels[activeTab]
     : { Watchlist: 'შენახული', History: 'ისტორია', 'TV Series': 'სერიალები', Discover: 'აღმოაჩინე', Home: 'კატალოგი', Categories: 'კატეგორიები' }[activeTab];
   const savedIds = useMemo(() => new Set(saved.map(item => item.id)), [saved]);
@@ -214,9 +216,11 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
             <div className={`cinema-content ${browsing && featured.length ? 'with-hero' : 'without-hero'}`}>
               {browsing && recent.length > 0 && <MediaRail eyebrow="განაგრძე" title="ბოლოს გახსნილი" onSeeAll={() => selectTab('History')}>{recent.map(card)}</MediaRail>}
               {browsing && freshMovies.length > 0 && (
-                <MediaRail eyebrow="უკვე ხელმისაწვდომია" title={home ? 'ახლად დამატებული ფილმები' : 'ახალი დამატებული'}>{freshMovies.slice(0, 12).map(card)}</MediaRail>
+                <MediaRail eyebrow="კატალოგში დამატებული" title={home ? 'ახლად დამატებული ფილმები' : 'ახალი დამატებული'}>{freshMovies.slice(0, RECENT_LIMIT).map(card)}</MediaRail>
               )}
-              {browsing && freshSeries.length > 0 && <MediaRail eyebrow="უკვე ხელმისაწვდომია" title="ახალი სერიალები">{freshSeries.slice(0, 12).map(card)}</MediaRail>}
+              {browsing && freshSeries.length > 0 && <MediaRail eyebrow="კატალოგში დამატებული" title="ახალი სერიალები">{freshSeries.slice(0, RECENT_LIMIT).map(card)}</MediaRail>}
+              {home && !category && freshMovies.length > RECENT_LIMIT && <MediaRail title="ფილმები" onSeeAll={() => selectTab('Movies')}>{freshMovies.slice(RECENT_LIMIT, RECENT_LIMIT * 2).map(card)}</MediaRail>}
+              {home && !category && freshSeries.length > RECENT_LIMIT && <MediaRail title="სერიალები" onSeeAll={() => selectTab('TV Series')}>{freshSeries.slice(RECENT_LIMIT, RECENT_LIMIT * 2).map(card)}</MediaRail>}
               {browsing && (home || activeTab === 'Movies') && <TopRankRail title="TOP 10 ფილმები" items={topMovies} onOpen={visit} onSeeAll={() => selectTab('Movies')} />}
               {browsing && (home || activeTab === 'TV Series') && <TopRankRail title="TOP 10 სერიალები" items={topSeries} onOpen={visit} onSeeAll={() => selectTab('TV Series')} />}
               {home && !category && <StudioRail items={source} renderCard={card} />}

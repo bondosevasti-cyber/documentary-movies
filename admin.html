@@ -2154,7 +2154,8 @@
                 const manualSoon = form['is_coming_soon'].checked;
                 const contentType = form['content_type'].value;
                 const seasons = contentType === 'series' ? await EpisodeArtwork.commit(readSeriesEditor(),_supabase) : [];
-                const finalIsSoon = manualSoon || !videoId;
+                // Editorial status is explicit; a series may only have episode sources.
+                const finalIsSoon = manualSoon;
 
                 // Format Duration: 1h 30m
                 let durationStr = null;
