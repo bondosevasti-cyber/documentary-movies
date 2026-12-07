@@ -152,7 +152,7 @@ body.cinema-detail { isolation: isolate; background: #0b0a11; color: #fff; font-
   .movie-hero { display: block; min-height: auto; }
   .movie-copy { padding-top: min(15svh, 130px); }
   .movie-watermark { display: none; }
-  .movie-preview { margin-top: 25px; padding: 12px; border-radius: 17px; }
+  .movie-hero > .movie-preview { display: none; }
   .cinema-detail .detail-backdrop { height: 86svh; background-position: center; }
   .cinema-detail .detail-backdrop::after { background: linear-gradient(#0008 0%, #0001 20%, #0007 38%, #0b0a11aa 74%); }
   .movie-hero .detail-title { font-size: clamp(33px, 8vw, 50px); }
