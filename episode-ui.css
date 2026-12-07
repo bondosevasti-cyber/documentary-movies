@@ -27,3 +27,14 @@ docstream-episode-wheel{display:block;width:100%;min-width:0}.ds-wheel-host{min-
 html.tv-mode .ds-wheel-stage{height:480px}html.tv-mode .ds-wheel[data-aspect="9/16"] .ds-wheel-photo{width:260px}html.tv-mode .ds-wheel-option{font-size:25px}html.tv-mode .ds-wheel-details>strong{font-size:26px}html.tv-mode .ds-wheel-status,html.tv-mode .ds-wheel-details>p{font-size:17px}html.tv-mode .ds-wheel-actions button{min-width:56px;min-height:56px;font-size:21px}html.tv-mode .ds-wheel-list[data-tv-focus]{outline:4px solid #ffd4a8;outline-offset:-4px}
 @media(max-width:760px){.ds-wheel{padding:18px 12px;border-radius:18px}.ds-wheel-stage{height:280px;gap:8px;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.ds-wheel[data-aspect="9/16"] .ds-wheel-photo{width:min(100%,145px)}.ds-wheel-option{left:25px;gap:6px;padding-left:2px;font-size:14px}.ds-wheel-option small{font-size:10px}.ds-wheel-marker{left:5px;width:7px;height:7px}.ds-wheel-footer{align-items:stretch;flex-direction:column;gap:16px;padding-top:14px}.ds-wheel-details>strong{font-size:17px}.ds-wheel-actions{gap:8px}.ds-wheel-activate{margin-left:auto}.ds-wheel-help{line-height:1.7}.ds-wheel-host{min-height:480px}.watch-episode-dialog .ds-wheel-stage{height:260px}.watch-episode-dialog .ds-wheel{padding:4px}.watch-episode-dialog .ds-wheel[data-aspect="9/16"] .ds-wheel-photo{width:min(100%,140px)}}
 @media(prefers-reduced-motion:reduce){.ds-wheel-option{will-change:auto}}
+
+/* Mobile portrait artwork uses its full height, including older seasons whose
+   saved frame is landscape. Desktop/TV dimensions remain season-controlled. */
+@media(max-width:760px){
+  .ds-wheel[data-portrait="true"] .ds-wheel-stage,
+  .ds-wheel[data-aspect="9/16"] .ds-wheel-stage{height:360px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .ds-wheel[data-portrait="true"] .ds-wheel-photo,
+  .ds-wheel[data-aspect="9/16"] .ds-wheel-photo,
+  .watch-episode-dialog .ds-wheel[data-portrait="true"] .ds-wheel-photo,
+  .watch-episode-dialog .ds-wheel[data-aspect="9/16"] .ds-wheel-photo{width:min(100%,190px);aspect-ratio:9/16!important}
+}

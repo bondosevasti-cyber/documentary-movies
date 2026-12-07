@@ -27,6 +27,7 @@ const wrap = (n: number, length: number) => ((n % length) + length) % length;
 /** Adapted from the supplied wheel: DocStream data/palette, existing motion runtime,
  * explicit playback activation, accessible keyboard controls and season-level aspect. */
 export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, autoFocus = false, onReady, onActivate}: WheelCarouselProps) {
+  const [portraitImages, setPortraitImages] = useState<Record<string, boolean>>({});
   const reduced = useReducedMotion();
   const id = useId();
   const initial = items.length ? wrap(initialIndex, items.length) : 0;
@@ -67,6 +68,7 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, au
     const node = wheel.current;
     if (!node || count < 2) return;
     const scroll = (event: WheelEvent) => {
+      if (document.documentElement.classList.contains('tv-mode')) return;
       if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) < 1) return;
       event.preventDefault();
       const delta = Math.max(-1, Math.min(1, event.deltaY * (event.deltaMode === 1 ? .12 : .008)));
@@ -81,16 +83,16 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, au
     onReady?.(wheel.current);
   }, [autoFocus, onReady]);
   if (!active) return <p className="ds-wheel-empty">ეპიზოდები მალე დაემატება.</p>;
-  return <div className="ds-wheel" ref={root} data-aspect={photoAspect}>
+  return <div className="ds-wheel" ref={root} data-aspect={photoAspect} data-portrait={Boolean(active.image && portraitImages[active.image])}>
     <div className="ds-wheel-stage">
       <div className="ds-wheel-art-space">
         <div className="ds-wheel-photo" style={{aspectRatio: photoAspect === '9/16' ? '9 / 16' : '16 / 9'}}>
           <AnimatePresence initial={false}>
             {active.image ? <motion.img key={active.image} src={active.image} alt={active.imageAlt || active.label} width={photoAspect === '9/16' ? 900 : 1600} height={photoAspect === '9/16' ? 1600 : 900}
               initial={{opacity: reduced ? 1 : 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: reduced ? 0 : .25}} draggable={false}
+              onLoad={event => { const image=event.currentTarget; const portrait=image.naturalHeight>image.naturalWidth; setPortraitImages(previous=>previous[active.image]===portrait?previous:{...previous,[active.image]:portrait}); }}
               onError={event => {event.currentTarget.style.visibility = 'hidden';}} /> : <span className="ds-wheel-placeholder">DOCSTREAM</span>}
           </AnimatePresence>
-          <span className="ds-wheel-badge">ეპიზოდი {active.number}</span>
         </div>
       </div>
       <div ref={wheel} className="ds-wheel-list" role="listbox" aria-label="ეპიზოდის არჩევა" aria-describedby={id + '-help'} aria-activedescendant={id + '-item-' + selected} tabIndex={0} data-episode-wheel-control
@@ -108,7 +110,7 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, au
             else move(['ArrowDown', 'ArrowRight'].includes(key) ? 1 : -1);
           }
         }}
-        onPointerDown={event => {if (!event.isPrimary || event.button !== 0 || count < 2) return; stop(); const option=(event.target as Element).closest<HTMLElement>('[data-wheel-index]'); drag.current = {y: event.clientY, start: position.current, moved: false,index:option?Number(option.dataset.wheelIndex):undefined}; event.currentTarget.setPointerCapture(event.pointerId);}}
+        onPointerDown={event => {if (document.documentElement.classList.contains('tv-mode')) return; if (!event.isPrimary || event.button !== 0 || count < 2) return; stop(); const option=(event.target as Element).closest<HTMLElement>('[data-wheel-index]'); drag.current = {y: event.clientY, start: position.current, moved: false,index:option?Number(option.dataset.wheelIndex):undefined}; event.currentTarget.setPointerCapture(event.pointerId);}}
         onPointerMove={event => {if (!drag.current) return; const distance = event.clientY - drag.current.y; if (Math.abs(distance) > 5) drag.current.moved = true; commit(drag.current.start - distance * .018);}}
         onPointerUp={event => {if (!drag.current) return; const gesture=drag.current;drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); if(!gesture.moved&&gesture.index!==undefined){stop();commit(gesture.index);}else animate();}}
         onPointerCancel={() => {drag.current = null; stop(); commit(Math.round(position.current));}}>
@@ -124,7 +126,7 @@ export function WheelCarousel({items, photoAspect = '16/9', initialIndex = 0, au
             className={'ds-wheel-option' + (index === selected ? ' is-selected' : '')}
             style={{opacity: visible ? Math.max(.12, Math.cos(Math.min(Math.abs(offset) / 4, 1) * Math.PI / 2)) : 0,
               visibility: visible ? 'visible' : 'hidden', transform: `translate(${-270 * (1 - Math.cos(rad))}px, ${270 * Math.sin(rad)}px) translateY(-50%) rotate(${angle}deg) scale(${1 - Math.min(Math.abs(offset) * .04, .3)})`}}
-            onClick={() => {if (drag.current?.moved) return; stop(); commit(index); wheel.current?.focus({preventScroll: true});}}>
+            onClick={() => {if (document.documentElement.classList.contains('tv-mode')) return; if (drag.current?.moved) return; stop(); commit(index); wheel.current?.focus({preventScroll: true});}}>
             <small>{String(item.number).padStart(2, '0')}</small><span>{item.label}</span>
           </div>;
         })}
