@@ -54,6 +54,14 @@
   },
   "rewrites": [
     {
+      "source": "/series/:series/",
+      "has": [
+        { "type": "query", "key": "season" },
+        { "type": "query", "key": "episode" }
+      ],
+      "destination": "/api/legacy?kind=movie&series=:series"
+    },
+    {
       "source": "/watch_movie.html",
       "has": [
         {

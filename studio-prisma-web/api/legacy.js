@@ -4,7 +4,8 @@ export function legacyRedirect(request,manifest=routes){
  const query=new URL(request.url).searchParams,kind=query.get('kind');
  const group=kind==='movie'?manifest.movies:kind==='video'?manifest.videos:kind==='article'?manifest.articles:null;
  const key=query.get(kind==='article'?'slug':'id')||'';
- const item=group&&Object.hasOwn(group,key)?group[key]:null;
+ const seriesPath=kind==='movie'&&query.get('series')?'/series/'+query.get('series')+'/':null;
+ const item=seriesPath?Object.values(manifest.movies||{}).find(row=>row.path===seriesPath):group&&Object.hasOwn(group,key)?group[key]:null;
  if(!item)return new Response('Content not found',{status:404,headers:{'X-Robots-Tag':'noindex, nofollow'}});
  let destination=item.path;
  const season=query.get('season'),episode=query.get('episode');
