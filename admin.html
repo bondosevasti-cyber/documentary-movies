@@ -754,7 +754,7 @@
             <div class="movies-page-intro">
                 <p class="eyebrow">მთავარი გვერდი</p>
                 <h1>TOP 10</h1>
-                <p>აირჩიე ფილმი ან სერიალი თითოეული პოზიციისთვის. არჩევანი ავტომატურად ინახება.</p>
+                <p>ფილმებსა და სერიალებს დამოუკიდებელი TOP 10 აქვთ. თითოეულ სიაში არჩევანი ავტომატურად ინახება.</p>
             </div>
             <section class="movie-list-container">
                 <div class="rank-heading"><h2>პოზიციები</h2><span class="rank-count" id="top10-count"></span></div>
@@ -1383,12 +1383,17 @@
             return Number.isInteger(rank) && rank >= 1 && rank <= rankLimit ? rank : null;
         };
 
-        function renderTop10Manager(focusPosition) {
+        function renderTop10Manager(focusPosition, focusType) {
             const container = document.getElementById('top10-manager-list');
             container.replaceChildren();
-            const ranked = new Map(allMovies.filter(movie => moviePosition(movie)).map(movie => [moviePosition(movie), movie]));
-            document.getElementById('top10-count').textContent = ranked.size + ' / ' + rankLimit + ' შევსებული';
-
+            document.getElementById('top10-count').textContent = allMovies.filter(movie => moviePosition(movie)).length + ' / 20 შევსებული';
+            for (const contentType of ['movie', 'series']) {
+              const movies = allMovies.filter(movie => (movie.content_type === 'series' ? 'series' : 'movie') === contentType);
+              const ranked = new Map(movies.filter(movie => moviePosition(movie)).map(movie => [moviePosition(movie), movie]));
+              const heading = document.createElement('h3');
+              heading.style.gridColumn = '1 / -1';
+              heading.textContent = (contentType === 'series' ? 'TOP 10 სერიალები' : 'TOP 10 ფილმები') + ' · ' + ranked.size + ' / 10';
+              container.append(heading);
             for (let position = 1; position <= rankLimit; position++) {
                 const row = document.createElement('label');
                 row.className = 'rank-slot';
@@ -1396,23 +1401,24 @@
                 number.className = 'rank-number-label';
                 number.textContent = '#' + position;
                 const select = document.createElement('select');
-                select.setAttribute('aria-label', 'TOP 10 — პოზიცია ' + position);
+                select.setAttribute('aria-label', (contentType === 'series' ? 'TOP 10 სერიალები' : 'TOP 10 ფილმები') + ' — პოზიცია ' + position);
                 select.disabled = rankSaving;
                 select.add(new Option('ცარიელია', ''));
-                for (const movie of allMovies) {
+                for (const movie of movies) {
                     const rank = moviePosition(movie);
                     const title = movie.title || 'უსათაურო';
                     select.add(new Option(rank && rank !== position ? title + ' · #' + rank : title, movie.id));
                 }
                 select.value = ranked.get(position)?.id || '';
-                select.onchange = () => updateRank(position, select.value);
+                select.onchange = () => updateRank(position, select.value, contentType);
                 row.append(number, select);
                 container.append(row);
-                if (position === focusPosition && !rankSaving) select.focus();
+                if (position === focusPosition && contentType === focusType && !rankSaving) select.focus();
+            }
             }
         }
 
-        async function updateRank(position, movieId) {
+        async function updateRank(position, movieId, contentType) {
             if (rankSaving) return;
             rankSaving = true;
             const status = document.getElementById('top10-status');
@@ -1420,22 +1426,23 @@
             status.dataset.state = '';
             status.textContent = 'ინახება…';
             try {
-                const { error } = await _supabase.rpc('set_movie_top10_position', {
+                const { error } = await _supabase.rpc('set_catalog_top10_position', {
+                    p_content_type: contentType,
                     p_position: position,
                     p_movie_id: movieId || null,
                 });
                 if (error) throw error;
                 if (!await loadMovies({ keepRankStatus: true })) throw new Error('პოზიცია შენახულია, მაგრამ სია ვერ განახლდა. განყოფილება ხელახლა გახსენი.');
                 status.dataset.state = 'success';
-                status.textContent = 'პოზიცია #' + position + ' შენახულია.';
+                status.textContent = (contentType === 'series' ? 'სერიალები' : 'ფილმები') + ': პოზიცია #' + position + ' შენახულია.';
             } catch (error) {
                 status.dataset.state = 'error';
                 status.textContent = error.code === 'PGRST202'
-                    ? 'TOP 10-ის გასააქტიურებლად Supabase SQL Editor-ში გაუშვი top10_upgrade.sql.'
+                    ? 'TOP 10-ის შენახვა ჯერ მიუწვდომელია. საჭიროა ცალკეული რეიტინგების მიგრაციის დაყენება.'
                     : 'შეცდომა: ' + error.message;
             } finally {
                 rankSaving = false;
-                renderTop10Manager(document.getElementById('section-top10').classList.contains('active') ? position : undefined);
+                renderTop10Manager(document.getElementById('section-top10').classList.contains('active') ? position : undefined, contentType);
             }
         }
 

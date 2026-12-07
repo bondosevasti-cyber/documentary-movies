@@ -15,7 +15,7 @@ export function TopRankRail({ title, items, eyebrow = 'დღეს ტრენ
   if (!items.length) return null;
   return (
     <MediaRail title={title} eyebrow={eyebrow} onSeeAll={onSeeAll} ranked>
-      {items.map((item, index) => <RankCard key={item.id} item={item} rank={index + 1} onOpen={onOpen} />)}
+      {items.map((item, index) => <RankCard key={item.id} item={item} rank={item.topPosition ?? index + 1} onOpen={onOpen} />)}
     </MediaRail>
   );
 }
