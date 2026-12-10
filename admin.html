@@ -473,6 +473,7 @@
             <button type="button" class="nav-item active" id="nav-movies" onclick="switchSection('movies')"><span class="nav-icon" aria-hidden="true">＋</span> დამატება</button>
             <button type="button" class="nav-item" id="nav-library" onclick="switchSection('library')"><span class="nav-icon" aria-hidden="true">▦</span> კატალოგი</button>
             <button type="button" class="nav-item" id="nav-top10" onclick="switchSection('top10')"><span class="nav-icon" aria-hidden="true">★</span> TOP 10</button>
+            <button type="button" class="nav-item" id="nav-documents" onclick="switchSection('documents')"><span class="nav-icon" aria-hidden="true">▥</span> დოკუმენტები</button>
             <a href="admin_articles.html" class="nav-item"><span class="nav-icon" aria-hidden="true">▤</span> სტატიები</a>
             <button type="button" class="nav-item" id="nav-videos" onclick="switchSection('videos')"><span class="nav-icon" aria-hidden="true">▶</span> ვიდეოები</button>
             <button type="button" class="nav-item" id="nav-push" onclick="switchSection('push')"><span class="nav-icon" aria-hidden="true">♢</span> შეტყობინებები</button>
@@ -761,6 +762,60 @@
                 <p class="field-help">სხვა პოზიციაზე მყოფი ჩანაწერის არჩევისას მისი ძველი ადგილი გათავისუფლდება. პოზიციის გასათავისუფლებლად აირჩიე „ცარიელია“.</p>
                 <p id="top10-status" class="admin-status" role="status"></p>
                 <div id="top10-manager-list" class="rank-manager"></div>
+            </section>
+        </main>
+
+        <!-- DOCUMENTS (PDF) SECTION -->
+        <main id="section-documents" class="admin-section admin-collection">
+            <div class="movies-page-intro">
+                <p class="eyebrow">PDF ბიბლიოთეკა</p>
+                <h1>დოკუმენტები</h1>
+                <p>ატვირთე PDF და ის მაშინვე გამოჩნდება საიტის „დოკუმენტები“ გვერდზე. ფაილი ინახება საცავში, ჩანაწერი — ბაზაში.</p>
+            </div>
+            <div class="admin-form-container">
+                <div class="form-card-heading">
+                    <div><span class="eyebrow">ახალი დოკუმენტი</span><h2 id="document-form-title">PDF-ის ატვირთვა</h2></div>
+                    <span class="draft-status" id="document-editor-state">ახალი</span>
+                </div>
+                <form id="document-form">
+                    <input type="hidden" name="document_id" id="document-id">
+                    <div class="form-group">
+                        <label for="document-file">PDF ფაილი</label>
+                        <input type="file" id="document-file" name="file" accept="application/pdf,.pdf">
+                        <p class="field-help" id="document-file-help">მაქსიმუმ 30 MB. რედაქტირებისას ახალი ფაილის არჩევა არასავალდებულოა.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="document-title">სათაური</label>
+                        <input type="text" id="document-title" name="title" maxlength="200" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="document-category">კატეგორია (არჩევითი)</label>
+                        <input type="text" id="document-category" name="category" placeholder="მაგ: ფილოსოფია">
+                    </div>
+                    <div class="form-group">
+                        <label for="document-description">აღწერა (არჩევითი)</label>
+                        <textarea id="document-description" name="description" rows="4"></textarea>
+                    </div>
+                    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="form-group"><label for="document-pages">გვერდების რაოდენობა</label><input type="number" id="document-pages" name="page_count" min="1" step="1"></div>
+                        <div class="form-group"><label for="document-order">რიგითობა</label><input type="number" id="document-order" name="sort_order" step="1" value="0"></div>
+                    </div>
+                    <label class="checkbox-item" style="margin: -2px 0 20px;">
+                        <input type="checkbox" id="document-published" name="published" checked>
+                        საიტზე გამოქვეყნებული
+                    </label>
+                    <p class="admin-status" id="document-form-status" role="status"></p>
+                    <button type="submit" class="btn-edit" id="document-submit" style="width:100%;">ატვირთვა</button>
+                    <button type="button" class="btn-cancel" id="document-cancel" onclick="resetDocumentForm()" style="display:none;width:100%;margin-top:8px;">გაუქმება</button>
+                </form>
+            </div>
+            <section class="movie-list-container">
+                <div class="rank-heading"><h2>ბიბლიოთეკა</h2><span class="rank-count" id="documents-count"></span></div>
+                <p class="admin-status" id="documents-status" role="status"></p>
+                <table class="movie-table">
+                    <thead><tr><th scope="col">დოკუმენტი</th><th scope="col">სტატუსი</th><th scope="col">მოქმედება</th></tr></thead>
+                    <tbody id="documents-tbody"></tbody>
+                </table>
             </section>
         </main>
 
@@ -1071,7 +1126,7 @@
             }
         };
 
-        const adminSections = ['movies', 'library', 'top10', 'videos', 'push', 'settings'];
+        const adminSections = ['movies', 'library', 'top10', 'documents', 'videos', 'push', 'settings'];
 
         function switchSection(section) {
             if (!adminSections.includes(section)) section = 'movies';
@@ -1094,6 +1149,7 @@
             }
 
             if (section === 'library' || section === 'top10') loadMovies();
+            else if (section === 'documents') loadDocuments();
             else if (section === 'videos') loadVideos();
             else if (section === 'push') loadPushSubscribers();
             else if (section === 'settings') loadSiteSettings();
@@ -2467,6 +2523,231 @@
                 btn.innerText = isVideoEditing ? 'განახლება' : 'ვიდეოს შენახვა';
             }
         };
+        /* ------------------------------ Documents (PDF) ------------------------------ */
+        const DOCUMENT_BUCKET = 'documents';
+        const DOCUMENT_MAX_BYTES = 30 * 1024 * 1024;
+        let documentsCache = [];
+        let editingDocumentId = null;
+
+        const DOCUMENT_MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+
+        function formatDocumentDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return date.getDate() + ' ' + DOCUMENT_MONTHS[date.getMonth()] + ' ' + date.getFullYear();
+        }
+
+        function formatDocumentSize(bytes) {
+            if (!bytes) return '';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+            return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        }
+
+        async function loadDocuments() {
+            const status = document.getElementById('documents-status');
+            status.style.color = '';
+            status.innerText = 'იტვირთება...';
+            const { data, error } = await _supabase
+                .from('documents')
+                .select('*')
+                .order('sort_order', { ascending: true })
+                .order('created_at', { ascending: false });
+            if (error) {
+                status.style.color = '#f44336';
+                status.innerText = 'შეცდომა: ' + error.message;
+                return;
+            }
+            documentsCache = data || [];
+            renderDocuments();
+            status.innerText = '';
+        }
+
+        function renderDocuments() {
+            const tbody = document.getElementById('documents-tbody');
+            document.getElementById('documents-count').innerText = documentsCache.length ? documentsCache.length + ' დოკუმენტი' : '';
+            tbody.replaceChildren();
+            if (!documentsCache.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 3;
+                cell.textContent = 'დოკუმენტები ჯერ არ არის დამატებული.';
+                row.appendChild(cell);
+                tbody.appendChild(row);
+                return;
+            }
+            documentsCache.forEach(doc => {
+                const row = document.createElement('tr');
+
+                const info = document.createElement('td');
+                const title = document.createElement('strong');
+                title.textContent = doc.title;
+                const meta = document.createElement('div');
+                meta.className = 'field-help';
+                meta.textContent = [
+                    formatDocumentSize(doc.file_size),
+                    doc.page_count ? doc.page_count + ' გვერდი' : '',
+                    formatDocumentDate(doc.created_at)
+                ].filter(Boolean).join(' · ');
+                info.append(title, meta);
+
+                const state = document.createElement('td');
+                state.textContent = doc.published ? 'გამოქვეყნებული' : 'დრაფტი';
+
+                const actions = document.createElement('td');
+                actions.className = 'admin-filters';
+                const view = document.createElement('a');
+                view.className = 'btn-edit';
+                view.href = doc.file_url;
+                view.target = '_blank';
+                view.rel = 'noopener';
+                view.textContent = 'ნახვა';
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'btn-edit';
+                edit.textContent = 'რედაქტირება';
+                edit.addEventListener('click', () => editDocument(doc.id));
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'btn-cancel';
+                remove.textContent = 'წაშლა';
+                remove.addEventListener('click', () => deleteDocument(doc.id));
+                actions.append(view, edit, remove);
+
+                row.append(info, state, actions);
+                tbody.appendChild(row);
+            });
+        }
+
+        function editDocument(id) {
+            const doc = documentsCache.find(item => item.id === id);
+            if (!doc) return;
+            editingDocumentId = id;
+            document.getElementById('document-id').value = id;
+            document.getElementById('document-title').value = doc.title || '';
+            document.getElementById('document-category').value = doc.category || '';
+            document.getElementById('document-description').value = doc.description || '';
+            document.getElementById('document-pages').value = doc.page_count || '';
+            document.getElementById('document-order').value = doc.sort_order || 0;
+            document.getElementById('document-published').checked = Boolean(doc.published);
+            document.getElementById('document-file').value = '';
+            document.getElementById('document-form-title').innerText = 'დოკუმენტის განახლება';
+            document.getElementById('document-editor-state').innerText = 'რედაქტირება';
+            document.getElementById('document-submit').innerText = 'განახლება';
+            document.getElementById('document-cancel').style.display = 'block';
+            document.getElementById('document-form-status').innerText = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetDocumentForm() {
+            document.getElementById('document-form').reset();
+            document.getElementById('document-id').value = '';
+            document.getElementById('document-published').checked = true;
+            document.getElementById('document-order').value = 0;
+            editingDocumentId = null;
+            document.getElementById('document-form-title').innerText = 'PDF-ის ატვირთვა';
+            document.getElementById('document-editor-state').innerText = 'ახალი';
+            document.getElementById('document-submit').innerText = 'ატვირთვა';
+            document.getElementById('document-cancel').style.display = 'none';
+            document.getElementById('document-form-status').innerText = '';
+        }
+
+        async function deleteDocument(id) {
+            const doc = documentsCache.find(item => item.id === id);
+            if (!doc) return;
+            if (!confirm('დარწმუნებული ხარ, რომ გსურს „' + doc.title + '“-ის წაშლა?')) return;
+            const { error } = await _supabase.from('documents').delete().eq('id', id);
+            if (error) {
+                alert('შეცდომა: ' + error.message);
+                return;
+            }
+            if (doc.file_path) await _supabase.storage.from(DOCUMENT_BUCKET).remove([doc.file_path]);
+            if (editingDocumentId === id) resetDocumentForm();
+            loadDocuments();
+        }
+
+        document.getElementById('document-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const submit = document.getElementById('document-submit');
+            const status = document.getElementById('document-form-status');
+            const fileInput = document.getElementById('document-file');
+            const file = fileInput.files && fileInput.files[0];
+            status.style.color = '';
+
+            if (!editingDocumentId && !file) {
+                status.style.color = '#f44336';
+                status.innerText = 'აირჩიე PDF ფაილი.';
+                return;
+            }
+            if (file) {
+                const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+                if (!isPdf) {
+                    status.style.color = '#f44336';
+                    status.innerText = 'მხოლოდ PDF ფაილის ატვირთვა შეიძლება.';
+                    return;
+                }
+                if (file.size > DOCUMENT_MAX_BYTES) {
+                    status.style.color = '#f44336';
+                    status.innerText = 'ფაილი 30 MB-ზე დიდია.';
+                    return;
+                }
+            }
+
+            submit.disabled = true;
+            submit.innerText = 'ინახება...';
+            try {
+                let uploaded = null;
+                if (file) {
+                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+                    const path = Date.now() + '_' + safeName;
+                    const { error } = await _supabase.storage.from(DOCUMENT_BUCKET).upload(path, file, { contentType: 'application/pdf', upsert: false });
+                    if (error) throw error;
+                    uploaded = {
+                        file_path: path,
+                        file_url: _supabase.storage.from(DOCUMENT_BUCKET).getPublicUrl(path).data.publicUrl,
+                        file_name: file.name,
+                        file_size: file.size
+                    };
+                }
+
+                const pages = document.getElementById('document-pages').value;
+                const order = document.getElementById('document-order').value;
+                const payload = {
+                    title: document.getElementById('document-title').value.trim(),
+                    category: document.getElementById('document-category').value.trim() || null,
+                    description: document.getElementById('document-description').value.trim() || null,
+                    page_count: pages ? Number(pages) : null,
+                    sort_order: order ? Number(order) : 0,
+                    published: document.getElementById('document-published').checked
+                };
+                if (uploaded) Object.assign(payload, uploaded);
+
+                let result;
+                if (editingDocumentId) {
+                    result = await _supabase.from('documents').update(payload).eq('id', editingDocumentId);
+                } else {
+                    result = await _supabase.from('documents').insert([payload]);
+                }
+                if (result.error) throw result.error;
+
+                if (uploaded && editingDocumentId) {
+                    const previous = documentsCache.find(item => item.id === editingDocumentId);
+                    if (previous && previous.file_path && previous.file_path !== uploaded.file_path) {
+                        await _supabase.storage.from(DOCUMENT_BUCKET).remove([previous.file_path]);
+                    }
+                }
+
+                resetDocumentForm();
+                await loadDocuments();
+                status.innerText = 'შენახულია.';
+            } catch (err) {
+                status.style.color = '#f44336';
+                status.innerText = 'შეცდომა: ' + err.message;
+            } finally {
+                submit.disabled = false;
+                submit.innerText = editingDocumentId ? 'განახლება' : 'ატვირთვა';
+            }
+        });
     </script>
 
 </body>

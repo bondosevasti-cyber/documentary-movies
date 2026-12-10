@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>დოკუმენტები (PDF) - DocStream</title>
+    <meta name="description" content="DocStream-ის PDF ბიბლიოთეკა: წიგნები და კვლევები უფასოდ, ბრაუზერშივე წასაკითხად.">
+    <link rel="canonical" href="https://www.docstream.live/documents.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DocStream">
+    <meta property="og:title" content="დოკუმენტები (PDF) - DocStream">
+    <meta property="og:description" content="DocStream-ის PDF ბიბლიოთეკა: წიგნები და კვლევები ფართოდ, ბრაუზერშივე წასაკითხად.">
+    <meta property="og:url" content="https://www.docstream.live/documents.html">
+    <meta property="og:image" content="https://www.docstream.live/images/og/docstream-og-1200x630.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#07080b">
+    <link rel="icon" type="image/svg+xml" href="/images/logo/docstream-mark.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root { color-scheme: dark; }
+        body { background: #07080b; color: #e9ebf3; font-family: 'Noto Sans Georgian', 'Open Sans', sans-serif; }
+        header { position: sticky; top: 0; z-index: 30; background: rgba(7, 8, 11, .88); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255, 255, 255, .07); }
+        .docs-hero { padding: 130px 24px 40px; text-align: center; background: radial-gradient(60% 60% at 50% 0%, rgba(227, 27, 35, .16), transparent 70%); }
+        .docs-hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 5vw, 48px); margin: 0 0 10px; }
+        .docs-hero p { color: #9aa0ad; font-size: 17px; margin: 0; }
+        .docs-shell { max-width: 1280px; margin: 0 auto; padding: 10px 24px 80px; }
+        .docs-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 26px 0 22px; }
+        .docs-count { color: #9aa0ad; font-size: 14px; }
+        .docs-search { flex: 1 1 260px; max-width: 380px; }
+        .docs-search input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: #101218; color: #e9ebf3; font-size: 15px; font-family: inherit; }
+        .docs-search input:focus { outline: 2px solid rgba(227, 27, 35, .6); outline-offset: 1px; }
+        .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-content: start; min-height: 260px; }
+        .doc-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 16px; background: #101218; border: 1px solid rgba(255, 255, 255, .08); transition: border-color .2s ease, transform .2s ease; }
+        .doc-card:hover { border-color: rgba(227, 27, 35, .55); transform: translateY(-3px); }
+        .doc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .doc-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .1em; font-weight: 700; color: #ff686d; text-transform: uppercase; }
+        .doc-category { font-size: 12px; color: #9aa0ad; }
+        .doc-title { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 600; }
+        .doc-desc { margin: 0; color: #a5abb7; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .doc-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #7d8391; font-size: 12px; margin-top: auto; }
+        .doc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .doc-actions a { flex: 1 1 120px; text-align: center; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .doc-read { background: #e9ebf3; color: #111319; }
+        .doc-read:hover { background: #fff; }
+        .doc-download { border: 1px solid rgba(255, 255, 255, .16); color: #e9ebf3; }
+        .doc-download:hover { border-color: rgba(255, 255, 255, .35); }
+        .docs-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #9aa0ad; }
+        @media (max-width: 700px) { .docs-hero { padding-top: 110px; } .docs-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="/" class="logo"><span class="prisma-wordmark">DOC<strong>STREAM</strong></span></a>
+        <div class="hamburger" id="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav id="navbar">
+            <a href="/">ფილმები</a>
+            <a href="/?section=Videos">ვიდეოები</a>
+            <a href="/?section=Articles">სტატიები</a>
+            <a href="/documents.html" class="active" aria-current="page">დოკუმენტები</a>
+        </nav>
+    </header>
+
+    <div class="docs-hero">
+        <h1>დოკუმენტები</h1>
+        <p>PDF ბიბლიოთეკა — წიგნები და კვლევები, ბრაუზერშივე წასაკითხად</p>
+    </div>
+
+    <div class="docs-shell">
+        <div class="docs-toolbar">
+            <span class="docs-count" id="documents-count" role="status"></span>
+            <div class="docs-search">
+                <label for="documents-search" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ძებნა</label>
+                <input id="documents-search" type="search" placeholder="ძებნა სათაურით…" autocomplete="off">
+            </div>
+        </div>
+        <div class="docs-grid" id="documents-container">
+            <div class="docs-state">იტვირთება…</div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <a href="/" class="logo"><span class="prisma-wordmark">DOC<strong>STREAM</strong></span></a>
+                <p class="footer-disclaimer">PDF ფაილები ინახება DocStream-ის საცავში და ღიად იკითხება.</p>
+            </div>
+            <div class="footer-section">
+                <h4>დახმარება</h4>
+                <ul class="footer-links">
+                    <li><a href="/privacy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                    <li><a href="/terms.html">სარგებლობის წესები</a></li>
+                    <li><a href="/about.html">ჩვენ შესახებ</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/supabase-config.js"></script>
+    <script>
+        const container = document.getElementById('documents-container');
+        const countLabel = document.getElementById('documents-count');
+        const searchInput = document.getElementById('documents-search');
+        let documents = [];
+
+        function formatSize(bytes) {
+            if (!bytes) return '';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+            return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        }
+
+        const KA_MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+
+        function formatDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return KA_MONTHS[date.getMonth()] + ' ' + date.getFullYear();
+        }
+
+        function card(doc) {
+            const article = document.createElement('article');
+            article.className = 'doc-card';
+
+            const top = document.createElement('div');
+            top.className = 'doc-top';
+            const badge = document.createElement('span');
+            badge.className = 'doc-badge';
+            badge.textContent = 'PDF';
+            const category = document.createElement('span');
+            category.className = 'doc-category';
+            category.textContent = doc.category || '';
+            top.append(badge, category);
+
+            const title = document.createElement('h2');
+            title.className = 'doc-title';
+            title.textContent = doc.title || 'უსათაურო დოკუმენტი';
+
+            article.append(top, title);
+
+            if (doc.description) {
+                const desc = document.createElement('p');
+                desc.className = 'doc-desc';
+                desc.textContent = doc.description;
+                article.appendChild(desc);
+            }
+
+            const meta = document.createElement('div');
+            meta.className = 'doc-meta';
+            const bits = [];
+            if (doc.page_count) bits.push(doc.page_count + ' გვერდი');
+            if (doc.file_size) bits.push(formatSize(doc.file_size));
+            const date = formatDate(doc.created_at);
+            if (date) bits.push(date);
+            bits.forEach(text => {
+                const span = document.createElement('span');
+                span.textContent = text;
+                meta.appendChild(span);
+            });
+            if (bits.length) article.appendChild(meta);
+
+            const actions = document.createElement('div');
+            actions.className = 'doc-actions';
+            const read = document.createElement('a');
+            read.className = 'doc-read';
+            read.href = doc.file_url;
+            read.target = '_blank';
+            read.rel = 'noopener';
+            read.textContent = 'PDF-ის ნახვა';
+            const download = document.createElement('a');
+            download.className = 'doc-download';
+            download.href = doc.file_url;
+            download.download = doc.file_name || '';
+            download.textContent = 'ჩამოტვირთვა';
+            actions.append(read, download);
+            article.appendChild(actions);
+
+            return article;
+        }
+
+        function render() {
+            const query = searchInput.value.trim().toLowerCase();
+            const visible = documents.filter(doc => {
+                if (!query) return true;
+                return `${doc.title || ''} ${doc.description || ''} ${doc.category || ''}`.toLowerCase().includes(query);
+            });
+            container.replaceChildren();
+            countLabel.textContent = `${visible.length} დოკუმენტი`;
+            if (!visible.length) {
+                const empty = document.createElement('p');
+                empty.className = 'docs-state';
+                empty.textContent = documents.length ? 'ვერ მოიძებნა.' : 'დოკუმენტები ჯერ არ არის დამატებული.';
+                container.appendChild(empty);
+                return;
+            }
+            visible.forEach(doc => container.appendChild(card(doc)));
+        }
+
+        async function loadDocuments() {
+            try {
+                const { data, error } = await _supabase
+                    .from('documents')
+                    .select('*')
+                    .eq('published', true)
+                    .order('sort_order', { ascending: true })
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                documents = data || [];
+                render();
+            } catch (err) {
+                console.error('Documents load error:', err.message);
+                container.replaceChildren();
+                const state = document.createElement('p');
+                state.className = 'docs-state';
+                state.textContent = 'დოკუმენტების ჩატვირთვა ვერ მოხერხდა. სცადე გვერდის განახლება.';
+                container.appendChild(state);
+            }
+        }
+
+        searchInput.addEventListener('input', render);
+
+        const hamburger = document.getElementById('hamburger-menu');
+        const navbar = document.getElementById('navbar');
+        hamburger.onclick = () => {
+            hamburger.classList.toggle('active');
+            navbar.classList.toggle('active');
+            document.body.style.overflow = navbar.classList.contains('active') ? 'hidden' : 'auto';
+        };
+
+        loadDocuments();
+        if (typeof applySiteSettings === 'function') applySiteSettings();
+    </script>
+
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5cde59b674a44d51ae71192e79c6dac6"}'></script>
+    <script src="/tv.js?v=16"></script>
+</body>
+
+</html>

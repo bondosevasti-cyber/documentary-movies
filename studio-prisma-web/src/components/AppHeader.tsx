@@ -33,6 +33,9 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
           <button type="button" onClick={() => onSelect('Discover')} aria-current={active === 'Discover' ? 'page' : undefined}>
             <span>აღმოაჩინე</span><ChevronDown size={13} />
           </button>
+          <button type="button" onClick={() => { window.location.href = '/documents.html'; }}>
+            <FileText size={14} /><span>დოკუმენტები</span>
+          </button>
         </nav>
         <div className="nav-tools">
           <button type="button" aria-label="ძებნა" onClick={onSearch}><Search size={17} /></button>
@@ -55,6 +58,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
           <button type="button" key={id} onClick={() => onSelect(id)} aria-label={label} aria-current={active === id ? 'page' : undefined}><Icon size={17} /></button>
         ))}
         <button type="button" onClick={onSearch} aria-label="ძებნა"><Search size={17} /></button>
+        <button type="button" onClick={() => { window.location.href = '/documents.html'; }} aria-label="დოკუმენტები"><FileText size={17} /></button>
         <button type="button" onClick={() => onSelect('Discover')} aria-label="აღმოაჩინე" aria-current={active === 'Discover' ? 'page' : undefined}><Compass size={17} /></button>
       </nav>
     </>

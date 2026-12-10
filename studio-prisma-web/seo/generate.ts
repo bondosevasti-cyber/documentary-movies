@@ -823,6 +823,7 @@ function headerHtml(): string {
     <a href="/series/"><i data-lucide="tv"></i><span>სერიალები</span></a>
     <a href="/?section=Videos"><i data-lucide="video"></i><span>ვიდეოები</span></a>
     <a href="/?section=Articles"><i data-lucide="file-text"></i><span>სტატიები</span></a>
+    <a href="/documents.html"><i data-lucide="file-text"></i><span>დოკუმენტები</span></a>
   </nav>
 </header>
 <nav class="os-mobile-nav" aria-label="მობილური ნავიგაცია">
@@ -831,6 +832,7 @@ function headerHtml(): string {
   <a href="/series/" aria-label="სერიალები"><i data-lucide="tv"></i></a>
   <a href="/?section=Videos" aria-label="ვიდეოები"><i data-lucide="video"></i></a>
   <a href="/?section=Articles" aria-label="სტატიები"><i data-lucide="file-text"></i></a>
+  <a href="/documents.html" aria-label="დოკუმენტები"><i data-lucide="file-text"></i></a>
 </nav>`;
 }
 
@@ -840,6 +842,7 @@ function footerHtml(): string {
   <nav aria-label="საინფორმაციო ბმულები">
     <a href="/films/">ფილმები</a>
     <a href="/series/">სერიალები</a>
+    <a href="/documents.html">დოკუმენტები</a>
     <a href="/about.html">ჩვენ შესახებ</a>
     <a href="/privacy.html">კონფიდენციალურობა</a>
     <a href="/terms.html">წესები</a>
