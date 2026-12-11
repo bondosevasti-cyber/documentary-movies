@@ -11,9 +11,10 @@
     "lint": "tsc --noEmit",
     "seo:verify": "node seo/verify.mjs && node seo/validate-schema.mjs",
     "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live",
-    "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs && node seo/test-indexnow.mjs && node seo/test-video-seo.mjs",
-    "seo:test:fixtures": "node seo/test-automation.mjs",
-    "publishing:test:hmac": "sh seo/fixtures/hmac-run.sh"
+    "seo:test": "node seo/test-automation.mjs && node seo/test-publishing-coverage.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs && node seo/test-indexnow.mjs && node seo/test-video-seo.mjs && node seo/test-catalog-status.mjs && node seo/test-social.mjs && node seo/test-top10-db.mjs",
+    "seo:test:fixtures": "node seo/test-automation.mjs && node seo/test-publishing-coverage.mjs",
+    "publishing:test:hmac": "sh seo/fixtures/hmac-run.sh",
+    "test": "npm run build && npm run seo:verify && npm run seo:test"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

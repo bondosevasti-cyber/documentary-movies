@@ -605,6 +605,7 @@ interface ShortVideo {
   views: number;
   publishedAt: string;
   createdAt: string;
+  updatedAt: string;
   noindex: boolean;
 }
 
@@ -689,6 +690,7 @@ function buildVideos(rows: Row[], lock: Record<string, string>): ShortVideo[] {
         views: Number(row.views) > 0 ? Number(row.views) : 0,
         publishedAt: publicationDate(row) || providerMeta(rumbleEmbed(row.rumble_link || row.video_url)).publishedAt,
         createdAt: isoDate(row.created_at),
+        updatedAt: isoDate(row.updated_at),
         noindex: bool(row.seo_noindex),
       };
     });
@@ -1602,6 +1604,14 @@ function imageBlock(image: SitemapImage): string {
     </image:image>`;
 }
 
+/**
+ * Newest date we can prove for a row. movies and short_videos have no
+ * updated_at column, so created_at is the honest lower bound.
+ */
+function pageStamp(row: Row): string {
+  return isoDate(row.updated_at) || isoDate((row as Row & { published_at?: unknown }).published_at) || isoDate(row.created_at);
+}
+
 function sitemapEntries(media: Media[], videos: ShortVideo[], articles: Article[], staticPages: string[]) {
   const rows: string[] = [];
   for (const page of staticPages) {
@@ -1611,23 +1621,34 @@ function sitemapEntries(media: Media[], videos: ShortVideo[], articles: Article[
     if (item.noindex) continue;
     const images = Array.from(new Set([item.image, item.backdrop].filter(Boolean)))
       .map((loc, index) => ({ loc, title: index === 0 ? `${item.titleKa} — პოსტერი` : `${item.titleKa} — გარეკანი`, caption: item.imageCaption }));
+    // Films and series store created_at but no updated_at, so the page birth
+    // date is the newest change date we can prove. Never the build time.
+    const changed = pageStamp(item.row);
     rows.push(`  <url>
-    <loc>${xmlEsc(item.url)}</loc>${isoDate(item.row.updated_at) ? `\n    <lastmod>${dateOnly(item.row.updated_at)}</lastmod>` : ''}
+    <loc>${xmlEsc(item.url)}</loc>${changed ? `\n    <lastmod>${dateOnly(changed)}</lastmod>` : ''}
 ${images.map(imageBlock).join('\n')}
   </url>`);
-    for (const number of new Set(item.episodes.filter(ep => ep.indexable && !item.noindex).map(ep => ep.season))) rows.push(`  <url><loc>${xmlEsc(item.url + `season-${number}/`)}</loc></url>`);
+    for (const number of new Set(item.episodes.filter(ep => ep.indexable && !item.noindex).map(ep => ep.season))) {
+      // The season changes when any of its published episodes changes.
+      const stamps = item.episodes.filter(ep => ep.season === number && ep.indexable).map(ep => ep.updatedAt || ep.publishedAt).filter(Boolean).sort();
+      const changed = stamps.length ? stamps[stamps.length - 1] : pageStamp(item.row);
+      rows.push(`  <url>\n    <loc>${xmlEsc(item.url + `season-${number}/`)}</loc>${changed ? `\n    <lastmod>${dateOnly(changed)}</lastmod>` : ''}\n  </url>`);
+    }
     for (const episode of item.episodes) {
       if (!episode.indexable || item.noindex) continue;
+      const episodeChanged = episode.updatedAt || episode.publishedAt || pageStamp(item.row);
       rows.push(`  <url>
-    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>${episode.updatedAt ? `\n    <lastmod>${dateOnly(episode.updatedAt)}</lastmod>` : ''}
+    <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>${episodeChanged ? `\n    <lastmod>${dateOnly(episodeChanged)}</lastmod>` : ''}
 ${episode.image ? imageBlock({ loc: episode.image, title: episode.imageAlt, caption: `${item.titleKa} — სეზონი ${episode.season}, ეპიზოდი ${episode.number}` }) : ''}
   </url>`);
     }
   }
   for (const video of videos) {
     if (video.noindex) continue;
+    // A video is refreshed by its publication or edit date, never by build time.
+    const changed = video.updatedAt || video.publishedAt || video.createdAt;
     rows.push(`  <url>
-    <loc>${xmlEsc(video.url)}</loc>
+    <loc>${xmlEsc(video.url)}</loc>${changed ? `\n    <lastmod>${dateOnly(changed)}</lastmod>` : ''}
 ${imageBlock({ loc: video.image, title: video.imageAlt, caption: video.imageCaption })}
   </url>`);
   }
@@ -1857,7 +1878,7 @@ function llmsTxt(media: Media[], videos: ShortVideo[], articles: Article[]): str
 
 ${sample(films, 4)}
 ${sample(series, 3)}
-${sample(videos.slice(0, 3), 3)}
+${sample(videos.slice(0, 3).map(item => ({ url: item.url, titleKa: item.title })), 3)}
 
 ## How DocStream describes its dubbing
 

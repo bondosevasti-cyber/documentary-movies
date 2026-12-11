@@ -277,6 +277,15 @@ for (const loc of imageLocs) {
 }
 if (imageSitemap && !/<image:title>/.test(imageSitemap)) fail('image-sitemap.xml has no <image:title> values');
 
+// llms.txt must never ship a templating artifact to a language model.
+const llmsSource = readIfExists(path.join(dist, 'llms.txt'));
+if (llmsSource) {
+  if (/(^|[^a-z])undefined([^a-z]|$)/i.test(llmsSource)) fail('llms.txt contains "undefined"');
+  for (const link of llmsSource.matchAll(/\]\(([^)]+)\)/g)) {
+    if (!/^https:\/\/www\.docstream\.live(\/|$)/.test(link[1]) && !/^https:\/\//.test(link[1])) fail(`llms.txt has a non-absolute link: ${link[1]}`);
+  }
+}
+
 if (!urls.length) fail('sitemap.xml contains no <loc> entries');
 if (!videoUrls.length) warn('video-sitemap.xml contains no <loc> entries');
 
@@ -364,6 +373,23 @@ for (const file of walkHtml(dist)) {
   if (!iframes.length) fail(`${relative}: no embeddable player iframe in the initial HTML`);
   if (iframes.length > 1) fail(`${relative}: ${iframes.length} player iframes, expected one`);
   if (/<iframe\b(?![^>]*\btitle=)/.test(html)) fail(`${relative}: player iframe has no title attribute`);
+}
+
+// Domain-agnostic lastmod guard: a wrong or future date teaches crawlers to
+// distrust the whole sitemap.
+{
+  let stamped = 0;
+  for (const match of sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>([\s\S]{0,3000}?)<\/url>/g)) {
+    const lastmod = match[2].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    if (!lastmod) continue;
+    stamped += 1;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod) || Number.isNaN(Date.parse(lastmod))) fail(`sitemap: invalid lastmod ${lastmod} for ${match[1]}`);
+    else if (Date.parse(lastmod) > Date.now() + 24 * 3600 * 1000) fail(`sitemap: lastmod in the future for ${match[1]}`);
+  }
+  const contentUrls = urls.filter(url => /\/(film|series|video|article)\/.+/.test(new URL(url).pathname));
+  if (contentUrls.length && stamped < contentUrls.length) {
+    fail(`sitemap: only ${stamped} lastmod values for ${contentUrls.length} content URLs`);
+  }
 }
 
 // Every generated page should be reachable from the sitemap (no orphans).

@@ -865,3 +865,69 @@ Cloudflare-ის beacon-ს 127.0.0.1-დან CORS ბლოკავს. pro
 | `npm run seo:verify` | 0 — ახალი წესები: ≤1 სურათის preload, `fetchpriority="high"`, ფონტი არ ბლოკავს, LCP სურათი არ არის lazy, cache-ის წესები |
 | `seo/validate-schema.mjs` | 172 გვერდი, 867 კვანძი, 0 შეცდომა |
 | `npm run seo:test` | 0 |
+
+---
+
+# Phase 9 — ავტომატური SEO და რეგრესიის ტესტები
+
+- **ბრენჩი:** `audit/phase-1-baseline`; deploy არ გაკეთებულა; production კონტენტი არ შეცვლილა.
+- ყველა ტესტი მუშაობს იზოლირებულ fixture-ზე (`/tmp`, in-memory ან docker კონტეინერი).
+
+## 18.1 ერთი ბრძანება
+
+`npm test` = `build` → `seo:verify` → 9 იზოლირებული ტესტი.
+შედეგი: **0** (126 PASS ხაზი, 172 გვერდი, 67 ვიდეო URL).
+
+| ტესტი | რას ამტკიცებს | შედეგი |
+|---|---|---|
+| `seo:verify` + `validate-schema` | canonical, სათაური, აღწერა, `lang`, `h1`, alt, შიდა ბმულები, sitemap ↔ გვერდი, VideoObject | 0 |
+| `test-automation` | ახალი კონტენტი, რედაქტირება, unpublish, წაშლა, live marker | 0 |
+| `test-publishing-coverage` (ახალი) | ყველა კონტენტის ტიპი + დუბლიკატი + URL სტაბილურობა | 0 |
+| `test-rebuild` | HMAC, replay, cooldown, lease, Preview იზოლაცია | 0 |
+| `test-speed-insights` | privacy (DNT/GPC), sempling, bot | 0 |
+| `test-indexnow` | ხელმოწერა, URL ფილტრი, cooldown, ერთი მოთხოვნა | 0 |
+| `test-video-seo` | VideoObject/საჯარო HTML/კერძო გამორიცხვა | 0 |
+| `test-catalog-status` | 8 იზოლირებული admin შენახვა, ეპიზოდების შენარჩუნება | 0 |
+| `test-social` | OG/Twitter სურათები, 1200×630, SSRF დაცვა, legacy redirect | 0 |
+| `test-top10-db` | top-10 მიგრაცია, 16 კონკურენტი, უფლებები (PGlite) | 0 |
+| `publishing:test:hmac` (docker) | durable outbox, Vault, pg_net, RLS, scheduler | 0 |
+
+## 18.2 ახალი ტესტი — `seo/test-publishing-coverage.mjs`
+
+ამოწმებს, რომ ახალი ან შეცვლილი კონტენტი **ავტომატურად** იღებს ყველაფერს:
+
+- ფილმი, დოკუმენტური, ანიმაცია, სერიალი + 2 სეზონი/ეპიზოდი, მოკლე ვიდეო, სტატია.
+- უნიკალური URL, canonical, სათაური, აღწერა, `lang="ka"`, `og:locale`, OG სურათი.
+- XML-ის escaping (`&`, `<` სათაურში) და დუბლიკატი `<loc>`-ის არარსებობა.
+- `lastmod` = ჩანაწერის რეალური თარიღი (არა build-ის დრო).
+- სახელის შეცვლა → **იგივე URL**; წაშლა/unpublish → გვერდი, sitemap და legacy route ქრება.
+
+## 18.3 გამოსწორებული ხარვეზები
+
+| ხარვეზი | ადრე | ახლა |
+|---|---|---|
+| sitemap `lastmod` | 7 / 172 | **163 / 172** (დანარჩენი 9 სტატიკური გვერდია) |
+| `llms.txt` მოკლე ვიდეოები | `[undefined](...)` | რეალური სათაურები |
+| ერთი ბრძანება მთლიანი სუიტისთვის | არ არსებობდა | `npm test` |
+| `lastmod` დაცვის წესი | არ არსებობდა | არავალიდური/მომავლის თარიღი = ჩავარდნა |
+
+## 18.4 რაც ვერ შემოწმდა — ღია შეზღუდვები
+
+1. **ბრაუზერის UI ტესტები ავტომატურად არ მუშაობს.** `playwright` პაკეტი არ არის
+   დაინსტალირებული (`MODULE_NOT_FOUND`). ამიტომ არ არის ავტომატურად დადასტურებული:
+   desktop/mobile ნავიგაცია, Smart TV პულტის ნავიგაცია, ვიდეოს დაკვრა, ეპიზოდის არჩევა,
+   admin UI, სურათის ატვირთვა. ეს ფუნქციები კოდში არ შეცვლილა Phase 9-ში.
+2. **ავტორიზაცია** ნაწილობრივ დადასტურებულია: DB fixture ამტკიცებს, რომ anon და
+   არა-admin როლი უარყოფილია; HMAC/Preview წესები — `test-rebuild`. მაგრამ admin
+   გვერდის რეალური login ნაკადი ბრაუზერის ტესტის გარეშე არ დადასტურდა.
+3. **`npm run lint` = 2** — 9 უკვე არსებული შეცდომა React კომპონენტებში (Top5Coverflow,
+   TopRankRail, CatalogApp, GenreRail, StudioRail). Phase 9-ის შეცვლილ ფაილებში
+   ტიპის შეცდომა აღარ არის.
+4. **ველის მეტრიკა** (INP, ველის LCP) — საკმარისი რეალური მონაცემი არ არის.
+
+## 18.5 შენარჩუნებული გარანტიები
+
+- HMAC ხელმოწერა, replay დაცვა, durable outbox, 3600 წმ cooldown, lease — უცვლელი;
+  ერთი publication notification → მაქსიმუმ ერთი deploy hook (`PASS` ტესტებში).
+- IndexNow: ერთი ჩაწერა → ერთი მოთხოვნა, cooldown და URL allowlist უცვლელი.
+- კერძო/მონახაზი კონტენტი არასდროს ხვდება HTML-ში, sitemap-ში ან llms.txt-ში.
