@@ -365,7 +365,11 @@ test('admin video categories preserve punctuation and use normal selection contr
     json: [{id: '00000000-0000-4000-8000-000000000012', title, category, rumble_link: 'https://rumble.com/embed/vfixture/'}],
   }));
   await page.goto('/admin.html');
-  await page.evaluate(() => (window as Window & { loadVideos: () => Promise<void> }).loadVideos());
+  await page.evaluate(async () => {
+    const {loadVideos} = window as Window & {loadVideos?: () => Promise<void>};
+    if (!loadVideos) throw new Error('Admin video loader is unavailable');
+    await loadVideos();
+  });
   await expect(page.locator('#videos-list h4')).toHaveText(title);
   const categoryButton = page.locator('#category-selector-container button').filter({hasText: category});
   await categoryButton.dispatchEvent('click');
