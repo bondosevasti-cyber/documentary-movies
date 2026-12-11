@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>სტატიების მართვა - ადმინ პანელი</title>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="images/logo/docstream-mark.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
     
     <!-- Quill.js for Rich Text -->
@@ -349,6 +349,15 @@
         .articles-admin-page .btn-action { padding: 8px 11px; border-radius: 7px; font-family: inherit; font-size: 11px; }
         .articles-admin-page .btn-edit { color: #cfe6ff; background: rgba(61,143,224,.25); border: 1px solid rgba(77,158,235,.35); }
         .articles-admin-page .btn-delete { color: #ffd5d2; background: rgba(231,76,60,.22); border: 1px solid rgba(239,83,69,.32); }
+        .articles-admin-page .seo-editor { border: 1px solid #2a313b; border-radius: 10px; padding: 0 14px 14px; margin: 0 0 18px; background: #101318; }
+        .articles-admin-page .seo-editor > summary { cursor: pointer; padding: 14px 0; color: #e6e9ef; font-size: 14px; font-weight: 700; }
+        .articles-admin-page .seo-editor .field-help { display: block; margin-top: 6px; color: #8b93a1; font-size: 11px; line-height: 1.5; }
+        .articles-admin-page .seo-preview { margin-top: 14px; padding: 14px; border: 1px solid #2a313b; border-radius: 10px; background: #0c0f13; font-family: Arial, sans-serif; }
+        .articles-admin-page .seo-preview-url { color: #9aa0a6; font-size: 12px; margin-bottom: 3px; }
+        .articles-admin-page .seo-preview-title { color: #8ab4f8; font-size: 18px; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .articles-admin-page .seo-preview-description { color: #bdc1c6; font-size: 13px; margin: 0; }
+        .articles-admin-page .seo-counter { color: #8b93a1; font-size: 11px; }
+        .articles-admin-page .seo-counter.is-over { color: #ff7a7f; }
 
         @media (max-width: 1120px) {
             .articles-admin-page .admin-grid { grid-template-columns: 1fr; }
@@ -465,6 +474,38 @@
                     <div id="editor-container"></div>
                 </div>
 
+                <details class="seo-editor" id="article-seo" open>
+                    <summary>SEO — საძიებო სისტემები და სოციალური ბმულები</summary>
+                    <p class="field-help">ცარიელი ველები ავტომატურად ივსება. ინდექსირებული სტატიის slug-ს ნუ შეცვლი — ძველი მისამართი გატყდება.</p>
+                    <div class="form-group">
+                        <label>URL slug (მისამართი)</label>
+                        <input type="text" id="slug" placeholder="მაგ: rogor-gadavigot-dokumenturi-filmi" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>SEO სათაური</label>
+                        <input type="text" id="seo_title" maxlength="70" placeholder="ავტომატური">
+                        <small class="field-help seo-counter" id="seo-title-count"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Meta აღწერა</label>
+                        <textarea id="meta_description" rows="3" maxlength="200" placeholder="ავტომატური — 140–160 სიმბოლო იდეალურია"></textarea>
+                        <small class="field-help seo-counter" id="seo-description-count"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>ძებნის თემები / ტეგები</label>
+                        <textarea id="search_tags" rows="2" placeholder="მაგ: დოკუმენტური, გადაღება, ტექნიკა"></textarea>
+                    </div>
+                    <div class="form-group"><label>სურათის alt ტექსტი</label><input type="text" id="image_alt" placeholder="ავტომატური"></div>
+                    <div class="form-group"><label>სურათის წარწერა</label><input type="text" id="image_caption" placeholder="ავტომატური"></div>
+                    <div class="form-group"><label>სოციალური სურათი 1200×630 (არჩევითი)</label><input type="url" id="social_image_url" placeholder="ავტომატურად გენერირდება"></div>
+                    <label class="field-help" style="display:flex;align-items:center;gap:8px;color:#c8cfd9;font-size:12px;"><input type="checkbox" id="seo_noindex"> ამ სტატიის ინდექსაცია აკრძალე (noindex)</label>
+                    <div class="seo-preview">
+                        <div class="seo-preview-url" id="seo-preview-url"></div>
+                        <p class="seo-preview-title" id="seo-preview-title"></p>
+                        <p class="seo-preview-description" id="seo-preview-description"></p>
+                    </div>
+                </details>
+
                 <button id="btn-save" class="btn-save" onclick="saveArticle()">სტატიის შენახვა</button>
                 <button id="btn-cancel" style="display: none; width: 100%; background: #333; color: white; border: none; padding: 10px; margin-top: 10px; cursor: pointer;" onclick="resetForm()">გაუქმება</button>
             </div>
@@ -493,6 +534,19 @@
     <script src="supabase-config.js"></script>
     <script>
         let allArticles = []; // Store articles globally for better edit handling
+
+        // SEO columns are optional in the schema: keep article saving working even
+        // if a database has not received the SEO migration yet.
+        const SEO_PAYLOAD_KEYS = ['seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url', 'seo_noindex'];
+        function withoutSeoFields(payload) {
+            const copy = { ...payload };
+            SEO_PAYLOAD_KEYS.forEach(key => delete copy[key]);
+            return copy;
+        }
+        function isMissingSeoColumn(error) {
+            const message = String((error && error.message) || '');
+            return /column|schema/i.test(message) && SEO_PAYLOAD_KEYS.some(key => message.includes(key));
+        }
 
         // Initialize Quill
         const quill = new Quill('#editor-container', {
@@ -643,6 +697,29 @@
             }
         }
 
+        function refreshArticleSeoPreview() {
+            const title = (document.getElementById('title').value || '').trim() || 'სტატია';
+            const excerpt = (document.getElementById('excerpt').value || '').trim();
+            const customDescription = (document.getElementById('meta_description').value || '').trim();
+            const customTitle = (document.getElementById('seo_title').value || '').trim();
+            const slug = (document.getElementById('slug').value || 'avtomaturi-slug').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}-]/gu, '') || 'avtomaturi-slug';
+            const generatedTitle = title + ' | DocStream';
+            const generatedDescription = title + ' — სტატია' + (excerpt ? '. ' + excerpt : '') + '.';
+            const finalTitle = customTitle || generatedTitle;
+            const finalDescription = customDescription || generatedDescription;
+            const trim = (value, limit) => value.length > limit ? value.slice(0, limit - 1).trimEnd() + '…' : value;
+
+            document.getElementById('seo-preview-url').textContent = 'www.docstream.live/article/' + slug + '/';
+            document.getElementById('seo-preview-title').textContent = trim(finalTitle, 60);
+            document.getElementById('seo-preview-description').textContent = trim(finalDescription, 158);
+            const titleCount = document.getElementById('seo-title-count');
+            const descriptionCount = document.getElementById('seo-description-count');
+            titleCount.textContent = finalTitle.length + '/60 სიმბოლო' + (finalTitle.length > 60 ? ' — Google-ში ჩამოიჭრება' : '');
+            titleCount.classList.toggle('is-over', finalTitle.length > 60);
+            descriptionCount.textContent = finalDescription.length + '/160 სიმბოლო' + (finalDescription.length > 160 ? ' — Google-ში ჩამოიჭრება' : '');
+            descriptionCount.classList.toggle('is-over', finalDescription.length > 160);
+        }
+
         async function initAdmin() {
             const { data: { session } } = await _supabase.auth.getSession();
             if (!session) return;
@@ -651,6 +728,10 @@
 
             document.getElementById('login-overlay').style.display = 'none';
             document.getElementById('admin-panel').style.display = 'block';
+            ['title', 'excerpt', 'meta_description', 'seo_title', 'slug'].forEach((id) => {
+                document.getElementById(id).addEventListener('input', refreshArticleSeoPreview);
+            });
+            refreshArticleSeoPreview();
             loadArticles();
             loadCategories();
         }
@@ -793,11 +874,15 @@
                 thumbnailUrl = urlData.publicUrl;
             }
 
-            const slug = title
+            const slugInput = document.getElementById('slug').value.trim();
+            const slug = (slugInput || title
                 .toLowerCase()
                 .trim()
                 .replace(/[^\u10D0-\u10FFa-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '');
+                .replace(/^-+|-+$/g, ''))
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\p{L}\p{N}-]/gu, '');
 
             const articleData = {
                 title,
@@ -806,6 +891,13 @@
                 excerpt,
                 thumbnail_url: thumbnailUrl,
                 content,
+                seo_title: document.getElementById('seo_title').value.trim() || null,
+                meta_description: document.getElementById('meta_description').value.trim() || null,
+                search_tags: document.getElementById('search_tags').value.trim() || null,
+                image_alt: document.getElementById('image_alt').value.trim() || null,
+                image_caption: document.getElementById('image_caption').value.trim() || null,
+                social_image_url: document.getElementById('social_image_url').value.trim() || null,
+                seo_noindex: document.getElementById('seo_noindex').checked,
                 updated_at: new Date()
             };
 
@@ -816,6 +908,18 @@
             } else {
                 const { error: err } = await _supabase.from('articles').insert([{ ...articleData, created_at: new Date() }]);
                 error = err;
+            }
+
+            if (error && isMissingSeoColumn(error)) {
+                const fallback = withoutSeoFields(articleData);
+                if (id) {
+                    const { error: retryError } = await _supabase.from('articles').update(fallback).eq('id', id);
+                    error = retryError;
+                } else {
+                    const { error: retryError } = await _supabase.from('articles').insert([{ ...fallback, created_at: new Date() }]);
+                    error = retryError;
+                }
+                if (!error) console.warn('SEO ველები ბაზაში ჯერ არ არსებობს — სტატია შენახულია მათ გარეშე.');
             }
 
             if (error) {
@@ -840,7 +944,13 @@
             document.getElementById('excerpt').value = article.excerpt || '';
             document.getElementById('thumbnail_url').value = article.thumbnail_url || '';
             updateThumbnailPreview(article.thumbnail_url);
+            document.getElementById('slug').value = article.slug || '';
+            ['seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url'].forEach((field) => {
+                document.getElementById(field).value = article[field] || '';
+            });
+            document.getElementById('seo_noindex').checked = Boolean(article.seo_noindex);
             quill.root.innerHTML = article.content;
+            refreshArticleSeoPreview();
 
             document.getElementById('form-title').innerText = 'სტატიის რედაქტირება';
             document.getElementById('btn-save').innerText = 'ცვლილებების შენახვა';
@@ -864,6 +974,12 @@
             document.getElementById('thumbnail_url').value = '';
             document.getElementById('thumbnail-file').value = '';
             updateThumbnailPreview(''); // Reset preview UI
+            document.getElementById('slug').value = '';
+            ['seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url'].forEach((field) => {
+                document.getElementById(field).value = '';
+            });
+            document.getElementById('seo_noindex').checked = false;
+            refreshArticleSeoPreview();
             document.getElementById('thumbnail-drop-zone').querySelector('p').innerText = 'ან ჩააგდეთ ფაილი აქ';
             quill.root.innerHTML = '';
             document.getElementById('form-title').innerText = 'ახალი სტატია';

@@ -1,5 +1,5 @@
 import { BRAND } from '../../brand';
-import { Bookmark, ChevronDown, Clapperboard, Clock, Compass, Film, House, Moon, Search, Sun, Tv, FileText, UserRound, Video } from 'lucide-react';
+import { Bookmark, ChevronDown, Clock, Compass, Film, House, Moon, Search, Sun, Tv, FileText, UserRound, Video } from 'lucide-react';
 import type { ActiveNavTab } from '../types';
 
 const links = [
@@ -22,7 +22,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
     <>
       <header className={`os-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <button type="button" className="cinema-brand" onClick={() => onSelect('Home')} aria-label={`${BRAND.name} — მთავარი`}>
-          <Clapperboard size={20} />
+          <img src={BRAND.logo} width={30} height={30} alt={`${BRAND.name} — ${BRAND.nameKa}`} />
         </button>
         <nav aria-label="მთავარი ნავიგაცია">
           {links.map(({ id, label, Icon }) => (

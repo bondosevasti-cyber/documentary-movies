@@ -160,6 +160,7 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; color: var(--muted); font-size: 13px;
 }
 .footer-brand { display: flex; align-items: center; gap: 10px; color: white; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.footer-brand img { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; flex: none; }
 .footer-brand svg { color: var(--accent); }
 .cinema-footer nav { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
 .cinema-footer a:hover { color: white; }
@@ -251,6 +252,8 @@
 }
 
 .os-nav { border-bottom: 1px solid transparent; transition: background .25s ease, border-color .25s ease, backdrop-filter .25s ease; }
+.cinema-brand img { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; display: block; }
+.hero-brand img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; vertical-align: -3px; }
 .os-nav.is-scrolled {
   background: rgba(9, 9, 11, 0.82);
   backdrop-filter: blur(18px) saturate(140%);

@@ -1,7 +1,7 @@
 {
   "name": "DocStream — დოკსტრიმი",
   "short_name": "DocStream",
-  "description": "DocStream — დოკსტრიმი. ფილმების, სერიალების, ანიმაციის, ვიდეოებისა და სტატიების კატალოგი.",
+  "description": "DocStream — დოკსტრიმი. ფილმები, სერიალები, ანიმაცია და ვიდეოები ქართულად: აღწერები, სეზონები და ეპიზოდები.",
   "lang": "ka",
   "dir": "ltr",
   "start_url": "/",
@@ -11,19 +11,19 @@
   "theme_color": "#07080B",
   "icons": [
     {
-      "src": "/images/logo/icon-192.png",
+      "src": "/favicon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/images/logo/icon-512.png",
+      "src": "/favicon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/images/logo/docstream-mark.svg",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

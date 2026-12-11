@@ -31,13 +31,22 @@ export const BRAND = {
   social: {
     siteName: 'DocStream',
     locale: 'ka_GE',
-    image: '/images/og/docstream-og-1200x630.png',
+    image: '/images/og/docstream-home-1200x630.png',
     imageWidth: 1200,
     imageHeight: 630,
     handle: '',
   },
-  /** Brand mark used as favicon, app icon and in Organization.logo. */
-  logo: '/images/logo/docstream-mark.svg',
+  /** Official square brand mark (supplied by the owner), used in Organization.logo. */
+  logo: '/images/brand/docstream-logo.png',
+  logoWidth: 512,
+  logoHeight: 512,
+  /** Small mark for app/manifest contexts. */
+  mark: '/images/brand/docstream-logo.png',
+  /** The related dubbing and localization studio. */
+  studio: {
+    name: 'DocStreamer',
+    url: 'https://docstreamer.online/',
+  },
   /** Content language. */
   lang: 'ka',
 } as const;

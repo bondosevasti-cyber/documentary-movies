@@ -1,6 +1,5 @@
 import { BRAND } from '../brand';
 import { useEffect, useMemo, useState } from 'react';
-import { Clapperboard } from 'lucide-react';
 import '../../cinema-shell.css';
 import './cinema.css';
 import { AppHeader } from './components/AppHeader';
@@ -257,7 +256,7 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
         )}
       </main>
       <footer className="cinema-footer">
-        <div><div className="footer-brand"><Clapperboard size={18} /> {BRAND.combined}</div><p>სხვა კუთხით დანახული სამყარო.</p></div>
+        <div><div className="footer-brand"><img src={BRAND.logo} width={24} height={24} alt={`${BRAND.name} — ${BRAND.nameKa}`} loading="lazy" /> {BRAND.combined}</div><p>სხვა კუთხით დანახული სამყარო.</p></div>
         <nav><a href="/films/">ფილმები</a><a href="/series/">სერიალები</a><a href="/videos/">ვიდეოები</a><a href="/articles/">სტატიები</a><a href="/about.html">ჩვენ შესახებ</a><a href="/privacy.html">კონფიდენციალურობა</a><a href="/terms.html">სარგებლობის წესები</a></nav>
         <p className="footer-note">ფილმები, ვიდეოები და სტატიები — ერთ სივრცეში.</p>
       </footer>

@@ -55,13 +55,13 @@ function checkHtml(file) {
 
 /* ---------------------------------------------------------------- local ---- */
 
-const sitemaps = ['sitemap.xml', 'video-sitemap.xml', 'robots.txt', 'seo-paths.js'];
+const sitemaps = ['sitemap.xml', 'video-sitemap.xml', 'image-sitemap.xml', 'robots.txt', 'seo-paths.js', 'favicon.ico', 'favicon.svg'];
 for (const name of sitemaps) {
   if (!existsSync(path.join(dist, name))) fail(`dist/${name} was not generated`);
 }
 
 const robots = readIfExists(path.join(dist, 'robots.txt')) || '';
-for (const name of ['sitemap.xml', 'video-sitemap.xml']) {
+for (const name of ['sitemap.xml', 'video-sitemap.xml', 'image-sitemap.xml']) {
   if (!robots.includes(name)) fail(`robots.txt does not reference ${name}`);
 }
 
@@ -69,6 +69,14 @@ const sitemap = readIfExists(path.join(dist, 'sitemap.xml'));
 const videoSitemap = readIfExists(path.join(dist, 'video-sitemap.xml'));
 const urls = sitemap ? parseLocs(sitemap) : [];
 const videoUrls = videoSitemap ? parseLocs(videoSitemap) : [];
+
+const imageSitemap = readIfExists(path.join(dist, 'image-sitemap.xml')) || '';
+const imageLocs = [...imageSitemap.matchAll(/<image:loc>([\s\S]*?)<\/image:loc>/g)].map(match => match[1].trim());
+if (!imageLocs.length) warn('image-sitemap.xml contains no <image:loc> entries');
+for (const loc of imageLocs) {
+  if (!/^https:\/\//.test(loc)) fail(`image sitemap entry is not an absolute https URL: ${loc}`);
+}
+if (imageSitemap && !/<image:title>/.test(imageSitemap)) fail('image-sitemap.xml has no <image:title> values');
 
 if (!urls.length) fail('sitemap.xml contains no <loc> entries');
 if (!videoUrls.length) warn('video-sitemap.xml contains no <loc> entries');
@@ -138,6 +146,15 @@ if (remote) {
   const videoResponse = await probe(`${remote}/video-sitemap.xml`);
   if (videoResponse.status !== 200) fail(`${remote}/video-sitemap.xml returned ${videoResponse.status || videoResponse.error}`);
   else if (!videoResponse.type.includes('xml')) fail(`${remote}/video-sitemap.xml served as "${videoResponse.type}"`);
+
+  const imageResponse = await probe(`${remote}/image-sitemap.xml`);
+  if (imageResponse.status !== 200) fail(`${remote}/image-sitemap.xml returned ${imageResponse.status || imageResponse.error}`);
+  else if (!imageResponse.type.includes('xml')) fail(`${remote}/image-sitemap.xml served as "${imageResponse.type}"`);
+
+  for (const icon of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/images/brand/docstream-logo.png', '/images/og/docstream-home-1200x630.png']) {
+    const response = await probe(`${remote}${icon}`);
+    if (response.status !== 200) fail(`${remote}${icon} returned ${response.status || response.error}`);
+  }
 }
 
 /* ------------------------------------------------- analytics coverage ---- */

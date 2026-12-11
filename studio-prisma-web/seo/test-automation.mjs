@@ -57,6 +57,7 @@ const movie = (over = {}) => ({
   video_id: 'https://rumble.com/embed/v123abc/',
   cover_url: 'https://cdn.example/cover.jpg',
   genre: 'ბუნება, მეცნიერება',
+  search_tags: 'ბუნება\nმეცნიერება\nდოკუმენტური',
   ...over,
 });
 
@@ -109,7 +110,13 @@ const article = (over = {}) => ({
 function fixture(movies, videos, articles) {
   mkdirSync(path.join(projectDir,'dist'),{recursive:true});
   writeFileSync(path.join(projectDir,'dist/index.html'),readFileSync(path.join(APP,'index.html')));
-  writeFileSync(fixtureFile, JSON.stringify({ movies, short_videos: videos, articles }));
+  writeFileSync(fixtureFile, JSON.stringify({
+    movies,
+    short_videos: videos,
+    articles,
+    // The owner can replace the homepage branding image from the admin panel.
+    site_settings: [{ id: 1, home_brand_image_url: 'https://cdn.example/home-brand-1200x630.png' }],
+  }));
 }
 
 const read = (file) => readFileSync(path.join(projectDir, 'dist', file), 'utf8');
@@ -147,6 +154,8 @@ await generateSeo({ projectDir, outDir: path.join(projectDir, 'dist') });
 
 const homeHtml = read('index.html');
 check('home contains real HTML catalogue and canonical links',homeHtml.includes('/film/test-filmi-test-movie/') && homeHtml.includes('ტესტ ფილმი') && homeHtml.includes('<h1'));
+check('home uses the admin brand image for sharing',homeHtml.includes('<meta property="og:image" content="https://cdn.example/home-brand-1200x630.png"') && homeHtml.includes('<meta name="twitter:image" content="https://cdn.example/home-brand-1200x630.png"'));
+check('home declares primaryImageOfPage for the brand image',homeHtml.includes('"primaryImageOfPage"') && homeHtml.includes('https://cdn.example/home-brand-1200x630.png'));
 check('private title excluded from home bootstrap',!homeHtml.includes('დრაფტი ფილმი'));
 check('no synthetic video upload date',!read('film/test-filmi-test-movie/index.html').includes('\"uploadDate\"'));
 check('movie page generated', existsSync(path.join(projectDir, 'dist/film/test-filmi-test-movie/index.html')));
@@ -169,7 +178,16 @@ check('article canonical', articleHtml.includes(`<link rel="canonical" href="${S
 check('article JSON-LD Article', articleHtml.includes('"@type":"Article"') && articleHtml.includes('"dateModified":"2026-04-02T10:00:00Z"'));
 
 const movieHtml = read('film/test-filmi-test-movie/index.html');
-check('movie title format', movieHtml.includes('<title>ტესტ ფილმი (2020) | DocStream</title>'));
+check('movie title format', movieHtml.includes('<title>ტესტ ფილმი (2020) — ფილმი ქართულად | DocStream</title>'));
+check('movie topics rendered', movieHtml.includes('seo-tag-list') && movieHtml.includes('მეცნიერება'));
+check('movie page has WebPage primary image', movieHtml.includes('"@type":"WebPage"') && movieHtml.includes('primaryImageOfPage'));
+
+const imageSitemap = read('image-sitemap.xml');
+check('image sitemap has titled image', imageSitemap.includes('<image:title>') && imageSitemap.includes('cdn.example/cover.jpg'));
+check('favicon declarations use the generated set', movieHtml.includes('/favicon.ico') && movieHtml.includes('/favicon-48x48.png'));
+const videoPageHtml = read(`video/${dirs('video')[0]}/index.html`);
+check('video page renders an eager player', videoPageHtml.includes('class="sv-player"') && videoPageHtml.includes('<iframe'));
+check('video page lists related rails', videoPageHtml.includes('მსგავსი ვიდეოები') && videoPageHtml.includes('პოპულარული ვიდეოები'));
 
 const sitemap = read('sitemap.xml');
 check('sitemap has movie url', sitemap.includes(`${SITE}/film/test-filmi-test-movie/`));

@@ -1,6 +1,6 @@
 import { BRAND } from '../../brand';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, Clapperboard, Info, Play, Star } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, Info, Play, Star } from 'lucide-react';
 import type { CatalogItem } from '../data/catalog';
 
 const slideTime = 9500;
@@ -100,7 +100,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
           <div className="os-hero-copy">
             <div key={current.id} className="hero-reveal">
               <p className="hero-kicker">
-                <span className="hero-brand"><Clapperboard size={12} /> {BRAND.name}</span>
+                <span className="hero-brand"><img src={BRAND.logo} width={16} height={16} alt="" aria-hidden="true" /> {BRAND.name}</span>
                 <span className="hero-kicker-facts">{[
                   current.topPosition ? `#${current.topPosition} ტრენდული` : 'რჩეული',
                   current.isSeries ? 'სერიალი' : current.section === 'Movies' ? 'ფილმი' : current.categories[0],

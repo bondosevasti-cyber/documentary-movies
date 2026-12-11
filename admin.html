@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ადმინ პანელი — DocStream</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="images/logo/docstream-mark.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
@@ -432,6 +432,24 @@
             .admin-page #movie-form .form-row { grid-template-columns: 1fr !important; flex-direction: column; }
             .checkbox-group { flex-direction: column; gap: 10px; }
         }
+        /* ==== SEO editor ==== */
+        .seo-editor { border: 1px solid #2a313b; border-radius: 10px; padding: 0 14px 14px; margin: 0 0 20px; background: #101318; }
+        .seo-editor > summary { cursor: pointer; padding: 14px 0; color: #e6e9ef; font-size: 14px; font-weight: 700; }
+        .seo-editor .field-help { display: block; margin-top: 6px; color: #8b93a1; font-size: 11px; line-height: 1.5; }
+        .seo-preview { margin-top: 14px; padding: 14px; border: 1px solid #2a313b; border-radius: 10px; background: #0c0f13; }
+        .seo-preview-label { margin: 0 0 10px; color: #7f8795; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .seo-google-preview { font-family: Arial, sans-serif; line-height: 1.4; }
+        .seo-google-url { color: #9aa0a6; font-size: 12px; margin-bottom: 3px; }
+        .seo-google-title { color: #8ab4f8; font-size: 18px; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .seo-google-description { color: #bdc1c6; font-size: 13px; margin: 0; }
+        .seo-social-preview { margin-top: 14px; border: 1px solid #2f3641; border-radius: 9px; overflow: hidden; max-width: 460px; }
+        .seo-social-preview img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: #171b21; }
+        .seo-social-copy { padding: 10px 12px; background: #171b21; }
+        .seo-social-domain { color: #8b93a1; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+        .seo-social-title { color: #eef0f4; font-size: 14px; font-weight: 600; margin: 3px 0 0; }
+        .seo-social-description { color: #a5acb8; font-size: 12px; margin: 3px 0 0; }
+        .seo-counter { color: #8b93a1; font-size: 11px; }
+        .seo-counter.is-over { color: #ff7a7f; }
         /* ==== End admin workspace ==== */
     </style>
     <link rel="stylesheet" href="admin-workspace.css">
@@ -678,6 +696,55 @@
                         </div>
                     </details>
 
+                    <details class="seo-editor" data-seo-form="movie" open>
+                        <summary>SEO — საძიებო სისტემები და სოციალური ბმულები</summary>
+                        <p class="field-help">ცარიელი ველები ავტომატურად ივსება არსებული სათაურითა და აღწერით. შევსებამდე ნახე, როგორ გამოჩნდება Google-სა და Facebook-ზე.</p>
+                        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group">
+                                <label>URL slug (მისამართი)</label>
+                                <input type="text" name="slug" data-seo-slug placeholder="მაგ: fantastic-fungi" autocomplete="off">
+                                <small class="field-help">შეიცვლება მისამართი. უკვე ინდექსირებული გვერდის slug-ს ნუ შეცვლი — ძველი URL ავტომატურად გადამისამართდება.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>SEO სათაური</label>
+                                <input type="text" name="seo_title" data-seo-title maxlength="70" placeholder="ავტომატური">
+                                <small class="field-help seo-counter" data-seo-title-count></small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Meta აღწერა</label>
+                            <textarea name="meta_description" data-seo-description rows="3" maxlength="200" placeholder="ავტომატური — 140–160 სიმბოლო იდეალურია"></textarea>
+                            <small class="field-help seo-counter" data-seo-description-count></small>
+                        </div>
+                        <div class="form-group">
+                            <label>ძებნის თემები / ტეგები</label>
+                            <textarea name="search_tags" rows="2" placeholder="მაგ: სოკოები, მიცელიუმი, ბუნება, დოკუმენტური"></textarea>
+                            <small class="field-help">გამოყოფილი მძიმით ან ახალი ხაზით. ჩანს გვერდზე „თემები“ ბლოკში.</small>
+                        </div>
+                        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group"><label>სურათის alt ტექსტი</label><input type="text" name="image_alt" data-seo-image-alt placeholder="ავტომატური"></div>
+                            <div class="form-group"><label>სურათის წარწერა</label><input type="text" name="image_caption" placeholder="ავტომატური"></div>
+                        </div>
+                        <div class="form-group"><label>სოციალური სურათი 1200×630 (არჩევითი)</label><input type="url" name="social_image_url" data-seo-social-image placeholder="ავტომატურად გენერირდება"></div>
+                        <label class="checkbox-item"><input type="checkbox" name="seo_noindex"> ამ გვერდის ინდექსაცია აკრძალე (noindex)</label>
+                        <div class="seo-preview">
+                            <p class="seo-preview-label">Google-ის შედეგის სიმულაცია</p>
+                            <div class="seo-google-preview">
+                                <div class="seo-google-url" data-seo-preview-url></div>
+                                <p class="seo-google-title" data-seo-preview-title></p>
+                                <p class="seo-google-description" data-seo-preview-description></p>
+                            </div>
+                            <div class="seo-social-preview">
+                                <img data-seo-preview-image src="/images/og/docstream-home-1200x630.png" alt="სოციალური გადახედვა" loading="lazy">
+                                <div class="seo-social-copy">
+                                    <span class="seo-social-domain">www.docstream.live</span>
+                                    <p class="seo-social-title" data-seo-preview-social-title></p>
+                                    <p class="seo-social-description" data-seo-preview-social-description></p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
                     <div class="editor-actions">
                         <p id="movie-save-status" class="admin-status" role="status"></p>
                         <button type="button" class="btn-cancel admin-secondary" id="cancel-btn" onclick="resetForm()">გასუფთავება</button>
@@ -918,6 +985,54 @@
                     </div>
                     <label class="checkbox-item" style="margin:0 0 20px;"><input type="checkbox" name="is_official"> ოფიციალური წყარო / სტუდია</label>
 
+                    <details class="seo-editor" data-seo-form="video">
+                        <summary>SEO — საძიებო სისტემები და სოციალური ბმულები</summary>
+                        <p class="field-help">ცარიელი ველები ავტომატურად ივსება. ქვემოთ ხედავ Google-ისა და სოციალური ბმულის გადახედვას.</p>
+                        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group">
+                                <label>URL slug (მისამართი)</label>
+                                <input type="text" name="slug" data-seo-slug placeholder="მაგ: rogor-vamzadebdi" autocomplete="off">
+                                <small class="field-help">ინდექსირებული ვიდეოს slug-ს ნუ შეცვლი.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>SEO სათაური</label>
+                                <input type="text" name="seo_title" data-seo-title maxlength="70" placeholder="ავტომატური">
+                                <small class="field-help seo-counter" data-seo-title-count></small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Meta აღწერა</label>
+                            <textarea name="meta_description" data-seo-description rows="3" maxlength="200" placeholder="ავტომატური — 140–160 სიმბოლო იდეალურია"></textarea>
+                            <small class="field-help seo-counter" data-seo-description-count></small>
+                        </div>
+                        <div class="form-group">
+                            <label>ძებნის თემები / ტეგები</label>
+                            <textarea name="search_tags" rows="2" placeholder="მაგ: მეცნიერება, ბუნება, ექსპერიმენტი"></textarea>
+                        </div>
+                        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group"><label>სურათის alt ტექსტი</label><input type="text" name="image_alt" data-seo-image-alt placeholder="ავტომატური"></div>
+                            <div class="form-group"><label>სურათის წარწერა</label><input type="text" name="image_caption" placeholder="ავტომატური"></div>
+                        </div>
+                        <div class="form-group"><label>სოციალური სურათი 1200×630 (არჩევითი)</label><input type="url" name="social_image_url" data-seo-social-image placeholder="ავტომატურად გენერირდება"></div>
+                        <label class="checkbox-item"><input type="checkbox" name="seo_noindex"> ამ გვერდის ინდექსაცია აკრძალე (noindex)</label>
+                        <div class="seo-preview">
+                            <p class="seo-preview-label">Google-ის შედეგის სიმულაცია</p>
+                            <div class="seo-google-preview">
+                                <div class="seo-google-url" data-seo-preview-url></div>
+                                <p class="seo-google-title" data-seo-preview-title></p>
+                                <p class="seo-google-description" data-seo-preview-description></p>
+                            </div>
+                            <div class="seo-social-preview">
+                                <img data-seo-preview-image src="/images/og/docstream-home-1200x630.png" alt="სოციალური გადახედვა" loading="lazy">
+                                <div class="seo-social-copy">
+                                    <span class="seo-social-domain">www.docstream.live</span>
+                                    <p class="seo-social-title" data-seo-preview-social-title></p>
+                                    <p class="seo-social-description" data-seo-preview-social-description></p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
                     <button type="submit" class="btn-submit" id="video-submit-btn">ვიდეოს შენახვა</button>
                     <button type="button" class="btn-cancel" id="video-cancel-btn" style="display:none;" onclick="resetVideoForm()">გაუქმება</button>
                 </form>
@@ -1036,6 +1151,14 @@
                     </label>
                     <p style="color: #666; font-size: 13px; margin: 0;">თუ გამორთულია, "მხარდაჭერა" ღილაკი გაქრება ნავიგაციის ზოლიდან ყველა გვერდზე.</p>
                 </div>
+                <div style="margin-top: 26px; border-top: 1px solid #2a313b; padding-top: 20px;">
+                    <h2 style="font-size: 17px; margin: 0 0 6px;">მთავარი გვერდის ბრენდის სურათი</h2>
+                    <p style="color: #666; font-size: 13px; margin: 0 0 14px;">გამოიყენება Google-ისა და სოციალური ქსელების გადახედვის სურათად (1200×630). ცარიელი ველი ნიშნავს ჩაშენებულ ლოგოს.</p>
+                    <div class="form-group"><label>სურათის მისამართი (https)</label><input type="url" id="home-brand-image-url" placeholder="https://..." onchange="updateHomeBrandPreview()"></div>
+                    <div class="form-group"><label>ან ატვირთე ფაილი</label><input type="file" id="home-brand-image-file" accept="image/png,image/webp,image/jpeg"></div>
+                    <div style="margin: 12px 0 16px; max-width: 420px;"><img id="home-brand-image-preview" alt="მთავარი გვერდის ბრენდის სურათის გადახედვა" style="display:none; width:100%; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 10px; border: 1px solid #2f3641; background:#0c0f13;"></div>
+                    <button type="button" class="btn-save" onclick="saveHomeBrandImage()">სურათის შენახვა</button>
+                </div>
                 <div id="settings-status" style="margin-top:20px; font-size:14px; color:#aaa; font-weight: 500;"></div>
             </div>
         </div>
@@ -1045,6 +1168,19 @@
     <script>
         let posterCropper = null, coverCropper = null, cardCropper = null, isEditing = false, existingPosterUrl = '', existingCoverUrl = '', existingCardUrl = '', existingTitleImageUrl = '';
         let vPosterCropper = null, vCoverCropper = null, isVideoEditing = false, existingVPosterUrl = '', existingVCoverUrl = '', existingVTitleImageUrl = '';
+
+        // SEO columns are optional in the schema: if a database has not received the
+        // SEO migration yet, saving must still work instead of failing the whole record.
+        const SEO_PAYLOAD_KEYS = ['slug', 'seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url', 'seo_noindex'];
+        function withoutSeoFields(payload) {
+            const copy = { ...payload };
+            SEO_PAYLOAD_KEYS.forEach(key => delete copy[key]);
+            return copy;
+        }
+        function isMissingSeoColumn(error) {
+            const message = String((error && error.message) || '');
+            return /column|schema/i.test(message) && SEO_PAYLOAD_KEYS.some(key => message.includes(key));
+        }
 
         function showTitleArt(type, url = '') {
             const preview = document.getElementById(type === 'movie' ? 'title-art-preview' : 'v-title-art-preview');
@@ -1176,6 +1312,9 @@
                 }
                 
                 document.getElementById('show-support-toggle').checked = data.show_support_button;
+                const brandInput = document.getElementById('home-brand-image-url');
+                if (brandInput) brandInput.value = data.home_brand_image_url || '';
+                updateHomeBrandPreview();
                 status.innerText = 'მონაცემები ჩაიტვირთა.';
                 setTimeout(() => status.innerText = '', 2000);
             } catch (err) {
@@ -1203,6 +1342,58 @@
             } catch (err) {
                 status.style.color = '#f44336';
                 status.innerText = 'შეცდომა შენახვისას: ' + err.message;
+            }
+        }
+
+        function updateHomeBrandPreview() {
+            const url = (document.getElementById('home-brand-image-url').value || '').trim();
+            const preview = document.getElementById('home-brand-image-preview');
+            if (!preview) return;
+            const safe = /^https:\/\//i.test(url) ? url : '';
+            preview.style.display = safe ? 'block' : 'none';
+            if (safe) preview.src = safe; else preview.removeAttribute('src');
+        }
+
+        // The column arrives with the SEO migration; a database without it must
+        // show a clear message instead of silently dropping the change.
+        async function saveHomeBrandImage() {
+            const status = document.getElementById('settings-status');
+            const input = document.getElementById('home-brand-image-url');
+            const fileInput = document.getElementById('home-brand-image-file');
+            let value = (input.value || '').trim();
+            if (value && !/^https:\/\//i.test(value)) {
+                status.style.color = '#f44336';
+                status.innerText = 'შეცდომა: სურათის მისამართი უნდა იწყებოდეს https://-ით.';
+                return;
+            }
+            status.style.color = '#aaa';
+            status.innerText = 'ინახება...';
+            try {
+                const file = fileInput.files[0];
+                if (file) {
+                    if (!/^image\/(png|webp|jpeg)$/.test(file.type)) throw new Error('მხოლოდ PNG, WebP ან JPEG ფაილი.');
+                    if (file.size > 5 * 1024 * 1024) throw new Error('ფაილი 5 MB-ზე დიდია.');
+                    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
+                    const fileName = `home-brand_${Date.now()}.${extension}`;
+                    const { error: uploadError } = await _supabase.storage.from('movie-images').upload(fileName, file);
+                    if (uploadError) throw uploadError;
+                    value = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
+                }
+                const { error } = await _supabase.from('site_settings').update({ home_brand_image_url: value || null }).eq('id', 1);
+                if (error) {
+                    if (/column|schema/i.test(error.message || '')) {
+                        throw new Error('ბაზაში ჯერ არ არის home_brand_image_url სვეტი. გაუშვი supabase/migrations/20261210010000_add_seo_metadata.sql.');
+                    }
+                    throw error;
+                }
+                input.value = value;
+                fileInput.value = '';
+                updateHomeBrandPreview();
+                status.style.color = '#4CAF50';
+                status.innerText = '✓ ბრენდის სურათი შეინახა. ცვლილება გამოჩნდება შემდეგი გამოქვეყნების შემდეგ.';
+            } catch (err) {
+                status.style.color = '#f44336';
+                status.innerText = 'შეცდომა: ' + err.message;
             }
         }
 
@@ -2005,6 +2196,11 @@
             form['mobile_pos_y'].value = currentY;
             form['card_pos_x'].value = currentCardX;
             form['card_pos_y'].value = currentCardY;
+            ['slug', 'seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url'].forEach((field) => {
+                if (form[field]) form[field].value = movie[field] || '';
+            });
+            form['seo_noindex'].checked = Boolean(movie.seo_noindex);
+            if (window.refreshSeoPreview) window.refreshSeoPreview('movie');
             updateLivePreview();
 
             document.getElementById('poster-placeholder').innerHTML = `<img src="${movie.poster_url}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>`;
@@ -2050,6 +2246,7 @@
             document.getElementById('creator-url-group').style.display = 'none';
             document.getElementById('editor-state').textContent = 'ახალი';
             document.getElementById('movie-save-status').textContent = '';
+            if (window.refreshSeoPreview) window.refreshSeoPreview('movie');
             updateLivePreview();
         }
 
@@ -2271,6 +2468,14 @@
                     revenue: form['revenue'].value ? parseInt(form['revenue'].value) : null,
                     tmdb_url: getVal('tmdb_url'),
                     imdb_url: getVal('imdb_url'),
+                    slug: getVal('slug') ? String(getVal('slug')).trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}-]/gu, '') || null : null,
+                    seo_title: getVal('seo_title'),
+                    meta_description: getVal('meta_description'),
+                    search_tags: getVal('search_tags'),
+                    image_alt: getVal('image_alt'),
+                    image_caption: getVal('image_caption'),
+                    social_image_url: getVal('social_image_url'),
+                    seo_noindex: Boolean(form['seo_noindex'].checked),
                     mobile_pos_x: parseInt(currentX),
                     mobile_pos_y: parseInt(currentY),
                     card_pos_x: parseInt(currentCardX),
@@ -2288,6 +2493,13 @@
                     result = await _supabase.from('movies').update(movieData).eq('id', form['movie_id'].value);
                 } else {
                     result = await _supabase.from('movies').insert([movieData]);
+                }
+                if (result.error && isMissingSeoColumn(result.error)) {
+                    const fallback = withoutSeoFields(movieData);
+                    result = isEditing
+                        ? await _supabase.from('movies').update(fallback).eq('id', form['movie_id'].value)
+                        : await _supabase.from('movies').insert([fallback]);
+                    if (!result.error) console.warn('SEO ველები ბაზაში ჯერ არ არსებობს — ჩანაწერი შენახულია მათ გარეშე.');
                 }
 
                 if (result.error) throw result.error;
@@ -2410,6 +2622,11 @@
             form['producer_names'].value = video.producer_names || '';
             form['is_official'].checked = video.is_official || false;
             form['hide_hero_title'].checked = video.hide_hero_title || false;
+            ['slug', 'seo_title', 'meta_description', 'search_tags', 'image_alt', 'image_caption', 'social_image_url'].forEach((field) => {
+                if (form[field]) form[field].value = video[field] || '';
+            });
+            form['seo_noindex'].checked = Boolean(video.seo_noindex);
+            if (window.refreshSeoPreview) window.refreshSeoPreview('video');
             
             existingVPosterUrl = video.photo_url || video.poster_url || '';
             existingVCoverUrl = video.cover_url || '';
@@ -2444,6 +2661,7 @@
             document.getElementById('video-form-title').innerText = 'ვიდეოს დამატება';
             document.getElementById('video-submit-btn').innerText = 'ვიდეოს შენახვა';
             document.getElementById('video-cancel-btn').style.display = 'none';
+            if (window.refreshSeoPreview) window.refreshSeoPreview('video');
         }
 
         document.getElementById('video-form').onsubmit = async (e) => {
@@ -2501,7 +2719,15 @@
                     cast_members: form['cast_members'].value.trim() || null,
                     director_name: form['director_name'].value.trim() || null,
                     writer_names: form['writer_names'].value.trim() || null,
-                    producer_names: form['producer_names'].value.trim() || null
+                    producer_names: form['producer_names'].value.trim() || null,
+                    slug: form['slug'].value.trim() ? form['slug'].value.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}-]/gu, '') || null : null,
+                    seo_title: form['seo_title'].value.trim() || null,
+                    meta_description: form['meta_description'].value.trim() || null,
+                    search_tags: form['search_tags'].value.trim() || null,
+                    image_alt: form['image_alt'].value.trim() || null,
+                    image_caption: form['image_caption'].value.trim() || null,
+                    social_image_url: form['social_image_url'].value.trim() || null,
+                    seo_noindex: Boolean(form['seo_noindex'].checked)
                 };
 
                 let result;
@@ -2509,6 +2735,13 @@
                     result = await _supabase.from('short_videos').update(videoData).eq('id', form['video_id'].value);
                 } else {
                     result = await _supabase.from('short_videos').insert([videoData]);
+                }
+                if (result.error && isMissingSeoColumn(result.error)) {
+                    const fallback = withoutSeoFields(videoData);
+                    result = isVideoEditing
+                        ? await _supabase.from('short_videos').update(fallback).eq('id', form['video_id'].value)
+                        : await _supabase.from('short_videos').insert([fallback]);
+                    if (!result.error) console.warn('SEO ველები ბაზაში ჯერ არ არსებობს — ვიდეო შენახულია მათ გარეშე.');
                 }
 
                 if (result.error) throw result.error;
@@ -2748,6 +2981,83 @@
                 submit.innerText = editingDocumentId ? 'განახლება' : 'ატვირთვა';
             }
         });
+    </script>
+
+    <script>
+    /* SEO editor previews — pure client-side simulation, nothing is written here. */
+    (function () {
+        function truncate(text, limit) {
+            const value = String(text || '').replace(/\s+/g, ' ').trim();
+            return value.length > limit ? value.slice(0, limit - 1).trimEnd() + '…' : value;
+        }
+        function wire(root) {
+            const form = root.closest('form');
+            if (!form) return;
+            if (root.dataset.seoReady === 'true' && typeof root._seoRender === 'function') {
+                root._seoRender();
+                return;
+            }
+            const kind = root.dataset.seoForm;
+            const titleInput = form.querySelector('[data-seo-title]');
+            const descriptionInput = form.querySelector('[data-seo-description]');
+            const slugInput = form.querySelector('[data-seo-slug]');
+            const imageInput = form.querySelector('[data-seo-social-image]');
+            const imageAltInput = form.querySelector('[data-seo-image-alt]');
+            const previewTitle = root.querySelector('[data-seo-preview-title]');
+            const previewDescription = root.querySelector('[data-seo-preview-description]');
+            const previewUrl = root.querySelector('[data-seo-preview-url]');
+            const socialTitle = root.querySelector('[data-seo-preview-social-title]');
+            const socialDescription = root.querySelector('[data-seo-preview-social-description]');
+            const previewImage = root.querySelector('[data-seo-preview-image]');
+            const titleCount = root.querySelector('[data-seo-title-count]');
+            const descriptionCount = root.querySelector('[data-seo-description-count]');
+            const typeSelect = form.querySelector('[name="content_type"]');
+            const titleField = form.querySelector('[name="title"]');
+            const descriptionField = form.querySelector('[name="description"]');
+
+            function render() {
+                const type = typeSelect && typeSelect.value === 'series' ? 'series' : (kind === 'video' ? 'video' : 'film');
+                const title = (titleField && titleField.value.trim()) || (kind === 'video' ? 'ვიდეო' : 'სათაური');
+                const description = (descriptionField && descriptionField.value.trim()) || 'აღწერა დაემატება გვერდზე.';
+                const slug = (slugInput.value.trim() || 'avtomaturi-slug').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9\-]/g, '').toLowerCase() || 'avtomaturi-slug';
+                const year = (form.querySelector('[name="release_year"]') || {}).value;
+                const suffix = kind === 'video' ? 'ვიდეო ქართულად' : (type === 'series' ? 'სერიალი ქართულად' : 'ფილმი ქართულად');
+                const generatedTitle = title + (type !== 'series' && /^\d{4}$/.test(year || '') ? ' (' + year + ')' : '') + ' — ' + suffix + ' | DocStream';
+                const generatedDescription = title + ' — ' + suffix + '. ' + description;
+                const finalTitle = titleInput.value.trim() || generatedTitle;
+                const finalDescription = descriptionInput.value.trim() || generatedDescription;
+                const image = imageInput.value.trim() || '/images/og/docstream-home-1200x630.png';
+                const url = 'https://www.docstream.live/' + type + '/' + slug + '/';
+
+                previewTitle.textContent = truncate(finalTitle, 60);
+                previewDescription.textContent = truncate(finalDescription, 158);
+                previewUrl.textContent = url.replace('https://', '');
+                socialTitle.textContent = truncate(title, 70);
+                socialDescription.textContent = truncate(finalDescription, 110);
+                previewImage.src = image;
+                previewImage.alt = imageAltInput.value.trim() || title;
+
+                const titleLength = finalTitle.length;
+                titleCount.textContent = titleLength + '/60 სიმბოლო' + (titleLength > 60 ? ' — Google-ში ჩამოიჭრება' : '');
+                titleCount.classList.toggle('is-over', titleLength > 60);
+                const descriptionLength = finalDescription.length;
+                descriptionCount.textContent = descriptionLength + '/160 სიმბოლო' + (descriptionLength > 160 ? ' — Google-ში ჩამოიჭრება' : '');
+                descriptionCount.classList.toggle('is-over', descriptionLength > 160);
+            }
+
+            [titleInput, descriptionInput, slugInput, imageInput, imageAltInput, titleField, descriptionField, typeSelect, form.querySelector('[name="release_year"]')]
+                .filter(Boolean)
+                .forEach(element => element.addEventListener('input', render));
+            if (typeSelect) typeSelect.addEventListener('change', render);
+            render();
+            root._seoRender = render;
+            root.dataset.seoReady = 'true';
+        }
+        document.querySelectorAll('[data-seo-form]').forEach(wire);
+        window.refreshSeoPreview = function (kind) {
+            document.querySelectorAll('[data-seo-form="' + kind + '"]').forEach(wire);
+        };
+    })();
     </script>
 
 </body>
