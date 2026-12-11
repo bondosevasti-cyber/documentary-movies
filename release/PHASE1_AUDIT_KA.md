@@ -862,6 +862,6 @@ Cloudflare-ის beacon-ს 127.0.0.1-დან CORS ბლოკავს. pro
 | შემოწმება | შედეგი |
 |---|---|
 | `npm run build` | 0 |
-| `npm run seo:verify` | 0 — ახალი წესები: ≤1 სურათის preload, `fetchpriority="high"`, ფონტი არ ბლოკავს, LCP სურათი არ არის lazy, cache заголовки |
+| `npm run seo:verify` | 0 — ახალი წესები: ≤1 სურათის preload, `fetchpriority="high"`, ფონტი არ ბლოკავს, LCP სურათი არ არის lazy, cache-ის წესები |
 | `seo/validate-schema.mjs` | 172 გვერდი, 867 კვანძი, 0 შეცდომა |
 | `npm run seo:test` | 0 |
