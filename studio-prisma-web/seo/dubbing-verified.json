@@ -1,0 +1,6 @@
+{
+  "note": "Only titles whose Georgian dubbing has been checked by the owner belong here. A badge is shown on a title page only when its database id is in this list. An empty list means no title claims a dubbing badge. Add ids from the movies / short_videos tables.",
+  "checkedBy": "",
+  "checkedAt": "",
+  "titles": []
+}

@@ -228,6 +228,42 @@ else {
   if (!llms.includes('docstream.live')) fail('llms.txt does not name the site domain');
 }
 
+/* --------------------------------------------------- brand positioning ---- */
+// Kept in sync with brand.ts: the two phrases the site must not lose.
+const POSITIONING = 'კინემატოგრაფიული ხარისხის ქართული გახმოვანება';
+const SLOGAN = 'იგრძენი კინო ქართულად.';
+{
+  if (llms && !llms.includes(POSITIONING)) fail('llms.txt does not state the dubbing positioning');
+  if (llms && !llms.includes(SLOGAN)) fail('llms.txt does not state the slogan');
+  // A disclaimer that names a format is not a claim; scan only the other lines.
+  const withoutDisclaimers = text => String(text).split('\n')
+    .filter(line => !/does not claim|no claim|არ ვამბობთ|არ აცხადებს|არ არის/i.test(line))
+    .join('\n');
+  if (llms && /dolby|atmos|\bDTS\b|surround sound/i.test(withoutDisclaimers(llms))) fail('llms.txt makes an unverified audio claim');
+
+  const home = readIfExists(path.join(dist, 'index.html')) || '';
+  if (!home.includes(POSITIONING)) warn('the homepage head does not carry the dubbing positioning');
+  if (!/<title>[^<]*კინემატოგრაფიული/.test(home) && !home.includes(POSITIONING)) fail('homepage title does not mention the positioning');
+
+  let badges = 0;
+  let verified = [];
+  try {
+    verified = JSON.parse(readFileSync(path.join(here, 'dubbing-verified.json'), 'utf8')).titles || [];
+  } catch { warn('seo/dubbing-verified.json is missing or invalid'); }
+  for (const file of walkHtml(dist)) {
+    const html = readFileSync(file, 'utf8');
+    const count = (html.match(/class="dub-badge"/g) || []).length;
+    badges += count;
+    const label = path.relative(dist, file);
+    // Claims the site must not make without proof.
+    if (/dolby|\batmos\b|\bDTS\b|surround sound|სერტიფიცირებ|ოფიცಿალური პარტნიორ/i.test(withoutDisclaimers(html))) {
+      fail(`${label}: page makes an unverified audio or partnership claim`);
+    }
+  }
+  if (!verified.length && badges) fail(`${badges} dubbing badge(s) are shown but seo/dubbing-verified.json lists no verified title`);
+  if (verified.length) console.log(`dubbing badges: ${badges} across ${verified.length} verified title(s)`);
+}
+
 const sitemap = readIfExists(path.join(dist, 'sitemap.xml'));
 const videoSitemap = readIfExists(path.join(dist, 'video-sitemap.xml'));
 const urls = sitemap ? parseLocs(sitemap) : [];

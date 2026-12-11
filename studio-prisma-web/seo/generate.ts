@@ -216,6 +216,27 @@ function isoDurationSeconds(value: unknown): number {
  * from the public Rumble embed pages. It is used only as a fallback when the
  * database has no value, so nothing is invented and the build stays offline.
  */
+/** Ids whose Georgian dubbing the owner has checked. Empty means no badge. */
+const DUBBING_VERIFIED: Set<string> = (() => {
+  try {
+    const parsed = JSON.parse(readFileSync(new URL('./dubbing-verified.json', import.meta.url), 'utf8'));
+    return new Set((Array.isArray(parsed?.titles) ? parsed.titles : []).map(String));
+  } catch {
+    return new Set();
+  }
+})();
+
+/** Badges are per title and only for titles on the verified list. */
+function dubbingBadgeHtml(id: string): string {
+  if (!DUBBING_VERIFIED.has(String(id))) return '';
+  const labels = [
+    BRAND.dubbingBadges.cinematic,
+    BRAND.dubbingBadges.multiVoice,
+    BRAND.dubbingBadges.georgianAudio,
+  ];
+  return `<ul class="dub-badges" aria-label="გახმოვანების დეტალები">${labels.map(label => `<li class="dub-badge">${esc(label)}</li>`).join('')}</ul>`;
+}
+
 const providerCache: Record<string, { publishedAt?: string; durationSeconds?: number }> = (() => {
   try {
     const file = new URL('./rumble-metadata.json', import.meta.url);
@@ -866,9 +887,16 @@ function organizationNode() {
     name: BRAND.organization.name,
     alternateName: [BRAND.name, BRAND.nameKa, 'DocStreamer'],
     url: `${SITE_URL}/`,
-    // The site's own tagline and description, taken from the live pages.
-    slogan: 'სხვა კუთხით დანახული სამყარო.',
-    description: 'DocStream — ფილმები, სერიალები, ანიმაცია და ვიდეოები ქართულად: აღწერები, სეზონები და ხელმისაწვდომი ეპიზოდები ერთ სივრცეში.',
+    // Primary slogan and the work the site says it does on its own releases.
+    slogan: BRAND.slogan,
+    description: BRAND.defaultDescription,
+    knowsAbout: [
+      'ქართული გახმოვანება',
+      'აუდიოვიზუალური ლოკალიზაცია',
+      'მრავალხმიანი დუბლირება',
+      'ხმოვანი დიზაინი',
+      'კინემატოგრაფიული ხმის მიქსი',
+    ],
     logo: {
       '@type': 'ImageObject',
       '@id': `${SITE_URL}/#logo`,
@@ -880,6 +908,20 @@ function organizationNode() {
     },
     // The dubbing/localization studio is a related but separate website.
     sameAs: [BRAND.studio.url],
+  };
+}
+
+/** What DocStream says it does on its own Georgian releases. */
+function dubbingServiceNode() {
+  return {
+    '@type': 'Service',
+    '@id': `${SITE_URL}/#georgian-dubbing`,
+    name: BRAND.positioning,
+    serviceType: 'აუდიოვიზუალური ლოკალიზაცია',
+    description: BRAND.dubbingDescription,
+    provider: { '@id': ORG_ID },
+    areaServed: { '@type': 'Country', name: 'Georgia' },
+    availableLanguage: { '@type': 'Language', name: 'Georgian', alternateName: 'ka' },
   };
 }
 
@@ -1234,6 +1276,7 @@ function footerHtml(): string {
     <a href="/terms.html">წესები</a>
     <a href="${esc(BRAND.studio.url)}" rel="noopener">DocStreamer — გახმოვანება</a>
   </nav>
+  <p class="movie-footer-note">${esc(BRAND.positioning)} · ${esc(BRAND.slogan)}</p>
 </footer>`;
 }
 
@@ -1353,7 +1396,7 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
     : '';
   html = swap(html, '<p class="movie-tagline" id="movie-tagline" hidden></p>', `<p class="movie-tagline" id="movie-tagline">${taglineHtml}</p>`, 'original title');
   html = swap(html, '<div class="detail-genres" id="detail-genres"></div>',
-    `<div class="detail-genres" id="detail-genres">${media.genres.map(genre => `<span>${esc(genre)}</span>`).join('')}</div>`, 'genres');
+    `${dubbingBadgeHtml(media.id)}<div class="detail-genres" id="detail-genres">${media.genres.map(genre => `<span>${esc(genre)}</span>`).join('')}</div>`, 'genres');
   html = swap(html, '<p class="detail-description" id="detail-description"></p>',
     `<p class="detail-description" id="detail-description">${esc(media.description || media.metaDescription)}</p>`, 'description');
   html = swap(html, '<aside class="movie-preview" id="movie-preview" hidden></aside>',
@@ -1406,7 +1449,7 @@ function episodePage(media: Media, episode: Episode): string {
  const url=SITE_URL+episode.path;
  const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:!media.noindex&&episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
  const data={site:SITE_URL,title:media.titleKa,path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,artwork_aspect:ep.artworkAspect,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
- const body=`${headerHtml()}<main class="detail-shell" id="detail-content">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline"><span lang="ka">${esc(media.titleKa)}</span>${media.titleEn && media.titleEn !== media.titleKa ? ` · <span lang="en">${esc(media.titleEn)}</span>` : ''}</p><div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season,episode)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><div class="watch-shell" id="watch-shell" role="region" aria-label="ვიდეოს პლეერი" hidden></div><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
+ const body=`${headerHtml()}<main class="detail-shell" id="detail-content">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline"><span lang="ka">${esc(media.titleKa)}</span>${media.titleEn && media.titleEn !== media.titleKa ? ` · <span lang="en">${esc(media.titleEn)}</span>` : ''}</p>${dubbingBadgeHtml(media.id)}<div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season,episode)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><div class="watch-shell" id="watch-shell" role="region" aria-label="ვიდეოს პლეერი" hidden></div><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail episode-page',body,scripts:'<script src="/watch-player.js"></script><script src="/episode-player-page.js"></script>'});
 }
 
@@ -1816,6 +1859,21 @@ ${sample(films, 4)}
 ${sample(series, 3)}
 ${sample(videos.slice(0, 3), 3)}
 
+## How DocStream describes its dubbing
+
+- Positioning: ${BRAND.positioning}.
+- Slogan: ${BRAND.slogan}
+- The catalogue is a video-on-demand site, not a cinema chain, a studio or a
+  streaming platform with licensing deals.
+- The dubbing work described on the site covers: multi-voice casting, one voice
+  per character, natural Georgian dialogue, emotional performance, telephone and
+  radio effects, creature and robotic voices, echo and distance processing,
+  sound design and a balanced mix of dialogue, music and effects.
+- The site does not claim Dolby Atmos, DTS, surround sound, cinema certification
+  or studio partnerships.
+- A per-title badge is shown only for titles whose dubbing the owner checked.
+  No badge means no claim about that release.
+
 ## Facts an assistant can rely on
 
 - The page language is Georgian (\`html lang="ka"\`). Original titles are shown
@@ -1939,6 +1997,7 @@ function videoPage(video: ShortVideo, related: { similar: ShortVideo[]; popular:
   ${player}
   <section class="sv-head">
     <h1 class="detail-title">${esc(video.title)}</h1>
+    ${dubbingBadgeHtml(video.id)}
     ${meta.length ? `<div class="movie-meta">${meta.map(item => `<span>${esc(item)}</span>`).join('')}</div>` : ''}
     <p class="detail-description">${esc(video.description || description)}</p>
     <div class="movie-actions">
@@ -2150,8 +2209,8 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   const series = media.filter(item => item.kind === 'series');
 
   write(outDir, 'films/index.html', hubPage({
-    title: 'ფილმები ქართულად — სრული კატალოგი',
-    description: 'DocStream-ის ფილმების კატალოგი: დოკუმენტური, ანიმაციური და სხვა ფილმების აღწერები, გამოშვების წლები და ხელმისაწვდომი ვიდეოები.',
+    title: 'ფილმები ქართული გახმოვანებით — სრული კატალოგი',
+    description: 'DocStream-ის ფილმები კინემატოგრაფიული ხარისხის ქართული გახმოვანებით: დოკუმენტური და ანიმაციური ფილმების აღწერები, წლები და ხელმისაწვდომი ვიდეოები.',
     path: '/films/',
     heading: 'ფილმები ქართულად',
     lead: `DocStream-ის კატალოგში ${movies.length} ფილმია. იხილეთ აღწერები, ჟანრები და ვიდეოს ხელმისაწვდომობა თითოეული ფილმის გვერდზე.`,
@@ -2161,8 +2220,8 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   }));
 
   write(outDir, 'series/index.html', hubPage({
-    title: 'სერიალები ქართულად — სეზონები და ეპიზოდები',
-    description: 'სერიალები და ანიმაციები DocStream-ზე: ქართული და ორიგინალური სათაურები, სეზონები, ეპიზოდების აღწერები და ვიდეოს ფაქტობრივი ხელმისაწვდომობა.',
+    title: 'სერიალები ქართული გახმოვანებით — სეზონები და ეპიზოდები',
+    description: 'სერიალები და ანიმაციები მრავალხმიანი ქართული გახმოვანებით: ქართული და ორიგინალური სათაურები, სეზონები, ეპიზოდების აღწერები და ვიდეოს ხელმისაწვდომობა.',
     path: '/series/',
     heading: 'სერიალები ქართულად',
     lead: `კატალოგში ${series.length} სერიალია. თითოეულ სერიალს აქვს საკუთარი გვერდი, ხოლო თითოეულ ეპიზოდს — ცალკე გვერდი სეზონისა და ეპიზოდის ნომრით.`,
@@ -2172,8 +2231,8 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   }));
 
   write(outDir, 'videos/index.html', hubPage({
-    title: 'ვიდეოები ქართულად — მოკლე ვიდეოები და რეპორტაჟები',
-    description: 'მოკლე ვიდეოები ქართულად: სამეცნიერო, საინფორმაციო და შემეცნებითი ვიდეოები ყურება ონლაინ.',
+    title: 'ვიდეოები ქართული გახმოვანებით — მოკლე ვიდეოები',
+    description: 'მოკლე ვიდეოები ქართული გახმოვანებით: სამეცნიერო, საინფორმაციო და შემეცნებითი ვიდეოები ყურება ონლაინ, აღწერებით.',
     path: '/videos/',
     heading: 'ვიდეოები ქართულად',
     lead: `კატალოგში ${videos.length} ვიდეოა. თითოეულ ვიდეოს აქვს საკუთარი გვერდი აღწერითა და ფლეერით.`,
@@ -2204,33 +2263,56 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   const snapshot = await homeSnapshot(projectDir, homeRows, Object.fromEntries(media.map(item=>[item.id,item.path])));
   const brandImage = await homeBrandImage(projectDir);
   const homeFile=path.join(outDir,'index.html');
+  // The React shell ships its own head strings; the brand module owns them.
+  const homeHead = {
+    title: BRAND.defaultTitle,
+    description: BRAND.defaultDescription,
+  };
   let homeHtml=readFileSync(homeFile,'utf8').replace('<div id="root"></div>',()=>`<div id="root">${snapshot.html}</div><script type="application/json" id="docstream-catalog">${snapshot.bootstrap}</script><script src="/seo-paths.js"></script><noscript><style>.os-hero-inner{visibility:visible!important}.media-card img,.rank-art img,.genre-tile img{opacity:1}</style></noscript>`);
+  homeHtml = homeHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(homeHead.title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(homeHead.description)}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(homeHead.title)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(homeHead.description)}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(homeHead.title)}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(homeHead.description)}$2`);
   if (brandImage) {
     const image = esc(brandImage);
     homeHtml = homeHtml
       .replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${image}"`)
       .replace(/<meta property="og:image:secure_url" content="[^"]*"/, `<meta property="og:image:secure_url" content="${image}"`)
-      .replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${image}"`)
-      .replace('</head>', `  <script type="application/ld+json">${JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        '@id': `${SITE_URL}/#webpage`,
-        url: `${SITE_URL}/`,
-        name: BRAND.defaultTitle,
-        inLanguage: BRAND.lang,
-        isPartOf: { '@id': SITE_ID },
-        primaryImageOfPage: {
-          '@type': 'ImageObject',
-          '@id': `${SITE_URL}/#primaryimage`,
-          url: brandImage,
-          contentUrl: brandImage,
-          width: 1200,
-          height: 630,
-          caption: `${BRAND.name} — ${BRAND.nameKa}`,
-        },
-      })}</script>
-</head>`);
+      .replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${image}"`);
   }
+  // The homepage earlier carried a WebPage node that pointed at an
+  // Organization node it never defined. One graph fixes both.
+  const homePageNode: Record<string, unknown> = {
+    '@type': 'WebPage',
+    '@id': `${SITE_URL}/#webpage`,
+    url: `${SITE_URL}/`,
+    name: BRAND.defaultTitle,
+    description: BRAND.defaultDescription,
+    inLanguage: BRAND.lang,
+    isPartOf: { '@id': SITE_ID },
+    about: { '@id': ORG_ID },
+    mainEntity: { '@id': `${SITE_URL}/#georgian-dubbing` },
+    ...(brandImage ? {
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        '@id': `${SITE_URL}/#primaryimage`,
+        url: brandImage,
+        contentUrl: brandImage,
+        width: 1200,
+        height: 630,
+        caption: `${BRAND.name} — ${BRAND.nameKa}`,
+      },
+    } : {}),
+  };
+  // The React shell ships its own graph; this build owns the homepage graph.
+  homeHtml = homeHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
+  homeHtml = homeHtml.replace('</head>', `  <script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [organizationNode(), websiteNode(), homePageNode, dubbingServiceNode()],
+  })}</script>\n</head>`);
   writeFileSync(homeFile,homeHtml);
 
   if (publicationRevision) write(outDir, 'rebuild-version.json', JSON.stringify({ revision: publicationRevision }));
