@@ -16,6 +16,26 @@ const dist = path.resolve(here, '..', 'dist');
 const originArgIndex = process.argv.indexOf('--url');
 const remote = originArgIndex > -1 ? process.argv[originArgIndex + 1]?.replace(/\/+$/, '') : '';
 
+/** robots.txt groups: one or more User-agent lines, then their directives. */
+function robotsGroups(text) {
+  const groups = [];
+  let current = null;
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.replace(/#.*/, '').trim();
+    if (!line) continue;
+    const key = (line.split(':')[0] || '').toLowerCase();
+    const value = line.slice(line.indexOf(':') + 1).trim();
+    if (key === 'user-agent') {
+      if (!current || current.declared) { current = { agents: [], directives: [], declared: false }; groups.push(current); }
+      current.agents.push(value);
+    } else if (current) {
+      if (key !== 'sitemap' && key !== 'clean-param') current.declared = true;
+      current.directives.push(`${key}: ${value}`);
+    }
+  }
+  return groups;
+}
+
 function isoSeconds(value) {
   const match = String(value || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   return match ? Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0) : 0;
@@ -79,6 +99,10 @@ function checkHtml(file, url = '') {
     fail(`${label}: ${h1s.length} <h1> headings, expected exactly one`);
   } else if (!hasHeadingText(h1s[0])) {
     fail(`${label}: empty <h1>`);
+  }
+  // The page language is Georgian; any English title must say so.
+  if (/class="movie-tagline"[^>]*>[^<]*[A-Za-z]{3,}/.test(html) && !/lang="en"/.test(html)) {
+    warn(`${label}: an English title is not marked with lang="en"`);
   }
 
   // Images: every <img> needs alt. An empty alt is allowed only for decoration
@@ -157,7 +181,7 @@ function checkHtml(file, url = '') {
 
 /* ---------------------------------------------------------------- local ---- */
 
-const sitemaps = ['sitemap.xml', 'video-sitemap.xml', 'image-sitemap.xml', 'robots.txt', 'seo-paths.js', 'favicon.ico', 'favicon.svg'];
+const sitemaps = ['sitemap.xml', 'video-sitemap.xml', 'image-sitemap.xml', 'robots.txt', 'llms.txt', 'seo-paths.js', 'favicon.ico', 'favicon.svg'];
 for (const name of sitemaps) {
   if (!existsSync(path.join(dist, name))) fail(`dist/${name} was not generated`);
 }
@@ -165,6 +189,43 @@ for (const name of sitemaps) {
 const robots = readIfExists(path.join(dist, 'robots.txt')) || '';
 for (const name of ['sitemap.xml', 'video-sitemap.xml', 'image-sitemap.xml']) {
   if (!robots.includes(name)) fail(`robots.txt does not reference ${name}`);
+}
+
+/* ---------------------------------------------------------- AI access ---- */
+// Answer crawlers must reach public pages; training crawlers must not.
+{
+  const groups = robotsGroups(robots);
+  const groupFor = name => {
+    const group = groups.find(entry => entry.agents.some(agent => agent.toLowerCase() === name.toLowerCase()));
+    return group ? group.directives.join('\n') : '';
+  };
+  for (const name of ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'DuckAssistBot']) {
+    const group = groupFor(name);
+    if (!group) fail(`robots.txt has no group for the AI answer crawler ${name}`);
+    else if (/^\s*disallow:\s*\/\s*$/im.test(group)) fail(`robots.txt blocks the AI answer crawler ${name} from the whole site`);
+  }
+  const searchBots = ['Googlebot', 'Bingbot', 'YandexBot'];
+  for (const name of searchBots) {
+    const group = groupFor(name);
+    if (group && /^\s*disallow:\s*\/\s*$/im.test(group)) fail(`robots.txt blocks the search engine ${name}`);
+  }
+  for (const name of ['GPTBot', 'CCBot', 'ClaudeBot', 'Bytespider']) {
+    const group = groupFor(name);
+    if (!group) warn(`robots.txt has no training-crawler rule for ${name}`);
+    else if (!/^\s*disallow:\s*\/\s*$/im.test(group)) fail(`robots.txt does not stop the training crawler ${name}`);
+  }
+  if (!/Disallow: \/admin\.html/.test(robots)) fail('robots.txt no longer protects /admin.html');
+  if (!/Disallow: \/api\//.test(robots)) fail('robots.txt no longer protects /api/');
+}
+
+const llms = readIfExists(path.join(dist, 'llms.txt'));
+if (llms === null) fail('llms.txt was not generated');
+else {
+  if (!/^#\s+\S+/m.test(llms)) fail('llms.txt has no Markdown H1');
+  if (!/\[[^\]]+\]\(https?:\/\/[^)]+\)/.test(llms)) fail('llms.txt has no absolute Markdown link');
+  if (llms.length < 50) fail('llms.txt is too short to be useful');
+  if (/\[TODO|\[placeholder|lorem ipsum/i.test(llms)) fail('llms.txt contains placeholder text');
+  if (!llms.includes('docstream.live')) fail('llms.txt does not name the site domain');
 }
 
 const sitemap = readIfExists(path.join(dist, 'sitemap.xml'));
@@ -362,7 +423,8 @@ if (remote) {
   // robots.txt: every crawler must be allowed the public site, denied the private one.
   const crawlerRules = readIfExists(path.join(dist, 'robots.txt')) || '';
   if (!/User-agent: \*/.test(crawlerRules)) fail('robots.txt has no User-agent: * section');
-  if (/^Disallow: \/\s*$/m.test(crawlerRules)) fail('robots.txt blocks the whole site');
+  const starGroup = robotsGroups(crawlerRules).find(group => group.agents.includes('*')) || { directives: [] };
+  if (starGroup.directives.some(line => /^disallow:\s*\/\s*$/.test(line))) fail('robots.txt blocks the whole site');
   for (const rule of ['Disallow: /admin.html', 'Disallow: /api/']) {
     if (!crawlerRules.includes(rule)) fail(`robots.txt lost the ${rule} rule`);
   }

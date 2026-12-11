@@ -1345,7 +1345,13 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
     `<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true" style="background-image:url('${esc(media.backdrop).replace(/'/g, '%27')}')"></div>`, 'backdrop');
   html = swap(html, '<span id="movie-kicker"></span>', `<span id="movie-kicker">${esc(kicker)}</span>`, 'kicker');
   html = swap(html, '<span id="detail-title"></span>', `<span id="detail-title">${esc(media.titleKa)}</span>`, 'h1');
-  html = swap(html, '<p class="movie-tagline" id="movie-tagline" hidden></p>', `<p class="movie-tagline" id="movie-tagline">${esc((media.titleEn && media.titleEn !== media.titleKa ? media.titleEn : '') || clean(media.row.tagline))}</p>`, 'original title');
+  // Georgian is the page language; the original title is marked up as English
+  // so a reader and a language model both know which title is which.
+  const taglineText = (media.titleEn && media.titleEn !== media.titleKa ? media.titleEn : '') || clean(media.row.tagline);
+  const taglineHtml = taglineText
+    ? `${hasGeorgian(taglineText) ? '' : '<span class="sr-only">ორიგინალური სახელწოდება: </span>'}<span lang="${hasGeorgian(taglineText) ? 'ka' : 'en'}">${esc(taglineText)}</span>`
+    : '';
+  html = swap(html, '<p class="movie-tagline" id="movie-tagline" hidden></p>', `<p class="movie-tagline" id="movie-tagline">${taglineHtml}</p>`, 'original title');
   html = swap(html, '<div class="detail-genres" id="detail-genres"></div>',
     `<div class="detail-genres" id="detail-genres">${media.genres.map(genre => `<span>${esc(genre)}</span>`).join('')}</div>`, 'genres');
   html = swap(html, '<p class="detail-description" id="detail-description"></p>',
@@ -1357,8 +1363,9 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
   const noScriptPlayer = media.kind === 'movie' && media.video && !media.comingSoon
     ? `<noscript><iframe src="${esc(media.video)}" title="${esc(media.titleKa)}" allowfullscreen></iframe></noscript>`
     : '';
-  html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
-    `\n${noScriptPlayer}</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+  // The player shell is a region, not a second <main> landmark.
+  const watchShell = '<div class="watch-shell" id="watch-shell" role="region" aria-label="ვიდეოს პლეერი" hidden></div>';
+  html = swap(html, `</main>\n${watchShell}`, `\n${noScriptPlayer}</main>\n${watchShell}`, 'episode index');
   html = swap(html, '<script src="seo-paths.js"></script>', '<script src="/seo-paths.js"></script>', 'seo paths');
   html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
     '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
@@ -1399,7 +1406,7 @@ function episodePage(media: Media, episode: Episode): string {
  const url=SITE_URL+episode.path;
  const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:!media.noindex&&episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
  const data={site:SITE_URL,title:media.titleKa,path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,artwork_aspect:ep.artworkAspect,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
- const body=`${headerHtml()}<main class="detail-shell" id="detail-content">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline">${esc(media.titleKa)}</p><div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season,episode)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><main class="watch-shell" id="watch-shell" hidden></main><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
+ const body=`${headerHtml()}<main class="detail-shell" id="detail-content">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline"><span lang="ka">${esc(media.titleKa)}</span>${media.titleEn && media.titleEn !== media.titleKa ? ` · <span lang="en">${esc(media.titleEn)}</span>` : ''}</p><div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season,episode)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><div class="watch-shell" id="watch-shell" role="region" aria-label="ვიდეოს პლეერი" hidden></div><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail episode-page',body,scripts:'<script src="/watch-player.js"></script><script src="/episode-player-page.js"></script>'});
 }
 
@@ -1695,21 +1702,68 @@ ${rows.join('\n')}
 </urlset>
 `;
 }
+const PRIVATE_PATHS = [
+  '/admin.html',
+  '/admin_articles.html',
+  '/api/',
+  '/rebuild-version.json',
+].map(entry => `Disallow: ${entry}`).join('\n');
+
+/*
+ * Answer crawlers fetch pages so an assistant can cite them at the moment a
+ * user asks. Training crawlers collect content into a model. They are named
+ * separately here: the first group may read the public catalogue with the same
+ * limits as search engines, the second group gets nothing.
+ */
+const AI_ANSWER_CRAWLERS = [
+  'OAI-SearchBot',      // ChatGPT Search
+  'ChatGPT-User',       // ChatGPT, on behalf of a signed-in user
+  'PerplexityBot',      // Perplexity index
+  'Perplexity-User',    // Perplexity, on behalf of a signed-in user
+  'Claude-SearchBot',   // Claude search
+  'Claude-User',        // Claude, on behalf of a signed-in user
+  'DuckAssistBot',      // DuckDuckGo AI answers
+  'Google-Extended',    // Gemini grounding (never used for Search ranking)
+  'Applebot',           // Siri and Spotlight suggestions
+];
+
+const AI_TRAINING_CRAWLERS = [
+  'GPTBot',
+  'ClaudeBot',
+  'anthropic-ai',
+  'CCBot',
+  'Bytespider',
+  'Meta-ExternalAgent',
+  'Amazonbot',
+  'cohere-ai',
+  'Applebot-Extended',
+  'Diffbot',
+];
+
 function robotsTxt(): string {
   if (process.env.VERCEL_ENV === 'preview') return 'User-agent: *\nDisallow: /\n';
   return `# robots.txt — ${SITE_NAME}
+# Public catalogue pages: ${SITE_URL}/sitemap.xml
+
 User-agent: *
 Allow: /
-Disallow: /admin.html
-Disallow: /admin_articles.html
-Disallow: /api/
-Disallow: /rebuild-version.json
+${PRIVATE_PATHS}
 
 # Images must stay crawlable for Google Images, Bing Images and Brave.
 Allow: /images/
 Allow: /social/
 Allow: /favicon.ico
 Allow: /favicon.svg
+
+# AI answer and search crawlers: public pages only, same limits as above.
+${AI_ANSWER_CRAWLERS.map(name => `User-agent: ${name}`).join('\n')}
+Allow: /
+${PRIVATE_PATHS}
+
+# Model-training crawlers: the public catalogue is not offered for training.
+# These rules do not change how search engines rank the site.
+${AI_TRAINING_CRAWLERS.map(name => `User-agent: ${name}`).join('\n')}
+Disallow: /
 
 # Yandex: these query parameters never change the page content.
 Clean-param: play&section&type /watch_movie.html
@@ -1719,6 +1773,69 @@ Clean-param: play&section&type /watch_article.html
 Sitemap: ${SITE_URL}/sitemap.xml
 Sitemap: ${SITE_URL}/video-sitemap.xml
 Sitemap: ${SITE_URL}/image-sitemap.xml
+`;
+}
+
+/*
+ * llms.txt is an optional summary for language models. It is not a ranking
+ * factor and no engine promises to read it. It states only verifiable facts:
+ * what the catalogue contains, how the pages are structured, and who publishes
+ * the Georgian versions. It never claims a dubbing credit that is not proven.
+ */
+function llmsTxt(media: Media[], videos: ShortVideo[], articles: Article[]): string {
+  const films = media.filter(item => item.kind === 'movie' && !item.noindex);
+  const series = media.filter(item => item.kind === 'series' && !item.noindex);
+  const episodeCount = series.reduce((sum, item) => sum + item.episodes.filter(episode => episode.videoUrl).length, 0);
+  const sample = (items: { url: string; titleKa: string }[], limit: number) =>
+    items.slice(0, limit).map(item => `- [${item.titleKa}](${item.url})`).join('\n');
+  return `# DocStream
+
+> DocStream is a Georgian-language video catalogue at ${SITE_URL}. It lists
+> documentaries, films, animations and series with Georgian titles, original
+> titles, descriptions, seasons, episodes and verified playback links.
+
+## What the site contains
+
+- ${films.length} films and documentaries, each on its own page.
+- ${series.length} series with ${episodeCount} episodes that have a working video.
+- ${videos.length} short videos, each on its own watch page.
+- ${articles.length} written articles.
+
+## Main sections
+
+- [Films and documentaries](${SITE_URL}/films/)
+- [Series](${SITE_URL}/series/)
+- [Short videos](${SITE_URL}/videos/)
+- [Articles](${SITE_URL}/articles/)
+- [How the catalogue works](${SITE_URL}/documents.html)
+- [About DocStream](${SITE_URL}/about.html)
+
+## Examples
+
+${sample(films, 4)}
+${sample(series, 3)}
+${sample(videos.slice(0, 3), 3)}
+
+## Facts an assistant can rely on
+
+- The page language is Georgian (\`html lang="ka"\`). Original titles are shown
+  in English where the catalogue stores them.
+- Pages are complete in the initial HTML. They do not need JavaScript to be read.
+- Structured data on every page: Organization, WebSite, WebPage, BreadcrumbList,
+  and Movie, TVSeries, TVSeason, TVEpisode or VideoObject as the page requires.
+- Videos are embedded from Rumble. The site has no direct video file URL and
+  never publishes one.
+- DocStream publishes the Georgian version on its own Rumble channel. The site
+  does not state who dubbed or subtitled a title unless the page says so.
+- Publication dates and durations come from the provider's public embed page.
+  They are never estimated.
+
+## Machine-readable files
+
+- [Sitemap](${SITE_URL}/sitemap.xml)
+- [Video sitemap](${SITE_URL}/video-sitemap.xml)
+- [Image sitemap](${SITE_URL}/image-sitemap.xml)
+- [robots.txt](${SITE_URL}/robots.txt)
 `;
 }
 
@@ -2121,6 +2238,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   write(outDir, 'video-sitemap.xml', videoSitemapXml(media, videos));
   write(outDir, 'image-sitemap.xml', imageSitemapXml(media, videos, articles));
   write(outDir, 'robots.txt', robotsTxt());
+  write(outDir, 'llms.txt', llmsTxt(media, videos, articles));
   write(outDir, 'seo-paths.js', seoPathsJs(media, videos, articles));
   const legacy:any={movies:{},videos:{},articles:{}};
   for(const item of media)legacy.movies[item.id]={path:item.path,seasons:Object.fromEntries(Array.from(new Set(item.episodes.map(ep=>ep.season))).map(number=>[number,item.path+`season-${number}/`])),episodes:Object.fromEntries(item.episodes.map(ep=>[`${ep.season}:${ep.number}`,ep.path]))};
