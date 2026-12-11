@@ -1294,7 +1294,7 @@ function documentHtml(options: {
   ${options.head}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="/detail-page.css">
   <link rel="stylesheet" href="/watch-player.css">
   <link rel="stylesheet" href="/episode-ui.css">
@@ -2313,6 +2313,17 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     '@context': 'https://schema.org',
     '@graph': [organizationNode(), websiteNode(), homePageNode, dubbingServiceNode()],
   })}</script>\n</head>`);
+  // Ten image preloads competed with the LCP image. Keep one, the hero.
+  const heroBackdrop = (() => {
+    try {
+      const parsed = JSON.parse(snapshot.bootstrap);
+      return parsed?.items?.[0]?.backdropUrl || '';
+    } catch { return ''; }
+  })();
+  homeHtml = homeHtml.replace(/<link rel="preload" as="image"[^>]*>/g, '');
+  if (heroBackdrop) {
+    homeHtml = homeHtml.replace('</head>', `  <link rel="preload" as="image" href="${esc(heroBackdrop)}" fetchpriority="high">\n</head>`);
+  }
   writeFileSync(homeFile,homeHtml);
 
   if (publicationRevision) write(outDir, 'rebuild-version.json', JSON.stringify({ revision: publicationRevision }));

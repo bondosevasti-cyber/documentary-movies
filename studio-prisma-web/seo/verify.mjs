@@ -392,6 +392,33 @@ walk(dist);
   const admin = cacheOf('/admin:rest(.*)');
   if (admin && !/no-store/.test(admin)) fail('vercel.json: admin responses must use no-store');
 }
+/* ------------------------------------------------------- performance ---- */
+{
+  const withoutNoscript = text => String(text).replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+  const blockingFont = /<link[^>]+fonts\.googleapis\.com\/css2[^>]*rel="stylesheet"/;
+  const home = readIfExists(path.join(dist, 'index.html')) || '';
+  const preloads = (home.match(/<link rel="preload" as="image"/g) || []).length;
+  if (preloads > 1) fail(`index.html preloads ${preloads} images; only the LCP hero may be preloaded`);
+  if (preloads === 1 && !/<link rel="preload" as="image"[^>]*fetchpriority="high"/i.test(home)) {
+    fail('the single image preload on index.html must carry fetchpriority="high"');
+  }
+  if (blockingFont.test(withoutNoscript(home))) fail('index.html loads the Google font stylesheet synchronously');
+  for (const file of walkHtml(dist)) {
+    const html = readFileSync(file, 'utf8');
+    const label = path.relative(dist, file);
+    if (/^admin/.test(label)) continue;
+    if (blockingFont.test(withoutNoscript(html))) fail(`${label}: font stylesheet blocks rendering`);
+    // On watch pages the first picture inside <main> is the LCP image.
+    const heroPage = /^film\/[^/]+\/index\.html$/.test(label) || (label.startsWith('series/') && /^(index\.html|season-\d+\/episode-\d+\/index\.html)$/.test(label.replace(/^series\/[^/]+\//, ''))) ;
+    // Video watch pages have no hero <img>: the LCP element is the player iframe.
+    if (heroPage) {
+      const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] || '';
+      const firstImage = main.match(/<img[^>]*>/)?.[0] || '';
+      if (/loading="lazy"/.test(firstImage)) fail(`${label}: the first image in <main> is lazy-loaded`);
+    }
+  }
+}
+
 const sitemapPaths = new Set(urls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
 for (const file of generated) {
   const relative = `/${path.relative(dist, path.dirname(file)).split(path.sep).join('/')}`;
