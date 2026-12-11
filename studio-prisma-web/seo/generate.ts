@@ -1637,11 +1637,16 @@ Disallow: /admin_articles.html
 Disallow: /api/
 Disallow: /rebuild-version.json
 
-# Images must stay crawlable for Google Images.
+# Images must stay crawlable for Google Images, Bing Images and Brave.
 Allow: /images/
 Allow: /social/
 Allow: /favicon.ico
 Allow: /favicon.svg
+
+# Yandex: these query parameters never change the page content.
+Clean-param: play&section&type /watch_movie.html
+Clean-param: play&section&type /watch_video.html
+Clean-param: play&section&type /watch_article.html
 
 Sitemap: ${SITE_URL}/sitemap.xml
 Sitemap: ${SITE_URL}/video-sitemap.xml

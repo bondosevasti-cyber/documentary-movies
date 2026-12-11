@@ -356,3 +356,112 @@ npx lighthouse https://www.docstream.live/ --only-categories=performance,accessi
 
 - `published_at` ველი ვიდეოებსა და ეპიზოდებში (მიგრაცია მზადდება მხოლოდ დამტკიცების შემდეგ).
 - deploy (production) — Phase 2-ის შედეგები ცოცხალ საიტზე ჯერ არ ჩანს.
+
+---
+
+# Phase 3 — გლობალური საძიებო სისტემები
+
+- **ბრენჩი:** `audit/phase-1-baseline`
+- **deploy:** არ გაკეთებულა; გარე ანგარიშები (GSC, Bing, Yandex) არ შეხებია
+- **ხარჯი:** $0
+
+## 12.1 ოფიციალური დოკუმენტაციის შედეგი (2026-12-11)
+
+| ძრავა | რას იღებს | როგორ აცნობო |
+|---|---|---|
+| Google | საკუთარი ინდექსი | Search Console: sitemap + „Request indexing“ (IndexNow-ს არ იღებს) |
+| Bing | საკუთარი ინდექსი | Bing Webmaster Tools ან **IndexNow** (Bing-ის რეკომენდაცია) |
+| Yahoo | Bing-ის შედეგები | მხოლოდ Bing (Yahoo-ს საკუთარი ფორმა არ აქვს) |
+| DuckDuckGo | ძირითადად Bing | მხოლოდ Bing (საკუთარი გაგზავნის ფორმა არ აქვს) |
+| Yandex | საკუთარი ინდექსი | Yandex Webmaster ან IndexNow |
+| Brave | საკუთარი ინდექსი | მხოლოდ `https://search.brave.com/submit-url` (ერთი URL) |
+| Seznam.cz, Naver, Yep | საკუთარი ინდექსი | IndexNow |
+| Mojeek | ბმულებით | გაგზავნის ფორმა არ აქვს |
+
+წყაროები: indexnow.org (FAQ, `searchengines.json`), Bing Webmaster Tools „URL Submission“
+და „IndexNow“, Yandex Webmaster „IndexNow“, Brave-ის ოფიციალური გვერდი.
+
+**მთავარი დასკვნა:** ერთი IndexNow შეტყობინება მიდის Bing-ზე, Yandex-ზე, Seznam-ზე,
+Naver-სა და Yep-ზე, და იმავდროულად ფარავს Yahoo-ს და DuckDuckGo-ს (Bing-ის ინდექსით).
+Google IndexNow-ში არ მონაწილეობს — მისთვის მხოლოდ sitemap და Search Console მუშაობს.
+
+## 12.2 რა დაემატა
+
+1. **IndexNow (ახალი, უფასო)**
+   - `e84b9fe63436472b6665c35de58d6a94.txt` — საჯარო გასაღების ფაილი საიტის ძირში
+     (ბილდის დროს `dist`-ში კოპირდება).
+   - `studio-prisma-web/api/indexnow.js` — ხელმოწერილი endpoint.
+     იგივე HMAC სქემა, რაც `/api/rebuild`-ს (ახალი სეკრეტი არ დასჭირდა).
+     იღებს მხოლოდ `https://www.docstream.live`-ის URL-ებს query-ს გარეშე;
+     დედუპლიკაცია მოთხოვნაში (Set) + 6 საათის კულდაუნი;
+     მაქსიმუმ 200 URL ერთ მოთხოვნაში; 401 ხელმოწერის გარეშე; `no-store` და `noindex`.
+   - `scripts/submit-indexnow.mjs` — ხელით გაშვება:
+     `REBUILD_SECRET=... node scripts/submit-indexnow.mjs --sitemap studio-prisma-web/dist/sitemap.xml`
+     (`--dry-run` მხოლოდ ითვლის).
+   - `studio-prisma-web/seo/test-indexnow.mjs` — 14 ოფლაინ ტესტი, ჩართულია `npm run seo:test`-ში.
+
+2. **robots.txt** — დაემატა Yandex-ის `Clean-param` სამი ძველი გვერდისთვის
+   (`?play`, `?section`, `?type` დუბლიკატებს არ ქმნის). დანარჩენი წესები უცვლელი.
+
+3. **HTTP headers (`vercel.json`)**
+   - `Content-Language: ka` — ენის სწორი მეტამონაცემი პასუხზე.
+   - `/api/(.*)` → `Cache-Control: no-store` + `X-Robots-Tag: noindex, nofollow`.
+   - `api/indexnow.js` → `maxDuration: 15`.
+
+4. **`seo/verify.mjs`** — ახალი შემოწმებები: IndexNow გასაღების ფაილი, robots.txt-ის
+   აუცილებელი წესები, sitemap URL-ების კანონიკურობა (https + www), hreflang-ის არარსებობა,
+   `Content-Language`, API-ს `noindex`/`no-store`, indexnow ფუნქციის რეგისტრაცია.
+
+## 12.3 ვალიდაცია
+
+| შემოწმება | შედეგი |
+|---|---|
+| `npm run build` | 0 |
+| `npm run seo:verify` | 0 — ყველა შემოწმება გავიდა |
+| `npm run seo:test` | 0 — მათ შორის IndexNow 14/14 |
+| XML სიტემაპები (`xmllint`) | 3/3 ვალიდური |
+| გასაღების ფაილი ლოკალურად | 200, შიგთავსი = ფაილის სახელი |
+| `submit-indexnow.mjs --dry-run` | 172 კანონიკური URL |
+| Googlebot / bingbot / YandexBot / BraveBot / DuckDuckBot / Yahoo Slurp | 200, ერთი H1, ქართული ტექსტი HTML-ში |
+
+## 12.4 რაც შეგნებულად არ გაკეთდა
+
+- **hreflang** არ დაემატა — ინგლისური ეკვივალენტური გვერდები არ არსებობს;
+  ცრუ hreflang ზიანს აყენებს. ინგლისური სათაურები `alternateName`-შია.
+- **სურათების ფაილების სახელები** Supabase-ში `cover_1789...webp` ფორმატშია.
+  მათი გადარქმევა ბაზაში არსებულ URL-ებს გატეხავს — ამიტომ აღწერა `alt`-ით,
+  `image:title`-ით და მიმდებარე ტექსტით მოდის (Phase 1-2).
+- **Google Indexing API** არ გამოყენებულა (ოფიციალურად მხოლოდ ვაკანსიების/ტრანსლაციისთვისაა).
+- **ავტომატური გაგზავნა deploy-ის შემდეგ** ჯერ არ არის ჩართული: Vercel-ის ბილდი
+  მთავრდება იქამდე, სანამ URL ცოცხალი გახდება. საჭიროა post-deploy trigger
+  (ცალკე ნაბიჯი, დამტკიცებით). ახლა გაგზავნა ხდება ხელით სკრიპტით.
+
+## 12.5 სახელმძღვანელო ნაბიჯები (მხოლოდ თქვენ — ანგარიშები არ შემიცვლია)
+
+1. **Google Search Console** — https://search.google.com/search-console
+   - დაამატეთ property (`https://www.docstream.live/`), დაადასტურეთ DNS TXT ან HTML ფაილით.
+   - Sitemaps: `sitemap.xml`, `video-sitemap.xml`, `image-sitemap.xml`.
+   - მნიშვნელოვანი გვერდები: URL Inspection → „Request indexing“ (მხოლოდ ერთეულები).
+2. **Bing Webmaster Tools** — https://www.bing.com/webmasters
+   - ყველაზე სწრაფი: „Import from Google Search Console“.
+   - Sitemaps: იგივე სამი URL.
+   - IndexNow: გახსენით „IndexNow“ და შეამოწმეთ, რომ
+     `https://www.docstream.live/e84b9fe63436472b6665c35de58d6a94.txt` 200-ს აბრუნებს.
+3. **Yandex Webmaster** — https://webmaster.yandex.ru
+   - დაამატეთ საიტი, დაადასტურეთ, sitemap + IndexNow (მხარდაჭერილია).
+4. **Brave Search** — https://search.brave.com/submit-url (მხოლოდ მთავარი გვერდი/ერთეული URL).
+5. **DuckDuckGo / Yahoo** — არაფერი საჭიროა: Bing-ის ინდექსი ფარავს.
+6. **Seznam / Naver / Yep** — IndexNow ფარავს, ცალკე რეგისტრაცია არ სჭირდება.
+7. **IndexNow გაშვება deploy-ის შემდეგ:**
+   ```bash
+   REBUILD_SECRET=<სეკრეტი> node scripts/submit-indexnow.mjs --sitemap studio-prisma-web/dist/sitemap.xml
+   ```
+   პასუხი `202` ნიშნავს, რომ ბატჩი მიღებულა.
+
+## 12.6 შეზღუდვები
+
+- ინდექსაციის შედეგი (რამდენი გვერდი გამოჩნდება Google/Bing-ში) გარანტია არ არის;
+  IndexNow მხოლოდ აცნობებს ცვლილებას.
+- Google-ის 4 ინდექსირებული გვერდი ჯერ არ შეცვლილა — საჭიროა ცოცხალი deploy და
+  Search Console-ის მონაცემები.
+- Phase 2-ის `VideoObject` ბლოკერი ისევ ღიაა (`published_at` ველი).

@@ -10,6 +10,23 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin"
+        },
+        {
+          "key": "Content-Language",
+          "value": "ka"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
@@ -86,6 +103,9 @@
     },
     "api/legacy.js": {
       "maxDuration": 10
+    },
+    "api/indexnow.js": {
+      "maxDuration": 15
     }
   },
   "rewrites": [

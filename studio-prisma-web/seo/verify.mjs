@@ -263,6 +263,48 @@ if (remote) {
   }
 }
 
+/* ---------------------------------------- search engine integrations ---- */
+{
+  // IndexNow key file: the name is the key and the content must match it.
+  const keyDir = dist;
+  const keyFile = readdirSync(keyDir).find(name => /^[a-z0-9-]{8,128}\.txt$/.test(name));
+  if (keyFile) {
+    const key = keyFile.replace(/\.txt$/, '');
+    if (readIfExists(path.join(dist, keyFile)).trim() !== key) fail(`dist/${keyFile}: key file must contain its own name`);
+  } else {
+    fail('dist has no IndexNow key file (<key>.txt)');
+  }
+
+  // robots.txt: every crawler must be allowed the public site, denied the private one.
+  const crawlerRules = readIfExists(path.join(dist, 'robots.txt')) || '';
+  if (!/User-agent: \*/.test(crawlerRules)) fail('robots.txt has no User-agent: * section');
+  if (/^Disallow: \/\s*$/m.test(crawlerRules)) fail('robots.txt blocks the whole site');
+  for (const rule of ['Disallow: /admin.html', 'Disallow: /api/']) {
+    if (!crawlerRules.includes(rule)) fail(`robots.txt lost the ${rule} rule`);
+  }
+  if (!/Clean-param: play/.test(crawlerRules)) warn('robots.txt has no Yandex Clean-param rule for ?play= links');
+
+  // Every sitemap URL must be an absolute https URL on the canonical host.
+  for (const url of urls) {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' || parsed.host !== 'www.docstream.live') fail(`sitemap URL is not canonical: ${url}`);
+  }
+
+  // One language means no hreflang: a wrong hreflang is worse than none.
+  const homeHtml = readIfExists(path.join(dist, 'index.html')) || '';
+  if (/hreflang=/i.test(homeHtml)) fail('index.html declares hreflang without a translated version');
+
+  // Header rules that every non-Google engine reads.
+  const config = JSON.parse(readFileSync(path.resolve(here, '..', 'vercel.json'), 'utf8'));
+  const rules = config.headers || [];
+  const headersFor = source => rules.find(entry => entry.source === source)?.headers || [];
+  const has = (source, key, pattern) => headersFor(source).some(header => header.key.toLowerCase() === key && pattern.test(header.value));
+  if (!has('/(.*)', 'content-language', /ka/)) fail('vercel.json: Content-Language: ka is missing');
+  if (!has('/api/(.*)', 'x-robots-tag', /noindex/)) fail('vercel.json: API responses need X-Robots-Tag: noindex');
+  if (!has('/api/(.*)', 'cache-control', /no-store/)) fail('vercel.json: API responses must not be cached');
+  if (!config.functions?.['api/indexnow.js']) fail('vercel.json: api/indexnow.js is not registered');
+}
+
 /* ------------------------------------------------- analytics coverage ---- */
 /* Every public HTML page must load Vercel Web Analytics exactly once. The SPA
    shell is excluded because it injects the script from its bundle; counting it
