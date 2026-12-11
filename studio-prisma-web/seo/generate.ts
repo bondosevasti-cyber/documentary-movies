@@ -178,6 +178,18 @@ function dateOnly(value: unknown): string {
 function isoDuration(value: unknown): string {
   const raw = clean(value).toLowerCase();
   if (!raw) return '';
+  // Editors often type "12:30" or "1:02:03" instead of "12m" / "1h 2m".
+  const clock = raw.match(/^(\d{1,3}):(\d{2})(?::(\d{2}))?$/);
+  if (clock) {
+    const first = Number(clock[1]);
+    const second = Number(clock[2]);
+    const third = clock[3] === undefined ? null : Number(clock[3]);
+    const h = third === null ? 0 : first;
+    const m = third === null ? first : second;
+    const s = third === null ? second : third;
+    return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s ? `${s}S` : ''}`
+      || 'PT0S';
+  }
   const hours = raw.match(/(\d+)\s*h/);
   const minutes = raw.match(/(\d+)\s*m/);
   const seconds = raw.match(/(\d+)\s*s/);
@@ -195,6 +207,50 @@ function isoDurationSeconds(value: unknown): number {
   const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   if (!match) return 0;
   return Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0);
+}
+
+/**
+ * Metadata that the video provider publishes for its own embed page.
+ *
+ * `seo/rumble-metadata.json` is produced by `scripts/sync-rumble-metadata.mjs`
+ * from the public Rumble embed pages. It is used only as a fallback when the
+ * database has no value, so nothing is invented and the build stays offline.
+ */
+const providerCache: Record<string, { publishedAt?: string; durationSeconds?: number }> = (() => {
+  try {
+    const file = new URL('./rumble-metadata.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(file, 'utf8'));
+    return parsed && typeof parsed.videos === 'object' ? parsed.videos : {};
+  } catch {
+    return {};
+  }
+})();
+
+function providerMeta(embedUrl: unknown) {
+  const id = String(embedUrl || '').match(/rumble\.com\/embed\/([a-z0-9]+)/i)?.[1]?.toLowerCase() || '';
+  const entry = id ? providerCache[id] : undefined;
+  const date = String(entry?.publishedAt || '');
+  const seconds = Number(entry?.durationSeconds);
+  return {
+    publishedAt: date && !Number.isNaN(Date.parse(date)) ? isoDate(date) : '',
+    seconds: Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 0,
+  };
+}
+
+/** Proven provider duration in the clock form the rest of the generator reads. */
+/** A stored duration is used only when it parses; "54.59" is not a duration. */
+function usableDuration(value: unknown, embedUrl: unknown): string {
+  const raw = clean(value);
+  return isoDurationSeconds(raw) > 0 ? raw : providerDuration(embedUrl);
+}
+
+function providerDuration(embedUrl: unknown): string {
+  const total = providerMeta(embedUrl).seconds;
+  if (!total) return '';
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
 /** Titles are stored as "ქართული | English" (or English only). */
@@ -607,10 +663,10 @@ function buildVideos(rows: Row[], lock: Record<string, string>): ShortVideo[] {
         imageAlt: clean(row.image_alt) || `${title} — ვიდეოს პოსტერი`,
         imageCaption: clean(row.image_caption) || title,
         video: rumbleEmbed(row.rumble_link || row.video_url),
-        duration: clean(row.duration),
+        duration: usableDuration(row.duration, rumbleEmbed(row.rumble_link || row.video_url)),
         year: clean(row.release_year),
         views: Number(row.views) > 0 ? Number(row.views) : 0,
-        publishedAt: publicationDate(row),
+        publishedAt: publicationDate(row) || providerMeta(rumbleEmbed(row.rumble_link || row.video_url)).publishedAt,
         createdAt: isoDate(row.created_at),
         noindex: bool(row.seo_noindex),
       };
@@ -693,7 +749,7 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
               image: clean(episode.thumbnail_url || episode.poster_url || episode.image_url),
               imageAlt: clean(episode.image_alt) || `${title} — ${titleKa}, სეზონი ${seasonNumber}, ეპიზოდი ${episodeNumber}`,
               socialSource: clean(episode.social_image_url),
-              duration: clean(episode.duration) || (Number(episode.duration_seconds)>0 ? `${Math.floor(Number(episode.duration_seconds)/60)}:${String(Number(episode.duration_seconds)%60).padStart(2,'0')}` : ''),
+              duration: usableDuration(episode.duration, videoUrl) || (Number(episode.duration_seconds)>0 ? `${Math.floor(Number(episode.duration_seconds)/60)}:${String(Number(episode.duration_seconds)%60).padStart(2,'0')}` : ''),
               languages: Array.isArray(episode.audio_languages)?episode.audio_languages.map(clean).filter(Boolean):[],
               seasonTitle: clean(season.title),
               artworkAspect: season.artwork_aspect==='9:16'?'9:16':'16:9',
@@ -702,7 +758,7 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
               title,
               description,
               videoUrl,
-              publishedAt: publicationDate(episode),
+              publishedAt: publicationDate(episode) || providerMeta(videoUrl).publishedAt,
               updatedAt: isoDate(episode.updated_at),
               path: `/series/${slug}/season-${seasonNumber}/episode-${episodeNumber}/`,
               indexable: Boolean(videoUrl || description),
@@ -734,12 +790,12 @@ function buildCatalog(rows: Row[], lock: Record<string, string>, titleOverrides:
         seoTitle: clean(row.seo_title) || clean(override.seoTitle),
         noindex: bool(row.seo_noindex),
         year,
-        duration: clean(row.duration),
+        duration: usableDuration(row.duration, rumbleEmbed(row.video_id)),
         comingSoon: row.is_coming_soon === true,
         video: rumbleEmbed(row.video_id),
         episodes,
         createdAt: isoDate(row.created_at),
-        publishedAt: publicationDate(row),
+        publishedAt: publicationDate(row) || providerMeta(rumbleEmbed(row.video_id)).publishedAt,
         topPosition: Number(row.top_10_position) >= 1 && Number(row.top_10_position) <= 10 ? Number(row.top_10_position) : null,
       };
       media.metaDescription = metaDescriptionFor(media);
@@ -1297,8 +1353,12 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
   html = swap(html, '<aside class="movie-preview" id="movie-preview" hidden></aside>',
     `<aside class="movie-preview" id="movie-preview"><div class="movie-preview-still"><img src="${esc(media.backdrop)}" alt="${esc(media.imageAlt)}" width="1920" height="1080" decoding="async" fetchpriority="high"></div><span class="seo-image-caption">${esc(media.imageCaption)}</span></aside>`, 'preview');
   html = swap(html, '<div id="movie-sections"></div>', `<div id="movie-sections">${media.kind === 'series' ? episodeIndexHtml(media) : ''}${topicsHtml(media)}${mediaCardsHtml(related, media.kind === 'series' ? 'დაკავშირებული სერიალები' : 'დაკავშირებული ფილმები')}</div>`, 'sections');
+  // Without JavaScript the player must still be present and crawlable.
+  const noScriptPlayer = media.kind === 'movie' && media.video && !media.comingSoon
+    ? `<noscript><iframe src="${esc(media.video)}" title="${esc(media.titleKa)}" allowfullscreen></iframe></noscript>`
+    : '';
   html = swap(html, '</main>\n<main class="watch-shell" id="watch-shell" hidden></main>',
-    `\n</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
+    `\n${noScriptPlayer}</main>\n<main class="watch-shell" id="watch-shell" hidden></main>`, 'episode index');
   html = swap(html, '<script src="seo-paths.js"></script>', '<script src="/seo-paths.js"></script>', 'seo paths');
   html = swap(html, '<script src="supabase-config.js"></script><script src="watch-player.js"></script><script src="detail-page.js"></script>',
     '<script src="/supabase-config.js"></script><script src="/watch-player.js"></script><script src="/detail-page.js"></script>', 'scripts');
@@ -1584,21 +1644,22 @@ function videoSitemapXml(media: Media[], videos: ShortVideo[]): string {
     if (item.noindex) continue;
     const duration = isoDuration(item.duration);
     if (item.video && !item.comingSoon && item.kind === 'movie') {
+      const movieSeconds = isoDurationSeconds(item.duration) || providerMeta(item.video).seconds;
       rows.push(`  <url>
     <loc>${xmlEsc(item.url)}</loc>
     <video:video>
       <video:thumbnail_loc>${xmlEsc(item.image)}</video:thumbnail_loc>
       <video:title>${xmlEsc(truncate(item.titleKa, 100))}</video:title>
       <video:description>${xmlEsc(truncate(item.description || item.metaDescription, 2048))}</video:description>
-      <video:player_loc>${xmlEsc(item.video)}</video:player_loc>${isoDurationSeconds(item.duration) > 0 ? `
-      <video:duration>${isoDurationSeconds(item.duration)}</video:duration>` : ''}${item.publishedAt ? `
+      <video:player_loc>${xmlEsc(item.video)}</video:player_loc>${movieSeconds > 0 ? `
+      <video:duration>${movieSeconds}</video:duration>` : ''}${item.publishedAt ? `
       <video:publication_date>${xmlEsc(item.publishedAt)}</video:publication_date>` : ''}
     </video:video>
   </url>`);
     }
     for (const episode of item.episodes) {
       if (!episode.videoUrl) continue;
-      const seconds = isoDurationSeconds(episode.duration);
+      const seconds = isoDurationSeconds(episode.duration) || providerMeta(episode.videoUrl).seconds;
       rows.push(`  <url>
     <loc>${xmlEsc(`${SITE_URL}${episode.path}`)}</loc>
     <video:video>
@@ -1614,7 +1675,7 @@ function videoSitemapXml(media: Media[], videos: ShortVideo[]): string {
   }
   for (const video of videos) {
     if (!video.video || video.noindex) continue;
-    const seconds = isoDurationSeconds(video.duration);
+    const seconds = isoDurationSeconds(video.duration) || providerMeta(video.video).seconds;
     rows.push(`  <url>
     <loc>${xmlEsc(video.url)}</loc>
     <video:video>

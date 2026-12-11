@@ -1710,6 +1710,13 @@
                     description: episode.querySelector('[data-episode-description]').value.trim(),
                     duration: episode.querySelector('[data-episode-duration]').value.trim(),
                     audio_languages: episode.querySelector('[data-episode-languages]').value.split(',').map(v=>v.trim()).filter(Boolean),
+                    // Real upload date, only when the editor fills it. It unlocks
+                    // VideoObject for Google; an empty field stays empty.
+                    published_at: (value => {
+                        if (!value) return undefined;
+                        const date = new Date(value);
+                        return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+                    })((episode.querySelector('[data-episode-published]')?.value || '').trim()),
                     thumbnail_url: episode.querySelector('[data-episode-image]').value.trim(),
                     social_image_url: episode.querySelector('[data-episode-social]').value.trim()
                 }))
@@ -1738,7 +1745,7 @@
                         <label>ვიდეოს Embed URL (არასავალდებულო)<input data-episode-url type="url" value="${seriesEscape(episode.video_url)}" placeholder="https://rumble.com/embed/...">
                             <small class="field-help episode-video-hint" style="${episode.video_url ? 'display:none;' : ''}">ვიდეოს ბმული დასამატებელია, თუმცა შენახვა შეგიძლია მის გარეშეც. ცარიელი ბმულისას მაყურებელს ეჩვენება „ვიდეო ჯერ არ ატვირთულა“.</small>
                         </label>
-                        <label>აღწერა<textarea data-episode-description>${seriesEscape(episode.description)}</textarea></label><div class="episode-extra-fields"><label>ხანგრძლივობა (მხოლოდ თუ ცნობილია)<input data-episode-duration value="${seriesEscape(episode.duration || '')}" placeholder="მაგ. 12:30"></label><label>დადასტურებული აუდიო ენები<input data-episode-languages value="${seriesEscape((Array.isArray(episode.audio_languages)?episode.audio_languages.join(', '):episode.audio_languages || ''))}" placeholder="ka, en"></label></div>
+                        <label>აღწერა<textarea data-episode-description>${seriesEscape(episode.description)}</textarea></label><div class="episode-extra-fields"><label>ხანგრძლივობა (მხოლოდ თუ ცნობილია)<input data-episode-duration value="${seriesEscape(episode.duration || '')}" placeholder="მაგ. 12:30"></label><label>დადასტურებული აუდიო ენები<input data-episode-languages value="${seriesEscape((Array.isArray(episode.audio_languages)?episode.audio_languages.join(', '):episode.audio_languages || ''))}" placeholder="ka, en"></label><label>ატვირთვის თარიღი (მხოლოდ თუ ცნობილია)<input type="date" data-episode-published value="${seriesEscape(String(episode.published_at || '').slice(0,10))}"></label></div>
                         <div class="episode-art-editors">${EpisodeArtwork.markup(episode,'art')}${EpisodeArtwork.markup(episode,'social')}</div>
                         <button type="button" onclick="seriesSeasons=readSeriesEditor();seriesSeasons[${s}].episodes.splice(${e},1);renderSeriesEditor(${s})">ეპიზოდის ამოღება</button>
                         </div>

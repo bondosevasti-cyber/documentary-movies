@@ -16,6 +16,11 @@ const dist = path.resolve(here, '..', 'dist');
 const originArgIndex = process.argv.indexOf('--url');
 const remote = originArgIndex > -1 ? process.argv[originArgIndex + 1]?.replace(/\/+$/, '') : '';
 
+function isoSeconds(value) {
+  const match = String(value || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  return match ? Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0) : 0;
+}
+
 const failures = [];
 const warnings = [];
 const fail = message => failures.push(message);
@@ -27,6 +32,14 @@ function readIfExists(file) {
 
 function parseLocs(xml) {
   return [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => match[1].trim());
+}
+
+function* walkHtml(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) yield* walkHtml(full);
+    else if (entry.name.endsWith('.html')) yield full;
+  }
 }
 
 function localFileFor(url) {
@@ -182,7 +195,78 @@ for (const url of urls) {
 }
 for (const url of videoUrls) {
   if (!seen.has(url)) fail(`video sitemap URL is missing from sitemap.xml: ${url}`);
+}
 
+/* -------------------------------------------------------------- videos ---- */
+// A video entry is only useful when every field Google needs is present, the
+// player is in the initial HTML, and the page carries the same VideoObject.
+if (videoSitemap) {
+  const entries = [...videoSitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => {
+    const block = match[1];
+    const pick = tag => block.match(new RegExp(`<video:${tag}>([\\s\\S]*?)<\\/video:${tag}>`))?.[1]?.trim() || '';
+    return {
+      loc: block.match(/<loc>([\s\S]*?)<\/loc>/)?.[1]?.trim() || '',
+      player: pick('player_loc'),
+      thumbnail: pick('thumbnail_loc'),
+      title: pick('title'),
+      description: pick('description'),
+      duration: pick('duration'),
+      published: pick('publication_date'),
+    };
+  });
+  if (!entries.length) fail('video-sitemap.xml has no <video:video> entries');
+  for (const entry of entries) {
+    const label = entry.loc || '(url without <loc>)';
+    if (!/^https:\/\//.test(entry.loc)) fail(`video sitemap: ${label} is not an absolute https URL`);
+    if (!/^https:\/\//.test(entry.player)) fail(`video sitemap: ${label} has no absolute https player_loc`);
+    if (!/^https:\/\//.test(entry.thumbnail)) fail(`video sitemap: ${label} has no absolute https thumbnail_loc`);
+    else if (!/\.(jpe?g|png|webp|avif)(\?|$)/i.test(entry.thumbnail)) fail(`video sitemap: ${label} thumbnail is not an image URL`);
+    if (!entry.title || entry.title.length > 100) fail(`video sitemap: ${label} title must be 1-100 characters`);
+    if (!entry.description || entry.description.length > 2048) fail(`video sitemap: ${label} description must be 1-2048 characters`);
+    if (entry.duration) {
+      const seconds = Number(entry.duration);
+      if (!Number.isInteger(seconds) || seconds < 1 || seconds > 28800) fail(`video sitemap: ${label} duration must be 1-28800 seconds, found "${entry.duration}"`);
+    }
+    if (entry.published) {
+      const when = Date.parse(entry.published);
+      if (Number.isNaN(when)) fail(`video sitemap: ${label} publication_date is not a date: "${entry.published}"`);
+      else if (when > Date.now() + 36 * 3600 * 1000) fail(`video sitemap: ${label} publication_date is in the future`);
+    }
+    const file = localFileFor(entry.loc);
+    if (!existsSync(file)) { fail(`video sitemap: ${label} has no built page`); continue; }
+    const html = readFileSync(file, 'utf8');
+    const page = path.relative(dist, file);
+    if (!html.includes(entry.player)) fail(`${page}: the player in the video sitemap is not in the initial HTML`);
+    if (!/<(?:iframe|video)[^>]+src="https:\/\//i.test(html)) fail(`${page}: no crawlable <iframe src> or <video src> in the initial HTML`);
+    if (!/<noscript><iframe[^>]+src="https:\/\//i.test(html) && !/^video\//.test(page)) {
+      fail(`${page}: video page has no <noscript> player fallback`);
+    }
+    if (entry.published) {
+      const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .flatMap(match => { try { const data = JSON.parse(match[1]); return Array.isArray(data?.['@graph']) ? data['@graph'] : [data]; } catch { return []; } });
+      const node = graph.find(item => item?.['@type'] === 'VideoObject');
+      if (!node) fail(`${page}: video sitemap lists a publication date but the page has no VideoObject`);
+      else {
+        if (node.embedUrl !== entry.player) fail(`${page}: VideoObject embedUrl does not match the sitemap player`);
+        if (entry.duration && isoSeconds(node.duration) !== Number(entry.duration)) {
+          fail(`${page}: VideoObject duration does not match the sitemap duration`);
+        }
+        if (Date.parse(node.uploadDate) !== Date.parse(entry.published)) fail(`${page}: VideoObject uploadDate does not match the sitemap publication_date`);
+      }
+    }
+  }
+  console.log(`video sitemap: ${entries.length} entries checked`);
+}
+
+// Watch pages that embed a player must show it without a click.
+for (const file of walkHtml(dist)) {
+  const relative = path.relative(dist, file).split(path.sep).join('/');
+  if (!/^video\/[^/]+\/index\.html$/.test(relative)) continue;
+  const html = readFileSync(file, 'utf8');
+  const iframes = [...html.matchAll(/<iframe\b[^>]*\bsrc="(https:\/\/[^"]+)"/g)].map(match => match[1]);
+  if (!iframes.length) fail(`${relative}: no embeddable player iframe in the initial HTML`);
+  if (iframes.length > 1) fail(`${relative}: ${iframes.length} player iframes, expected one`);
+  if (/<iframe\b(?![^>]*\btitle=)/.test(html)) fail(`${relative}: player iframe has no title attribute`);
 }
 
 // Every generated page should be reachable from the sitemap (no orphans).

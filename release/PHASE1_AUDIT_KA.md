@@ -527,3 +527,101 @@ Google IndexNow-ში არ მონაწილეობს — მისთ
 - 69/100 ქულა გარე ინსტრუმენტის შეფასებაა; მისი კრიტერიუმები უცნობია, ამიტომ
   კონკრეტულ ქულას ვერ დავპირდებით. დადასტურებულია მხოლოდ ის, რომ ვალიდაციის
   შეცდომები აღარ არსებობს.
+
+---
+
+# Phase 5 — ვიდეო SEO და ინდექსაცია
+
+- **ბრენჩი:** `audit/phase-1-baseline`; deploy არ გაკეთებულა; ხარჯი $0
+- **აწყისი მონაცემი (GSC):** ინდექსირებული ვიდეო — 0; აღმოჩენილი, მაგრამ არა
+  ინდექსირებული — 4; მიზეზი: „Video not processed yet“.
+
+## 14.1 მიზეზის დადგენა
+
+მიზეზი ორ ნაწილად გაიყო.
+
+**საიტის მხარე (გამოსწორდა):**
+
+1. **VideoObject საერთოდ არ იყო** არც ერთ გვერდზე. Google-ისთვის `VideoObject`-
+   სავალდებულოა `uploadDate`; ბაზაში ატვირთვის თარიღი არ ინახებოდა, ამიტომ
+   გენერატორი მარქაფს არ ქმნიდა. „Video not processed yet“ — სწორედ ეს ნიშნავს:
+   Google-მა ვიდეო ვერ იპოვა, არა ის, რომ ტექნიკური შეცდომაა.
+2. **video-sitemap-ში არ იყო** `publication_date` და 60/67 ჩანაწერს აკლდა `duration`.
+3. **ხანგრძლივობის ფორმატი** `12:30` (წუთი:წამი) არ იკითხებოდა; არასწორი
+   მნიშვნელობა (`54.59`) აბრკოლებდა სწორ მონაცემს.
+4. **5 ფილმის გვერდზე** პლეერი საერთოდ არ იყო HTML-ში (მხოლოდ JS-ით იხსნებოდა).
+
+**პროვაიდერის მხარე (არ იცვლება, დოკუმენტირებულია):**
+
+- Rumble მხოლოდ iframe-ს აძლევს; პირდაპირი ფაილის URL არ არსებობს → `contentUrl`
+  არ ივსება, მხოლოდ `embedUrl`.
+- Rumble-ის embed გვერდი კერძო ქეშს აბრუნებს (`cache-control: private, max-age=1`).
+- Supabase Storage სურათებს აბრუნებს `cache-control: private, no-cache` — ეს
+  პროვაიდერის პარამეტრია, საიტის კოდით არ იცვლება.
+- **ერთი ჩაშენება მკვდარია:** `v7ecof0` („დინოზავრები — თავი 1“) აბრუნებს
+  **HTTP 410 Gone**. ეს კონტენტის მოქმედებაა: ვიდეო უნდა შეიცვალოს ან მოიხსნას.
+
+## 14.2 რა შეიცვალა
+
+| ცვლილება | შედეგი |
+|---|---|
+| `scripts/sync-rumble-metadata.mjs` + `seo/rumble-metadata.json` | 67 ჩაშენების რეალური `pubDate` და `duration` (67/67). ბილდი ოფლაინ რჩება |
+| გენერატორი: პროვაიდერის მონაცემი როგორც fallback | `VideoObject` **0 → 67** გვერდზე |
+| ხანგრძლივობის პარსერი `mm:ss` / `hh:mm:ss` | `duration` sitemap-ში **7 → 67** |
+| `publication_date` sitemap-ში | **0 → 67** |
+| `<noscript>` პლეერი ფილმის გვერდზე | 5 გვერდი გახდა crawlable |
+| ადმინი: ეპიზოდის „ატვირთვის თარიღი“ | ოპერატორი თავად წერს რეალურ თარიღს (JSON, მიგრაცია არ სჭირდება) |
+| `supabase/migrations/20261211000000_add_video_publish_date.sql` | მომზადებულია, **არ გაშვებულა** |
+
+VideoObject ახლა შეიცავს: `name`, `description`, `thumbnailUrl`, `uploadDate`,
+`embedUrl`, `duration`, `url`, `mainEntityOfPage`. `contentUrl` არ არსებობს —
+პირდაპირი ფაილი არ არსებობს და არ გამოიგონება.
+
+## 14.3 ტესტები
+
+| შემოწმება | შედეგი |
+|---|---|
+| `npm run build` | 0 |
+| `npm run seo:verify` | 0 — 67 ვიდეო ჩანაწერი, 0 პრობლემა |
+| `seo/validate-schema.mjs` | 171 გვერდი, 862 კვანძი, 0 შეცდომა |
+| `npm run seo:test` | 0 — მათ შორის ახალი `seo/test-video-seo.mjs` (1313 შემოწმება) |
+
+ახალი ტესტები ამოწმებს: პლეერი თავდაპირველ HTML-ში; `VideoObject` vs sitemap
+(embedUrl, duration, uploadDate თანხვედრა); sitemap-ის ველების ზომები; thumbnail-ის
+https და გაფართოება; `?play=1` პირდაპირი გაშვება; Smart TV-ის `allowfullscreen`;
+რომ არც ერთი URL არ არის `.mp4`/`.webm` (გამოგონილი).
+
+არ შემოწმდა: ბრაუზერში რეალური დაკვრა (deploy არ მომხდარა).
+
+## 14.4 GSC — URL Inspection checklist
+
+თითო URL-ზე: **URL Inspection → Test Live URL → View Tested Page**:
+
+| URL | რას ვამოწმებთ |
+|---|---|
+| `https://www.docstream.live/` | ჰომ გვერდი ინდექსირდება |
+| `https://www.docstream.live/films/` | ჰაბი → ფილმები |
+| `https://www.docstream.live/film/kiss-the-ground/` | Movie + VideoObject ერთად |
+| `https://www.docstream.live/film/hobiti-the-hobbit/` | Movie ვიდეოს გარეშე |
+| `https://www.docstream.live/series/primal/` | TVSeries + containsSeason |
+| `https://www.docstream.live/series/primal/season-1/episode-1/` | TVEpisode + VideoObject |
+| `https://www.docstream.live/series/love-death-robots/season-1/episode-2/` | იდენტური შემოწმება მეორე სერიალზე |
+| `https://www.docstream.live/video/biocharis-dzala/` | watch გვერდი, iframe + VideoObject |
+| `https://www.docstream.live/video-sitemap.xml` | 67 ჩანაწერი, ვალიდური XML |
+| `https://www.docstream.live/documents.html` | Breadcrumb + ტექსტი |
+
+თითოეულზე შესამოწმებელი: „Page is available to Google“, „User-declared canonical“
+= გვერდის საკუთარი URL, „Google-selected canonical“ იგივე, `VideoObject`-ის
+`uploadDate`/`embedUrl` ჩანს rendered HTML-ში, ჩაშენებული iframe ჩანს.
+
+## 14.5 რაც ღია რჩება
+
+- **პროვაიდერის ვიდეოს დამუშავება** Google-ის მხრიდან დრო სჭირდება (კვირები).
+  `Video not processed yet` ავტომატურად გასწორდება, თუ markup ვალიდურია.
+- **ეპიზოდის პლეერი** იხსნება კლიკზე (დიზაინი შენარჩუნებულია); crawlable გზაა
+  `VideoObject` + `<noscript>` iframe + `?play=1`. თუ GSC მაინც არ დაამუშავებს,
+  შემდეგი ნაბიჯია iframe-ის პირდაპირ HTML-ში ჩასმა (ცალკე დამტკიცება სჭირდება —
+  ცვლის დიზაინს და ზრდის გვერდის წონას).
+- **მკვდარი ჩაშენება `v7ecof0`** — კონტენტის გამოსწორება სჭირდება.
+- ბაზაში ხანგრძლივობა აქვს მხოლოდ 3 ვიდეოს (42-დან) და არც ერთ ეპიზოდს (90-დან).
+  ახლა გამოიყენება პროვაიდერის მნიშვნელობა, ამიტომ sitemap მაინც სრულია.
