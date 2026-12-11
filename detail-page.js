@@ -347,11 +347,19 @@
     window.lucide?.createIcons();
   }
 
-  function setMeta(selector, name, content) {
+  function setMeta(selector, _name, content) {
     if (!content) return;
     let element = document.head.querySelector(selector);
-    if (!element) { element = document.createElement('meta'); document.head.append(element); }
-    element.setAttribute(name, content);
+    if (!element) {
+      element = document.createElement('meta');
+      const match = selector.match(/^meta\[(name|property)="([^"]+)"\]$/);
+      if (match) element.setAttribute(match[1], match[2]);
+      document.head.append(element);
+    }
+    // The selector names the tag; the value always belongs in `content`.
+    // Setting the `property` attribute to the text (the previous behaviour)
+    // made the tag unmatchable and silently removed it from Open Graph.
+    element.setAttribute('content', content);
   }
 
   // The legacy ?id= pages stay live, but they point search engines at the

@@ -1,0 +1,77 @@
+{
+  "note": "12 heavy title PNGs identified in the previous local audit; 29 KB PNG excluded. Public read-only sources.",
+  "images": [
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789639987017.png",
+      "usedBy": [
+        "movie b96de420-7896-44a9-8d98-5c51ee34ef6d: ფანტასტიკური სოკოები | Fantastic Fungi"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789640959888.png",
+      "usedBy": [
+        "movie 9f824ed7-39f0-4e59-8e15-c92aad5da013: დრაკონთა ფრენა | The Flight of Dragons"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1791390040312.png",
+      "usedBy": [
+        "movie cede925a-4bc7-41c0-9fd5-a7280a8bb21e: დინოზავრები — თავი 1: აღზევება | The Dinosaurs (2026) | ქართულად"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789636933013.png",
+      "usedBy": [
+        "movie 71cdd198-e71c-4de2-81c8-c15398c3518d: Kiss the Ground"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789729851831.png",
+      "usedBy": [
+        "video 1d26bc15-3a90-4cc7-a862-88a9acb22fce: გამოთვლების დასასრული, როგორც ჩვენ ვიცით — ახალი ჩიპი, რომელმაც ყველაფ"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789730348449.png",
+      "usedBy": [
+        "video 2d669dbb-42d0-42cd-b514-b0075ea35cc0: ახალი ჩიპი, რომელმაც ყველაფერი შეიძლება შეცვალოს"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789976811875.png",
+      "usedBy": [
+        "video 698dea0e-57d4-4130-849a-340496288692: „მშვიდობისმყოფელების“ ბნელი საიდუმლოებების მხილება"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791046268284.png",
+      "usedBy": [
+        "video a8ab8710-da45-4bc7-8b26-c31db1bae888: რატომ ვერ შეძლებს ვერცერთი მანქანა ჩვენს სრულად გამეორებას"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1790266382093.png",
+      "usedBy": [
+        "video 46181224-e40f-46b1-9c43-93bd2ae4aed0: რატომ არ სურს Google-ს, რომ Chromium-ის შესახებ იცოდეთ?"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1790266708408.png",
+      "usedBy": [
+        "video bf09b6fa-b4db-4e41-8626-dad098fb0266: როგორი იქნება კაცობრიობის საბოლოო ბედი? | უკანასკნელი კითხვა"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791046689131.png",
+      "usedBy": [
+        "video 59338cd3-05b6-420d-8e0e-b526ce83f1e8: ხელოვნური ინტელექტის 6 შესაძლო დასასრული | GRIM TIMES"
+      ]
+    },
+    {
+      "url": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791121330550.png",
+      "usedBy": [
+        "video 145a329b-89f4-48f8-b9b3-2e487d80aeab: წარმოუდგენელი კადრები აჩვენებს, როგორ იყენებს ბუ ხმას თოვლის ქვეშ ნადი"
+      ]
+    }
+  ]
+}

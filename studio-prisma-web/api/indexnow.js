@@ -24,6 +24,7 @@ const COOLDOWN_LIMIT = 5000;
 // Best-effort duplicate guard. Serverless instances do not share memory, so the
 // hard duplicate protection is the per-request Set below.
 const recent = new Map();
+const inFlight = new Set();
 
 const reply = (status, body) => Response.json(body, {
   status,
@@ -82,6 +83,7 @@ export function createIndexNowHandler(overrides = {}) {
   const request = overrides.fetch || fetch;
   const now = overrides.now || (() => Date.now());
   return async req => {
+    if (env.VERCEL_ENV !== 'production') return reply(403, { ok: false, error: 'production only' });
     if (!req.headers.has('x-docstream-signature')) return reply(401, { ok: false, error: 'unauthorized' });
     let body;
     try {
@@ -105,11 +107,12 @@ export function createIndexNowHandler(overrides = {}) {
     const stamp = now();
     const fresh = unique.filter(url => {
       const last = recent.get(url);
-      return !last || stamp - last > COOLDOWN_MS;
+      return !inFlight.has(url) && (!last || stamp - last > COOLDOWN_MS);
     });
     if (!fresh.length) return reply(202, { ok: true, submitted: 0, skipped: unique.length, reason: 'already submitted or empty' });
 
     let response;
+    for (const url of fresh) inFlight.add(url);
     try {
       response = await request(SUBMIT_ENDPOINT, {
         method: 'POST',
@@ -119,6 +122,8 @@ export function createIndexNowHandler(overrides = {}) {
       });
     } catch {
       return reply(502, { ok: false, error: 'IndexNow endpoint unavailable', submitted: 0 });
+    } finally {
+      for (const url of fresh) inFlight.delete(url);
     }
     // 200 and 202 both mean accepted; 4xx means the URLs or the key were rejected.
     if (!response.ok && response.status !== 202) {

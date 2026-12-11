@@ -37,7 +37,7 @@ const fakeFetch = async (url, init) => {
   sent.push({ url, body: JSON.parse(init.body) });
   return new Response('', { status: 200 });
 };
-const handler = createIndexNowHandler({ env: { REBUILD_SECRET: SECRET }, fetch: fakeFetch });
+const handler = createIndexNowHandler({ env: { REBUILD_SECRET: SECRET, VERCEL_ENV: 'production' }, fetch: fakeFetch });
 
 // 1. No signature header at all.
 const anonymous = await handler(new Request('https://www.docstream.live/api/indexnow', { method: 'POST', body: '{}' }));
@@ -82,7 +82,7 @@ check('repeat inside cooldown is skipped', repeat.status === 202 && repeatResult
 
 // 7. Upstream rejection becomes 502, never a silent success.
 const failing = createIndexNowHandler({
-  env: { REBUILD_SECRET: SECRET },
+  env: { REBUILD_SECRET: SECRET, VERCEL_ENV: 'production' },
   fetch: async () => new Response('bad url', { status: 422 }),
 });
 const rejected = await failing(signed(JSON.stringify({ urls: ['https://www.docstream.live/film/zzz/'] })));
@@ -96,3 +96,14 @@ check('payload without urls is rejected', shape.status === 400);
 check('responses are no-store and noindex', accepted.headers.get('cache-control').includes('no-store') && accepted.headers.get('x-robots-tag').includes('noindex'));
 
 console.log(`\nIndexNow: ${passed} checks passed`);
+
+for (const mode of ['preview','development','']) {const isolated=createIndexNowHandler({env:{REBUILD_SECRET:SECRET,VERCEL_ENV:mode},fetch:fakeFetch});check(mode+' notifications blocked',(await isolated(signed(body))).status===403);}
+
+let release;let sends=0;
+const concurrent=createIndexNowHandler({env:{VERCEL_ENV:'production',REBUILD_SECRET:SECRET},fetch:async()=>{sends++;await new Promise(resolve=>release=resolve);return new Response('',{status:200});}});
+const concurrentBody=JSON.stringify({urls:['https://www.docstream.live/film/concurrent/']});
+const first=concurrent(signed(concurrentBody));
+while(!release)await new Promise(resolve=>setTimeout(resolve,1));
+const second=await concurrent(signed(concurrentBody));
+check('in-flight duplicate is skipped',(await second.json()).submitted===0&&sends===1);
+release();await first;

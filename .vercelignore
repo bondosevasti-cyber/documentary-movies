@@ -1,0 +1,15 @@
+.image-optimization/
+.cloud-attachments/
+.freebuff/
+.agents/
+.codex/
+.aws/
+node_modules/
+**/node_modules/
+.env*
+**/.env*
+studio-prisma-web/dist/
+studio-prisma-web/test-results/
+studio-prisma-web/playwright-report/
+studio-prisma-web/e2e/results.json
+**/.DS_Store

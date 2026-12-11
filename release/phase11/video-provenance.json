@@ -1,0 +1,672 @@
+[
+  {
+    "page": "studio-prisma-web/dist/film/kiss-the-ground/index.html",
+    "id": "v753ui4",
+    "date": "2026-03-18T16:49:11Z",
+    "providerDate": "2026-03-18T16:49:11.000Z",
+    "dateMatches": true,
+    "seconds": 5096,
+    "providerSeconds": 5096,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/film/internetis-shvili-aaron-shvartsis-istoria-the-internet-s-own-boy-the-story-of-aaron-swartz/index.html",
+    "id": "v7d8bee",
+    "date": "2026-09-12T07:39:02Z",
+    "providerDate": "2026-09-12T07:39:02.000Z",
+    "dateMatches": true,
+    "seconds": 6292,
+    "providerSeconds": 6292,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/film/fantastikuri-sokoebi-fantastic-fungi/index.html",
+    "id": "v75y47e",
+    "date": "2026-04-06T13:02:37Z",
+    "providerDate": "2026-04-06T13:02:37.000Z",
+    "dateMatches": true,
+    "seconds": 4804,
+    "providerSeconds": 4804,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/film/drakonta-frena-the-flight-of-dragons/index.html",
+    "id": "v75se7c",
+    "date": "2026-04-02T17:44:19Z",
+    "providerDate": "2026-04-02T17:44:19.000Z",
+    "dateMatches": true,
+    "seconds": 5731,
+    "providerSeconds": 5731,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/film/intelektis-dzieba-seeking-intelligence/index.html",
+    "id": "v76azee",
+    "date": "2026-04-14T14:31:12Z",
+    "providerDate": "2026-04-14T14:31:12.000Z",
+    "dateMatches": true,
+    "seconds": 4210,
+    "providerSeconds": 4210,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-1/index.html",
+    "id": "v7eg6bo",
+    "date": "2026-10-09T16:22:49Z",
+    "providerDate": "2026-10-09T16:22:49.000Z",
+    "dateMatches": true,
+    "seconds": 2905,
+    "providerSeconds": 2905,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-2/index.html",
+    "id": "v7el3t6",
+    "date": "2026-10-12T18:36:14Z",
+    "providerDate": "2026-10-12T18:36:14.000Z",
+    "dateMatches": true,
+    "seconds": 2914,
+    "providerSeconds": 2914,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-3/index.html",
+    "id": "v7em6bq",
+    "date": "2026-10-13T10:37:56Z",
+    "providerDate": "2026-10-13T10:37:56.000Z",
+    "dateMatches": true,
+    "seconds": 2669,
+    "providerSeconds": 2669,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/season-1/episode-4/index.html",
+    "id": "v7f5bz2",
+    "date": "2026-10-24T12:27:34Z",
+    "providerDate": "2026-10-24T12:27:34.000Z",
+    "dateMatches": true,
+    "seconds": 2672,
+    "providerSeconds": 2672,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-1/index.html",
+    "id": "v7fxfac",
+    "date": "2026-11-09T19:54:42Z",
+    "providerDate": "2026-11-09T19:54:42.000Z",
+    "dateMatches": true,
+    "seconds": 1009,
+    "providerSeconds": 1009,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-6/index.html",
+    "id": "v7gjsq0",
+    "date": "2026-11-22T13:56:34Z",
+    "providerDate": "2026-11-22T13:56:34.000Z",
+    "dateMatches": true,
+    "seconds": 414,
+    "providerSeconds": 414,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-2/index.html",
+    "id": "v7fyyn0",
+    "date": "2026-11-10T17:27:41Z",
+    "providerDate": "2026-11-10T17:27:41.000Z",
+    "dateMatches": true,
+    "seconds": 674,
+    "providerSeconds": 674,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-3/index.html",
+    "id": "v7g8n9o",
+    "date": "2026-11-16T05:32:42Z",
+    "providerDate": "2026-11-16T05:32:42.000Z",
+    "dateMatches": true,
+    "seconds": 704,
+    "providerSeconds": 704,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-4/index.html",
+    "id": "v7gcpq8",
+    "date": "2026-11-18T14:19:44Z",
+    "providerDate": "2026-11-18T14:19:44.000Z",
+    "dateMatches": true,
+    "seconds": 1070,
+    "providerSeconds": 1070,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/love-death-robots/season-1/episode-5/index.html",
+    "id": "v7gee10",
+    "date": "2026-11-19T12:57:57Z",
+    "providerDate": "2026-11-19T12:57:57.000Z",
+    "dateMatches": true,
+    "seconds": 810,
+    "providerSeconds": 810,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-1/index.html",
+    "id": "v7hc8s8",
+    "date": "2026-12-07T09:05:13Z",
+    "providerDate": "2026-12-07T09:05:13.000Z",
+    "dateMatches": true,
+    "seconds": 1298,
+    "providerSeconds": 1298,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-6/index.html",
+    "id": "v7hc922",
+    "date": "2026-12-07T09:15:29Z",
+    "providerDate": "2026-12-07T09:15:29.000Z",
+    "dateMatches": true,
+    "seconds": 1355,
+    "providerSeconds": 1355,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-2/index.html",
+    "id": "v7hc8tq",
+    "date": "2026-12-07T09:06:58Z",
+    "providerDate": "2026-12-07T09:06:58.000Z",
+    "dateMatches": true,
+    "seconds": 1240,
+    "providerSeconds": 1240,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-3/index.html",
+    "id": "v7hc8w4",
+    "date": "2026-12-07T09:08:47Z",
+    "providerDate": "2026-12-07T09:08:47.000Z",
+    "dateMatches": true,
+    "seconds": 1348,
+    "providerSeconds": 1348,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-4/index.html",
+    "id": "v7hc8x2",
+    "date": "2026-12-07T09:09:49Z",
+    "providerDate": "2026-12-07T09:09:49.000Z",
+    "dateMatches": true,
+    "seconds": 1348,
+    "providerSeconds": 1348,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-5/index.html",
+    "id": "v7hc908",
+    "date": "2026-12-07T09:13:45Z",
+    "providerDate": "2026-12-07T09:13:45.000Z",
+    "dateMatches": true,
+    "seconds": 1348,
+    "providerSeconds": 1348,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-10/index.html",
+    "id": "v7hc998",
+    "date": "2026-12-07T09:21:51Z",
+    "providerDate": "2026-12-07T09:21:51.000Z",
+    "dateMatches": true,
+    "seconds": 1381,
+    "providerSeconds": 1381,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-9/index.html",
+    "id": "v7hc97y",
+    "date": "2026-12-07T09:20:45Z",
+    "providerDate": "2026-12-07T09:20:45.000Z",
+    "dateMatches": true,
+    "seconds": 1226,
+    "providerSeconds": 1226,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-7/index.html",
+    "id": "v7hc94g",
+    "date": "2026-12-07T09:17:10Z",
+    "providerDate": "2026-12-07T09:17:10.000Z",
+    "dateMatches": true,
+    "seconds": 1297,
+    "providerSeconds": 1297,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/series/primal/season-1/episode-8/index.html",
+    "id": "v7hc96w",
+    "date": "2026-12-07T09:19:34Z",
+    "providerDate": "2026-12-07T09:19:34.000Z",
+    "dateMatches": true,
+    "seconds": 1390,
+    "providerSeconds": 1390,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/qvelaze-akhlos-utskhoplanetelta-teknologiastan-asml-is-400-milioniani-aparati-veritasium/index.html",
+    "id": "v7dh3wk",
+    "date": "2026-09-18T06:09:03Z",
+    "providerDate": "2026-09-18T06:09:03.000Z",
+    "dateMatches": true,
+    "seconds": 3299,
+    "providerSeconds": 3299,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/dostoevski-katsi-romelits-sikvdils-gadaurcha-da-jojokheti-gaiara/index.html",
+    "id": "v7cf8di",
+    "date": "2026-08-24T17:47:15Z",
+    "providerDate": "2026-08-24T17:47:15.000Z",
+    "dateMatches": true,
+    "seconds": 627,
+    "providerSeconds": 627,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ratom-gchirdebat-motsqeniloba-gadasarchenad/index.html",
+    "id": "v7bw3ao",
+    "date": "2026-08-12T15:13:15Z",
+    "providerDate": "2026-08-12T15:13:15.000Z",
+    "dateMatches": true,
+    "seconds": 349,
+    "providerSeconds": 349,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/katsobriobis-momavali-3-stsenari-tu-ra-elis-dedamitsas/index.html",
+    "id": "v7cag6y",
+    "date": "2026-08-21T13:58:54Z",
+    "providerDate": "2026-08-21T13:58:54.000Z",
+    "dateMatches": true,
+    "seconds": 1943,
+    "providerSeconds": 1943,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/rogor-aktsevs-kerdzo-sainvestitsio-kapitali-tkvens-saqvarel-arkhebs-ukhariskho-kontentad/index.html",
+    "id": "v76d308",
+    "date": "2026-04-15T18:59:48Z",
+    "providerDate": "2026-04-15T18:59:48.000Z",
+    "dateMatches": true,
+    "seconds": 1302,
+    "providerSeconds": 1302,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/monstrebi-romlebmats-ghmerti-uarqves/index.html",
+    "id": "v7gjo22",
+    "date": "2026-11-22T12:02:36Z",
+    "providerDate": "2026-11-22T12:02:36.000Z",
+    "dateMatches": true,
+    "seconds": 1637,
+    "providerSeconds": 1637,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/nvidia-s-akhali-epoka-vera-rubin-arkitektura-da-khelovnuri-intelektis-momavali/index.html",
+    "id": "v7dct2a",
+    "date": "2026-09-15T12:27:24Z",
+    "providerDate": "2026-09-15T12:27:24.000Z",
+    "dateMatches": true,
+    "seconds": 1004,
+    "providerSeconds": 1004,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ratom-ver-shedzlebs-vertserti-mankana-chvens-srulad-gameorebas/index.html",
+    "id": "v7e5o0q",
+    "date": "2026-10-03T16:47:56Z",
+    "providerDate": "2026-10-03T16:47:56.000Z",
+    "dateMatches": true,
+    "seconds": 426,
+    "providerSeconds": 426,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/gamotvlebis-dasasruli-rogorts-chven-vitsit-akhali-chipi-romelmats-qvelaferi-sheidzleba-she/index.html",
+    "id": "v7dhawm",
+    "date": "2026-09-18T10:46:08Z",
+    "providerDate": "2026-09-18T10:46:08.000Z",
+    "dateMatches": true,
+    "seconds": 2558,
+    "providerSeconds": 2558,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/mshvidobismqofelebis-bneli-saidumloebebis-mkhileba/index.html",
+    "id": "v7dljsu",
+    "date": "2026-09-21T07:23:20Z",
+    "providerDate": "2026-09-21T07:23:20.000Z",
+    "dateMatches": true,
+    "seconds": 2602,
+    "providerSeconds": 2602,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ekimi-gabor-mates-analizi-adhd-da-shfotva/index.html",
+    "id": "v76sm1q",
+    "date": "2026-04-25T11:04:27Z",
+    "providerDate": "2026-04-25T11:04:27.000Z",
+    "dateMatches": true,
+    "seconds": 875,
+    "providerSeconds": 875,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/sul-raghats-0-5-tsami-rogor-gadaarchina-ertma-inzhinerma-mteli-interneti-kolafss/index.html",
+    "id": "v7cxer2",
+    "date": "2026-09-05T06:36:50Z",
+    "providerDate": "2026-09-05T06:36:50.000Z",
+    "dateMatches": true,
+    "seconds": 3179,
+    "providerSeconds": 3179,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/rogor-gvaprogrameben-7-tslamde-da-ratom-tsqvets-es-qvelafers/index.html",
+    "id": "v7bvlnm",
+    "date": "2026-08-12T07:55:14Z",
+    "providerDate": "2026-08-12T07:55:14.000Z",
+    "dateMatches": true,
+    "seconds": 255,
+    "providerSeconds": 255,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/odesme-chatserili-qvelaze-sashishi-interviu-doktori-pit-pitersoni/index.html",
+    "id": "v7dd7yc",
+    "date": "2026-09-15T17:54:27Z",
+    "providerDate": "2026-09-15T17:54:27.000Z",
+    "dateMatches": true,
+    "seconds": 1671,
+    "providerSeconds": 1671,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/khelovnuri-intelektis-6-shesadzlo-dasasruli-grim-times/index.html",
+    "id": "v7e5nlm",
+    "date": "2026-10-03T16:39:53Z",
+    "providerDate": "2026-10-03T16:39:53.000Z",
+    "dateMatches": true,
+    "seconds": 654,
+    "providerSeconds": 654,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/gugl-dorkingi/index.html",
+    "id": "v76csrq",
+    "date": "2026-04-15T15:51:57Z",
+    "providerDate": "2026-04-15T15:51:57.000Z",
+    "dateMatches": true,
+    "seconds": 513,
+    "providerSeconds": 513,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/biocharis-dzala/index.html",
+    "id": "v761xng",
+    "date": "2026-04-08T18:47:08Z",
+    "providerDate": "2026-04-08T18:47:08.000Z",
+    "dateMatches": true,
+    "seconds": 1003,
+    "providerSeconds": 1003,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/rogori-ikneba-katsobriobis-saboloo-bedi-ukanaskneli-kitkhva/index.html",
+    "id": "v7dr7ai",
+    "date": "2026-09-24T16:17:48Z",
+    "providerDate": "2026-09-24T16:17:48.000Z",
+    "dateMatches": true,
+    "seconds": 853,
+    "providerSeconds": 853,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/antikuri-gamogoneba-romelmats-industriuli-revolutsia-gamoitsvia/index.html",
+    "id": "v75txyg",
+    "date": "2026-04-03T17:20:07Z",
+    "providerDate": "2026-04-03T17:20:07.000Z",
+    "dateMatches": true,
+    "seconds": 883,
+    "providerSeconds": 883,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/marilis-saidumlo-rogor-gakhada-iodma-katsobrioba-ufro-chkviani/index.html",
+    "id": "v7cjxie",
+    "date": "2026-08-27T16:21:29Z",
+    "providerDate": "2026-08-27T16:21:29.000Z",
+    "dateMatches": true,
+    "seconds": 1796,
+    "providerSeconds": 1796,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/tvinis-100-is-gamoqeneba-glialuri-ujredebi-da-mitebi-doktori-brus-liptoni/index.html",
+    "id": "v7d8hvy",
+    "date": "2026-09-12T11:59:43Z",
+    "providerDate": "2026-09-12T11:59:43.000Z",
+    "dateMatches": true,
+    "seconds": 549,
+    "providerSeconds": 549,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/chkviani-mtserebi-bumberazi-futkrebis-krazanebisa-da-skhvata-gasaotsari-intelekti/index.html",
+    "id": "v7dhgy6",
+    "date": "2026-09-18T13:33:53Z",
+    "providerDate": "2026-09-18T13:33:53.000Z",
+    "dateMatches": true,
+    "seconds": 2546,
+    "providerSeconds": 2546,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/mtsenareebis-faruli-goneba-aghmochenebi-romlebmats-metsniereba-shedzra/index.html",
+    "id": "v7ci5ye",
+    "date": "2026-08-26T14:10:58Z",
+    "providerDate": "2026-08-26T14:10:58.000Z",
+    "dateMatches": true,
+    "seconds": 3109,
+    "providerSeconds": 3109,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/sheni-kalaki-shemdegia-shechra-romelits-akhla-mimdinareobs/index.html",
+    "id": "v7dhnug",
+    "date": "2026-09-18T16:05:16Z",
+    "providerDate": "2026-09-18T16:05:16.000Z",
+    "dateMatches": true,
+    "seconds": 988,
+    "providerSeconds": 988,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/akrdzaluli-sistemebi-operatsiuli-sistemebi-romelta-arsebobats-ar-surdat/index.html",
+    "id": "v7cxgn2",
+    "date": "2026-09-05T07:55:56Z",
+    "providerDate": "2026-09-05T07:55:56.000Z",
+    "dateMatches": true,
+    "seconds": 863,
+    "providerSeconds": 863,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/internetis-qvelaze-ghrma-saidumlo-egon-shelakiani-da-alatras-faruli-kulti/index.html",
+    "id": "v7dcuzw",
+    "date": "2026-09-15T13:13:50Z",
+    "providerDate": "2026-09-15T13:13:50.000Z",
+    "dateMatches": true,
+    "seconds": 3093,
+    "providerSeconds": 3093,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/tikhnari-niadagis-saidumlo-rogor-vaktsiot-problema-shesadzleblobad/index.html",
+    "id": "v75vbh6",
+    "date": "2026-04-04T15:31:44Z",
+    "providerDate": "2026-04-04T15:31:44.000Z",
+    "dateMatches": true,
+    "seconds": 757,
+    "providerSeconds": 757,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/vin-martavs-tkvens-azrs-cia-da-holivudis-faruli-kavshiri/index.html",
+    "id": "v76fzqc",
+    "date": "2026-04-17T12:54:30Z",
+    "providerDate": "2026-04-17T12:54:30.000Z",
+    "dateMatches": true,
+    "seconds": 1389,
+    "providerSeconds": 1389,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ratom-ar-surs-google-s-rom-chromium-is-shesakheb-itsodet/index.html",
+    "id": "v7dr6vk",
+    "date": "2026-09-24T16:10:38Z",
+    "providerDate": "2026-09-24T16:10:38.000Z",
+    "dateMatches": true,
+    "seconds": 1107,
+    "providerSeconds": 1107,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/rodis-aris-gamartlebuli-ambokhi-zghvari-revolutsiasa-da-kaoss-shoris/index.html",
+    "id": "v7cvzeg",
+    "date": "2026-09-04T09:26:58Z",
+    "providerDate": "2026-09-04T09:26:58.000Z",
+    "dateMatches": true,
+    "seconds": 1827,
+    "providerSeconds": 1827,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/impostoris-sindromi-rogor-gavkhadot-tavdaujerebloba-zrdis-shesadzleblobad-harvard-business/index.html",
+    "id": "v7dd2cg",
+    "date": "2026-09-15T15:56:31Z",
+    "providerDate": "2026-09-15T15:56:31.000Z",
+    "dateMatches": true,
+    "seconds": 268,
+    "providerSeconds": 268,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ekonomikis-saidumlo-amis-gagebis-shemdeg-veghar-mogatqueben/index.html",
+    "id": "v7bmbi8",
+    "date": "2026-08-06T12:22:43Z",
+    "providerDate": "2026-08-06T12:22:43.000Z",
+    "dateMatches": true,
+    "seconds": 1151,
+    "providerSeconds": 1151,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/sikvdilit-vachroba-rogor-qidulobs-uol-striti-saavadmqofoebs/index.html",
+    "id": "v7cxgho",
+    "date": "2026-09-05T07:50:21Z",
+    "providerDate": "2026-09-05T07:50:21.000Z",
+    "dateMatches": true,
+    "seconds": 936,
+    "providerSeconds": 936,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/rogor-gavkhadot-ojakhi-khelsheukhebeli-gadarchenis-mtavari-kanonebi/index.html",
+    "id": "v7cy2h6",
+    "date": "2026-09-05T17:52:00Z",
+    "providerDate": "2026-09-05T17:52:00.000Z",
+    "dateMatches": true,
+    "seconds": 331,
+    "providerSeconds": 331,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/mkhtomeli-obobebis-daujerebeli-intelekti-portia-s-saotsari-unarebi-jumping-spiders-kartula/index.html",
+    "id": "v7dbkxs",
+    "date": "2026-09-14T16:06:46Z",
+    "providerDate": "2026-09-14T16:06:46.000Z",
+    "dateMatches": true,
+    "seconds": 2358,
+    "providerSeconds": 2358,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/ratom-aris-obis-mokvla-rtuli/index.html",
+    "id": "v76612a",
+    "date": "2026-04-11T09:03:40Z",
+    "providerDate": "2026-04-11T09:03:40.000Z",
+    "dateMatches": true,
+    "seconds": 344,
+    "providerSeconds": 344,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/index.html",
+    "id": "v7dhaaq",
+    "date": "2026-09-18T10:25:16Z",
+    "providerDate": "2026-09-18T10:25:16.000Z",
+    "dateMatches": true,
+    "seconds": 794,
+    "providerSeconds": 794,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/100-milioni-tslis-tsivilizatsia-futkrebis-saotsari-samqaro-dokumenturi-video/index.html",
+    "id": "v7db4og",
+    "date": "2026-09-14T08:14:18Z",
+    "providerDate": "2026-09-14T08:14:18.000Z",
+    "dateMatches": true,
+    "seconds": 4511,
+    "providerSeconds": 4511,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/lortsovani-obis-tsarmoudgeneli-biologia/index.html",
+    "id": "v7dhn88",
+    "date": "2026-09-18T15:52:49Z",
+    "providerDate": "2026-09-18T15:52:49.000Z",
+    "dateMatches": true,
+    "seconds": 1000,
+    "providerSeconds": 1000,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/tsarmoudgeneli-kadrebi-achvenebs-rogor-iqenebs-bu-khmas-tovlis-kvesh-nadirobistvis/index.html",
+    "id": "v7e729e",
+    "date": "2026-10-04T13:34:57Z",
+    "providerDate": "2026-10-04T13:34:57.000Z",
+    "dateMatches": true,
+    "seconds": 284,
+    "providerSeconds": 284,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/korporatsiuli-boroteba-msoflios-qvelaze-sashishi-kompaniebis-saidumloebebi/index.html",
+    "id": "v7bw30w",
+    "date": "2026-08-12T15:08:05Z",
+    "providerDate": "2026-08-12T15:08:05.000Z",
+    "dateMatches": true,
+    "seconds": 1836,
+    "providerSeconds": 1836,
+    "durationMatches": true
+  },
+  {
+    "page": "studio-prisma-web/dist/video/kselis-dzala-rogor-asheneben-mtrebi-detsentralizebul-imperiebs/index.html",
+    "id": "v7cjjjc",
+    "date": "2026-08-27T11:06:29Z",
+    "providerDate": "2026-08-27T11:06:29.000Z",
+    "dateMatches": true,
+    "seconds": 2794,
+    "providerSeconds": 2794,
+    "durationMatches": true
+  }
+]

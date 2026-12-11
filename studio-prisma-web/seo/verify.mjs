@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(here, '..', 'dist');
-const originArgIndex = process.argv.indexOf('--url');
+const originArgIndex = process.argv.lastIndexOf('--url');
 const remote = originArgIndex > -1 ? process.argv[originArgIndex + 1]?.replace(/\/+$/, '') : '';
 
 /** robots.txt groups: one or more User-agent lines, then their directives. */

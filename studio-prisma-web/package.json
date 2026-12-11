@@ -14,7 +14,9 @@
     "seo:test": "node seo/test-automation.mjs && node seo/test-publishing-coverage.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs && node seo/test-indexnow.mjs && node seo/test-video-seo.mjs && node seo/test-catalog-status.mjs && node seo/test-social.mjs && node seo/test-top10-db.mjs",
     "seo:test:fixtures": "node seo/test-automation.mjs && node seo/test-publishing-coverage.mjs",
     "publishing:test:hmac": "sh seo/fixtures/hmac-run.sh",
-    "test": "npm run build && npm run seo:verify && npm run seo:test"
+    "test": "npm run build && npm run seo:verify && npm run seo:test",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -31,8 +33,11 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "sanitize-html": "2.18.2",

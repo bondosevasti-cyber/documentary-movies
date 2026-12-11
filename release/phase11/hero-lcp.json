@@ -1,0 +1,79 @@
+{
+  "label": "phase11-corrected",
+  "dist": "/home/mate/Documents/ფილმების საიტი /ფილმების საიტი/studio-prisma-web/dist",
+  "measuredAt": "2026-12-11T10:35:13.773Z",
+  "results": [
+    {
+      "slide": 1,
+      "title": "Love, Death & Robots",
+      "lcpMs": 1660,
+      "element": "IMG",
+      "url": "cover_1791908927091.webp",
+      "wallMs": 5419
+    },
+    {
+      "slide": 2,
+      "title": "ფანტასტიკური სოკოები",
+      "lcpMs": 2248,
+      "element": "IMG",
+      "url": "cover_1789641082044.webp",
+      "wallMs": 5709
+    },
+    {
+      "slide": 3,
+      "title": "დინოზავრები — თავი 1: აღზევება",
+      "lcpMs": 1768,
+      "element": "IMG",
+      "url": "cover_1791390042124.webp",
+      "wallMs": 5699
+    },
+    {
+      "slide": 4,
+      "title": "Kiss the Ground",
+      "lcpMs": 2988,
+      "element": "IMG",
+      "url": "cover_1789637100764.webp",
+      "wallMs": 6439
+    },
+    {
+      "slide": 5,
+      "title": "Primal",
+      "lcpMs": 2492,
+      "element": "IMG",
+      "url": "cover_1791908797700.webp",
+      "wallMs": 5942
+    },
+    {
+      "slide": 6,
+      "title": "დრაკონთა ფრენა",
+      "lcpMs": 4344,
+      "element": "IMG",
+      "url": "cover_1789640962744.webp",
+      "wallMs": 7790
+    },
+    {
+      "slide": 7,
+      "title": "Common Side Effects",
+      "lcpMs": 2472,
+      "element": "IMG",
+      "url": "cover_1791908693870.webp",
+      "wallMs": 5929
+    },
+    {
+      "slide": 8,
+      "title": "ინტელექტის ძიება",
+      "lcpMs": 1492,
+      "element": "IMG",
+      "url": "cover_1775160479695.webp",
+      "wallMs": 5707
+    },
+    {
+      "slide": 9,
+      "title": "ინტერნეტის შვილი: აარონ შვარცის ისტორია",
+      "lcpMs": 2332,
+      "element": "IMG",
+      "url": "cover_1789636473433.webp",
+      "wallMs": 5780
+    }
+  ]
+}

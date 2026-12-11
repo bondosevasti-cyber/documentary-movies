@@ -14,6 +14,14 @@ dist/
 build/
 .next/
 
+# Local image conversion output (originals stay in Supabase Storage)
+.image-optimization/
+
+# Playwright browser-test artifacts
+studio-prisma-web/test-results/
+studio-prisma-web/e2e/results.json
+studio-prisma-web/playwright-report/
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -262,7 +262,8 @@ function providerMeta(embedUrl: unknown) {
 /** A stored duration is used only when it parses; "54.59" is not a duration. */
 function usableDuration(value: unknown, embedUrl: unknown): string {
   const raw = clean(value);
-  return isoDurationSeconds(raw) > 0 ? raw : providerDuration(embedUrl);
+  // Prefer exact metadata for this embed over rounded editorial runtimes.
+  return providerDuration(embedUrl) || (isoDurationSeconds(raw) > 0 ? raw : '');
 }
 
 function providerDuration(embedUrl: unknown): string {

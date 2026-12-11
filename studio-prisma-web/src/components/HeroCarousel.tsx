@@ -2,6 +2,7 @@ import { BRAND } from '../../brand';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Bookmark, ChevronLeft, ChevronRight, Info, Play, Star } from 'lucide-react';
 import { imageAlt, type CatalogItem } from '../data/catalog';
+import { markHeroImageNode, markHeroMediaReady, useHeroMediaReady } from '../lib/hero-priority';
 
 const slideTime = 9500;
 type ImageSize = { width: number; height: number } | null;
@@ -24,10 +25,19 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
   const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const startTouch = useRef<{ x: number; y: number } | null>(null);
   const [titleSizes, setTitleSizes] = useState(() => new Map(titleSizeCache));
+  // Only the active backdrop may compete with the LCP image.
+  const mediaReady = useHeroMediaReady();
+  // Only the visible title and the one after it need their intrinsic size.
+  // Loading a size for every slide wasted bandwidth on images nobody sees yet.
   useEffect(() => {
+    if (!mediaReady) return;
     let disposed = false;
     const images: HTMLImageElement[] = [];
-    for (const src of new Set(items.filter(item => !item.hideHeroTitle).map(item => item.titleImageUrl).filter(Boolean))) {
+    const wanted = new Set([items[index], items[(index + 1) % items.length]]
+      .filter(item => item && !item.hideHeroTitle)
+      .map(item => item.titleImageUrl)
+      .filter(Boolean));
+    for (const src of wanted) {
       if (titleSizeCache.has(src)) continue;
       const image = new Image();
       const finish = (size: ImageSize) => {
@@ -40,7 +50,8 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
       images.push(image);
     }
     return () => { disposed = true; for (const image of images) image.onload = image.onerror = null; };
-  }, [items]);
+  }, [items, index, mediaReady]);
+  const retained = useRef(new Set<string>());
   const count = items.length;
   const current = items[index];
   const paused = hovering || focused || hidden || reduced;
@@ -59,15 +70,27 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
     };
   }, []);
 
+  // If the active backdrop fails (or the network stalls), never leave the rest
+  // of the catalog without images forever.
+  useEffect(() => {
+    const timer = window.setTimeout(markHeroMediaReady, 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   if (!current) return null;
+  retained.current.add(current.id);
+  if (mediaReady && items[(index + 1) % count]) retained.current.add(items[(index + 1) % count].id);
   const go = (next: number) => setIndex((next + count) % count);
   const upcoming = Array.from({ length: Math.min(3, count - 1) }, (_, step) => (index + step + 1) % count);
 
   return (
     <>
       <div className="os-ambient" aria-hidden="true">
-        {items.map((item, position) => item.backdropUrl && (
-          <img key={item.id} className={position === index ? 'is-active' : ''} src={item.backdropUrl} alt="" decoding="async" />
+        {items.map((item, position) => item.backdropUrl && retained.current.has(item.id) && (
+          <img key={item.id} className={position === index ? 'is-active' : ''} src={item.backdropUrl} alt=""
+            fetchPriority={position === index ? 'high' : 'low'} decoding="async"
+            ref={position === index ? markHeroImageNode : undefined}
+            onLoad={position === index ? markHeroMediaReady : undefined} />
         ))}
       </div>
       <section className="os-hero" aria-roledescription="კარუსელი" aria-label="რჩეული"
@@ -90,7 +113,13 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
         <div className="os-hero-media" aria-hidden="true">
           {items.map((item, position) => (
             <div key={item.id} className={`os-hero-slide ${position === index ? 'is-active' : ''}`}>
-              {item.backdropUrl && <img src={item.backdropUrl} alt="" fetchPriority={position === 0 ? 'high' : 'low'} decoding="async" />}
+              {/* The next slide is fetched during the 9.5s it stays off screen, so
+                  the crossfade still works without 16 parallel image requests. */}
+              {item.backdropUrl && retained.current.has(item.id) && (
+                <img src={item.backdropUrl} alt="" fetchPriority={position === index ? 'high' : 'low'} decoding="async"
+                  ref={position === index ? markHeroImageNode : undefined}
+                  onLoad={position === index ? markHeroMediaReady : undefined} />
+              )}
             </div>
           ))}
           <div className="os-hero-shade" />
@@ -108,7 +137,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
                 ].filter(Boolean).join(' · ')}</span>
               </p>
               {current.titleImageUrl && !current.hideHeroTitle
-                ? <h1><img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" /><span className="sr-only">{current.title.split('|')[0].trim()}</span></h1>
+                ? <h1>{mediaReady && <img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" />}<span className={mediaReady ? 'sr-only' : 'hero-title-text'}>{current.title.split('|')[0].trim()}</span></h1>
                 : <h1 className={current.hideHeroTitle ? 'sr-only' : ''}>{current.title.split('|')[0].trim()}</h1>}
               <div className="hero-metadata">
                 {current.rating > 0 && <span className="hero-score">
@@ -152,7 +181,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
                   const image = item.backdropUrl || item.thumbnailUrl;
                   return (
                     <button type="button" key={item.id} onClick={() => go(position)}>
-                      <span className="upnext-art">{image && <img src={image} alt={imageAlt(item, 'backdrop')} decoding="async" />}</span>
+                      <span className="upnext-art">{mediaReady && image && <img src={image} alt={imageAlt(item, 'backdrop')} loading="lazy" fetchPriority="low" decoding="async" />}</span>
                       <span className="upnext-title">{item.title.split('|')[0].trim()}</span>
                     </button>
                   );
