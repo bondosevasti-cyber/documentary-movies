@@ -356,3 +356,19 @@ test('direct catalogue navigation without a hero still renders card images', asy
   await expect(page.locator('.media-card img').first()).toBeVisible();
   await expect(page.locator('.os-hero')).toHaveCount(0);
 });
+
+test('admin video categories preserve punctuation and use normal selection controls', async ({ page }) => {
+  await isolate(page);
+  const category = "Director's picks";
+  const title = 'Film <2026>';
+  await page.route('**/rest/v1/short_videos?**', route => route.fulfill({
+    json: [{id: '00000000-0000-4000-8000-000000000012', title, category, rumble_link: 'https://rumble.com/embed/vfixture/'}],
+  }));
+  await page.goto('/admin.html');
+  await page.evaluate(() => (window as Window & { loadVideos: () => Promise<void> }).loadVideos());
+  await expect(page.locator('#videos-list h4')).toHaveText(title);
+  const categoryButton = page.locator('#category-selector-container button').filter({hasText: category});
+  await categoryButton.dispatchEvent('click');
+  await expect(page.locator('#video-category-hidden')).toHaveValue(category);
+  await expect(categoryButton).toHaveClass(/active/);
+});

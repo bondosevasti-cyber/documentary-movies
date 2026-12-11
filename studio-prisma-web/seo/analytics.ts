@@ -50,9 +50,9 @@ export function withAnalytics(html: string): {html: string; action: 'added' | 'p
   return {html: `${html.slice(0, bodyEnd)}${ANALYTICS_TAG}\n${html.slice(bodyEnd)}`, action: 'added'};
 }
 
-export async function injectAnalytics(outDir: string, log: (message: string) => void = console.log): Promise<{added: number; already: number; skipped: number}> {
+export async function injectAnalytics(projectDir: string, outDir: string, log: (message: string) => void = console.log): Promise<{added: number; already: number; skipped: number}> {
   const root = path.resolve(outDir);
-  await build({entryPoints:[path.join(path.dirname(root),'src/telemetry/analytics.ts')],outfile:path.join(root,'analytics-init.js'),bundle:true,minify:true,platform:'browser',format:'iife',target:'es2019',define:{'process.env.NODE_ENV':'"production"'}});
+  await build({entryPoints:[path.join(projectDir,'src/telemetry/analytics.ts')],outfile:path.join(root,'analytics-init.js'),bundle:true,minify:true,platform:'browser',format:'iife',target:'es2019',define:{'process.env.NODE_ENV':'"production"'}});
   const files = await htmlFiles(root);
   let added = 0;
   let already = 0;

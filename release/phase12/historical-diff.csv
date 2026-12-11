@@ -1,0 +1,340 @@
+status,review_area,path
+M,Public and admin runtime,.gitignore
+A,Public and admin runtime,.vercelignore
+M,Public and admin runtime,about.html
+D,Database and migrations,add_title_images.sql
+M,Public and admin runtime,admin.html
+M,Public and admin runtime,admin_articles.html
+A,Artwork and brand,apple-touch-icon.png
+M,Public and admin runtime,articles.html
+D,Database and migrations,create_article_categories.sql
+M,Public and admin runtime,detail-page.css
+M,Public and admin runtime,detail-page.js
+D,Database and migrations,detail_page_upgrade.sql
+D,Artwork and brand,documents-preview.png
+M,Public and admin runtime,documents.html
+A,Public and admin runtime,e84b9fe63436472b6665c35de58d6a94.txt
+A,Artwork and brand,favicon-192x192.png
+A,Artwork and brand,favicon-48x48.png
+A,Artwork and brand,favicon-512x512.png
+A,Artwork and brand,favicon-96x96.png
+A,Artwork and brand,favicon.ico
+A,Artwork and brand,favicon.svg
+D,Public and admin runtime,generate-sitemap.js
+A,Artwork and brand,images/brand/docstream-brand-art.webp
+A,Artwork and brand,images/brand/docstream-logo-1024.png
+A,Artwork and brand,images/brand/docstream-logo.png
+A,Artwork and brand,images/brand/docstream-logo.svg
+D,Artwork and brand,images/first/ყველაზე დიდი პატარა ფერმა.webp
+D,Artwork and brand,images/first/ჰობიტი.webp
+D,Artwork and brand,images/kiss the ground.webp
+A,Artwork and brand,images/og/docstream-home-1200x630.png
+D,Artwork and brand,images/og/docstream-og-1200x630.png
+D,Artwork and brand,images/დრაკონების ფრენა.webp
+D,Artwork and brand,images/დრაკონთა ფრენა.webp
+D,Artwork and brand,images/ინტელექტის ძიებ1.webp
+D,Artwork and brand,images/მოაშორე_ტექსტი_ფოტოს_202604030004.webp
+D,Artwork and brand,images/ფანტასტიკური სოკოები.webp
+D,Artwork and brand,images/ყველაზე დიდი პატარა ფერმა (copy).webp
+D,Artwork and brand,images/ყველაზე დიდი პატარა ფერმა.webp
+D,Artwork and brand,images/ჰობიტი (copy).webp
+D,Artwork and brand,images/ჰობიტი.webp
+M,Public and admin runtime,index.html
+M,Public and admin runtime,manifest.webmanifest
+D,Retired root application,next-env.d.ts
+D,Retired root application,next.config.mjs
+D,Removal of tracked dependencies,node_modules/.package-lock.json
+D,Removal of tracked dependencies,node_modules/@types/react-dom/LICENSE
+D,Removal of tracked dependencies,node_modules/@types/react-dom/README.md
+D,Removal of tracked dependencies,node_modules/@types/react-dom/canary.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react-dom/client.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react-dom/experimental.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react-dom/index.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react-dom/package.json
+D,Removal of tracked dependencies,node_modules/@types/react-dom/server.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react-dom/test-utils/index.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/LICENSE
+D,Removal of tracked dependencies,node_modules/@types/react/README.md
+D,Removal of tracked dependencies,node_modules/@types/react/canary.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/experimental.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/global.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/index.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/jsx-dev-runtime.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/jsx-runtime.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/package.json
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/canary.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/experimental.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/global.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/index.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/jsx-dev-runtime.d.ts
+D,Removal of tracked dependencies,node_modules/@types/react/ts5.0/jsx-runtime.d.ts
+D,Removal of tracked dependencies,node_modules/csstype/LICENSE
+D,Removal of tracked dependencies,node_modules/csstype/README.md
+D,Removal of tracked dependencies,node_modules/csstype/index.d.ts
+D,Removal of tracked dependencies,node_modules/csstype/index.js.flow
+D,Removal of tracked dependencies,node_modules/csstype/package.json
+D,Removal of tracked dependencies,node_modules/lucide-react/LICENSE
+D,Removal of tracked dependencies,node_modules/lucide-react/README.md
+D,Removal of tracked dependencies,node_modules/lucide-react/dist/cjs/lucide-react.js
+D,Removal of tracked dependencies,node_modules/lucide-react/dist/cjs/lucide-react.js.map
+D,Removal of tracked dependencies,node_modules/lucide-react/dist/lucide-react.d.ts
+D,Removal of tracked dependencies,node_modules/lucide-react/dynamicIconImports.d.ts
+D,Removal of tracked dependencies,node_modules/lucide-react/package.json
+D,Removal of tracked dependencies,node_modules/react-dom/LICENSE
+D,Removal of tracked dependencies,node_modules/react-dom/README.md
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom-server-legacy.browser.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom-server.browser.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom-server.node.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom-test-utils.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/cjs/react-dom.development.js
+D,Removal of tracked dependencies,node_modules/react-dom/client.js
+D,Removal of tracked dependencies,node_modules/react-dom/index.js
+D,Removal of tracked dependencies,node_modules/react-dom/package.json
+D,Removal of tracked dependencies,node_modules/react-dom/profiling.js
+D,Removal of tracked dependencies,node_modules/react-dom/server.browser.js
+D,Removal of tracked dependencies,node_modules/react-dom/server.js
+D,Removal of tracked dependencies,node_modules/react-dom/server.node.js
+D,Removal of tracked dependencies,node_modules/react-dom/test-utils.js
+D,Removal of tracked dependencies,node_modules/react/LICENSE
+D,Removal of tracked dependencies,node_modules/react/README.md
+D,Removal of tracked dependencies,node_modules/react/cjs/react-jsx-dev-runtime.development.js
+D,Removal of tracked dependencies,node_modules/react/cjs/react-jsx-runtime.development.js
+D,Removal of tracked dependencies,node_modules/react/cjs/react.development.js
+D,Removal of tracked dependencies,node_modules/react/index.js
+D,Removal of tracked dependencies,node_modules/react/jsx-dev-runtime.js
+D,Removal of tracked dependencies,node_modules/react/jsx-runtime.js
+D,Removal of tracked dependencies,node_modules/react/package.json
+D,Removal of tracked dependencies,node_modules/scheduler/LICENSE
+D,Removal of tracked dependencies,node_modules/scheduler/README.md
+D,Removal of tracked dependencies,node_modules/scheduler/cjs/scheduler-unstable_mock.development.js
+D,Removal of tracked dependencies,node_modules/scheduler/cjs/scheduler-unstable_post_task.development.js
+D,Removal of tracked dependencies,node_modules/scheduler/cjs/scheduler.development.js
+D,Removal of tracked dependencies,node_modules/scheduler/index.js
+D,Removal of tracked dependencies,node_modules/scheduler/package.json
+D,Removal of tracked dependencies,node_modules/scheduler/unstable_mock.js
+D,Removal of tracked dependencies,node_modules/scheduler/unstable_post_task.js
+D,Retired root application,package-lock.json
+D,Retired root application,package.json
+M,Public and admin runtime,privacy.html
+D,Historical release evidence,release/DEPLOYMENT_INSTRUCTIONS_KA.md
+D,Historical release evidence,release/DEPLOYMENT_ORDER_KA.md
+D,Historical release evidence,release/FINAL_REPORT_KA.md
+D,Historical release evidence,release/FINAL_SECURITY_REPORT_KA.md
+D,Historical release evidence,release/GRANT_ADMIN_ACCESS.md
+D,Historical release evidence,release/HMAC_AUTOMATION_SETUP_KA.md
+D,Historical release evidence,release/HMAC_PUBLISHING_KA.md
+A,Historical release evidence,release/IMAGE_OPTIMIZATION_PLAN_KA.md
+A,Historical release evidence,release/PHASE10_FINAL_REPORT_KA.md
+A,Historical release evidence,release/PHASE11_FINAL_REPORT_KA.md
+A,Historical release evidence,release/PHASE1_AUDIT_KA.md
+A,Historical release evidence,release/PHASE7_DUBBING_SHOWCASE_PROPOSAL.md
+D,Historical release evidence,release/PRODUCTION_RELEASE_RESULT_KA.md
+D,Historical release evidence,release/PRODUCTION_RELEASE_SUMMARY_KA.md
+D,Historical release evidence,release/README_KA.md
+D,Historical release evidence,release/RELEASE_FINAL_KA.md
+D,Historical release evidence,release/SECURITY_ANALYSIS_KA.md
+D,Historical release evidence,release/SPEED_INSIGHTS_KA.md
+D,Historical release evidence,release/VERCEL_FUNCTION_PATH_FIX_KA.md
+D,Historical release evidence,release/admin-roles-verify-after.sql
+D,Historical release evidence,release/cls-results.json
+D,Historical release evidence,release/episode-storage-rollback.sql
+D,Historical release evidence,release/episode-storage-verify-after.sql
+D,Historical release evidence,release/episode-storage-verify-before.sql
+D,Historical release evidence,release/episode-ui/README_KA.md
+D,Historical release evidence,release/episode-ui/RESULTS_KA.md
+D,Historical release evidence,release/episode-ui/cls-results.json
+D,Historical release evidence,release/episode-ui/generated-page-test-results.json
+D,Historical release evidence,release/episode-ui/measure-cls.cjs
+D,Historical release evidence,release/episode-ui/metadata-examples.json
+D,Historical release evidence,release/episode-ui/probe-rumble.cjs
+D,Historical release evidence,release/episode-ui/rumble-live-results.json
+D,Historical release evidence,release/episode-ui/rumble-probe-results.json
+D,Historical release evidence,release/episode-ui/screenshots/after-admin-artwork.png
+D,Historical release evidence,release/episode-ui/screenshots/after-desktop-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/after-desktop-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/after-desktop-short-video.png
+D,Historical release evidence,release/episode-ui/screenshots/after-mobile-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/after-mobile-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/after-mobile-short-video.png
+D,Historical release evidence,release/episode-ui/screenshots/after-tv-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/after-tv-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/before-desktop-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/before-desktop-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/before-desktop-short-video.png
+D,Historical release evidence,release/episode-ui/screenshots/before-mobile-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/before-mobile-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/before-mobile-short-video.png
+D,Historical release evidence,release/episode-ui/screenshots/before-tv-episodes.png
+D,Historical release evidence,release/episode-ui/screenshots/before-tv-panel.png
+D,Historical release evidence,release/episode-ui/screenshots/social-article.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-episode-1.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-episode-2.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-episode-season-2.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-movie.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-season.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-series.jpg
+D,Historical release evidence,release/episode-ui/screenshots/social-video.jpg
+D,Historical release evidence,release/episode-ui/social-test-results.json
+D,Historical release evidence,release/episode-ui/storage-fixture.sql
+D,Historical release evidence,release/episode-ui/storage-test-results.txt
+D,Historical release evidence,release/episode-ui/test-generated-pages.mjs
+D,Historical release evidence,release/episode-ui/test-rumble.cjs
+D,Historical release evidence,release/episode-ui/test-ui.mjs
+D,Historical release evidence,release/episode-ui/ui-test-results.json
+D,Historical release evidence,release/final-production/RESULTS_KA.md
+D,Historical release evidence,release/final-production/admin-ui-results.json
+D,Historical release evidence,release/final-production/anonymous-storage-test.json
+D,Historical release evidence,release/final-production/automation-results.json
+D,Historical release evidence,release/final-production/hardening/CHANGES_KA.md
+D,Historical release evidence,release/final-production/hardening/RECOVERY_KA.md
+D,Historical release evidence,release/final-production/hardening/SEARCH_CONSOLE_KA.md
+D,Historical release evidence,release/final-production/hardening/TELEMETRY_KA.md
+D,Historical release evidence,release/final-production/hardening/article-preservation.json
+D,Historical release evidence,release/final-production/hardening/article-read-results.txt
+D,Historical release evidence,release/final-production/hardening/article-read-test.sql
+D,Historical release evidence,release/final-production/hardening/before-crawl.json
+D,Historical release evidence,release/final-production/hardening/before-crawl.json.robots.txt
+D,Historical release evidence,release/final-production/hardening/before-crawl.json.sitemap.xml
+D,Historical release evidence,release/final-production/hardening/before-crawl.json.video-sitemap.xml
+D,Historical release evidence,release/final-production/hardening/browser-local.json
+D,Historical release evidence,release/final-production/hardening/browser-preview.json
+D,Historical release evidence,release/final-production/hardening/browser.mjs
+D,Historical release evidence,release/final-production/hardening/build-results.txt
+D,Historical release evidence,release/final-production/hardening/crawl.mjs
+D,Historical release evidence,release/final-production/hardening/dependency-audit.json
+D,Historical release evidence,release/final-production/hardening/hmac-results.txt
+D,Historical release evidence,release/final-production/hardening/performance.json
+D,Historical release evidence,release/final-production/hardening/preview-build-results.txt
+D,Historical release evidence,release/final-production/hardening/preview-http.json
+D,Historical release evidence,release/final-production/hardening/preview-real-rumble.json
+D,Historical release evidence,release/final-production/hardening/preview-tv.json
+D,Historical release evidence,release/final-production/hardening/priority-urls.txt
+D,Historical release evidence,release/final-production/hardening/publishing.json
+D,Historical release evidence,release/final-production/hardening/regression-results.txt
+D,Historical release evidence,release/final-production/hardening/search-path-results.txt
+D,Historical release evidence,release/final-production/hardening/search-path-test.sh
+D,Historical release evidence,release/final-production/hardening/search-path-test.sql
+D,Historical release evidence,release/final-production/hardening/unused-root-dependencies.json
+D,Historical release evidence,release/final-production/hosted-storage-results.json
+D,Historical release evidence,release/final-production/live-ux-results.json
+D,Historical release evidence,release/final-production/preview-results.json
+D,Historical release evidence,release/final-production/production-results.json
+D,Historical release evidence,release/final-production/storage-smoke.html
+D,Historical release evidence,release/final-production/test-admin-security.sql
+D,Historical release evidence,release/final-production/test-admin-ui.mjs
+D,Historical release evidence,release/hmac-security-results.json
+D,Historical release evidence,release/inspect-publishing.sql
+D,Historical release evidence,release/measure-cls.cjs
+A,Historical release evidence,release/phase11/PREVIEW_KA.md
+A,Historical release evidence,release/phase11/browser-results.json
+A,Historical release evidence,release/phase11/hero-lcp.json
+A,Historical release evidence,release/phase11/lighthouse-summary.json
+A,Historical release evidence,release/phase11/title-image-comparison.json
+A,Historical release evidence,release/phase11/video-provenance.json
+D,Historical release evidence,release/production-precheck.sql
+D,Historical release evidence,release/rollback-publishing.sql
+A,Historical release evidence,release/screenshots/desktop-film.png
+A,Historical release evidence,release/screenshots/desktop-home.png
+A,Historical release evidence,release/screenshots/mobile-film.png
+A,Historical release evidence,release/screenshots/mobile-home.png
+A,Historical release evidence,release/screenshots/tv-mode.png
+D,Historical release evidence,release/season-wheel/README_KA.md
+D,Historical release evidence,release/season-wheel/admin-season-format.png
+D,Historical release evidence,release/season-wheel/desktop-landscape.png
+D,Historical release evidence,release/season-wheel/desktop-panel.png
+D,Historical release evidence,release/season-wheel/desktop-portrait.png
+D,Historical release evidence,release/season-wheel/mobile-landscape.png
+D,Historical release evidence,release/season-wheel/mobile-panel.png
+D,Historical release evidence,release/season-wheel/mobile-portrait.png
+D,Historical release evidence,release/season-wheel/results.json
+D,Historical release evidence,release/season-wheel/test-browser.mjs
+D,Historical release evidence,release/season-wheel/test-touch.mjs
+D,Historical release evidence,release/season-wheel/touch-results.json
+D,Historical release evidence,release/season-wheel/tv-landscape.png
+D,Historical release evidence,release/season-wheel/tv-panel.png
+D,Historical release evidence,release/season-wheel/tv-portrait.png
+D,Historical release evidence,release/speed-insights-test-results.json
+D,Historical release evidence,release/test-admin-rls.sql
+A,Historical release evidence,release/title-image-sources.json
+D,Historical release evidence,release/top10/README_KA.md
+D,Historical release evidence,release/tv-controls-fix/README_KA.md
+D,Historical release evidence,release/tv-controls-fix/protected-preview-results.json
+D,Historical release evidence,release/tv-controls-fix/real-rumble-results.json
+D,Historical release evidence,release/tv-controls-fix/results.json
+D,Historical release evidence,release/tv-controls-fix/test-controls.mjs
+D,Historical release evidence,release/tv-controls-fix/test-real-rumble.mjs
+A,SEO and release tooling,scripts/generate-brand-assets.mjs
+A,SEO and release tooling,scripts/measure-hero-lcp.mjs
+A,SEO and release tooling,scripts/optimize-title-images.mjs
+A,SEO and release tooling,scripts/report-heavy-images.mjs
+A,SEO and release tooling,scripts/submit-indexnow.mjs
+A,SEO and release tooling,scripts/sync-rumble-metadata.mjs
+D,Database and migrations,setup_articles.sql
+D,Public and admin runtime,sitemap.xml
+D,Retired root application,src/app/admin/articles/[id]/edit/page.tsx
+D,Retired root application,src/app/admin/articles/new/page.tsx
+D,Retired root application,src/app/admin/articles/page.tsx
+D,Retired root application,src/app/articles/[slug]/page.tsx
+D,Retired root application,src/app/articles/page.tsx
+D,Retired root application,src/app/globals.css
+D,Retired root application,src/app/layout.tsx
+D,Retired root application,src/components/ArticlesDisplay.tsx
+D,Retired root application,src/components/Header.tsx
+D,Retired root application,src/components/MovieSchema.astro
+D,Retired root application,src/components/SupportModal.tsx
+D,Retired root application,src/components/admin/ArticleForm.tsx
+D,Retired root application,src/components/admin/RichTextEditor.tsx
+D,Retired root application,src/layouts/MovieLayout.astro
+D,Retired root application,src/lib/actions.ts
+D,Retired root application,src/lib/db/index.ts
+D,Retired root application,src/lib/db/schema.ts
+D,Retired root application,src/lib/supabase.ts
+D,Retired root application,src/pages/watch/[id].astro
+A,Public and admin runtime,studio-prisma-web/api/indexnow.js
+M,Public and admin runtime,studio-prisma-web/brand.ts
+A,Public and admin runtime,studio-prisma-web/e2e/browser-regression.spec.ts
+M,Public and admin runtime,studio-prisma-web/index.html
+M,Public and admin runtime,studio-prisma-web/package-lock.json
+M,Public and admin runtime,studio-prisma-web/package.json
+A,Public and admin runtime,studio-prisma-web/playwright.config.ts
+A,SEO and release tooling,studio-prisma-web/seo/content-ka.json
+A,SEO and release tooling,studio-prisma-web/seo/dubbing-verified.json
+M,SEO and release tooling,studio-prisma-web/seo/generate.ts
+M,SEO and release tooling,studio-prisma-web/seo/legacy-routes.json
+A,SEO and release tooling,studio-prisma-web/seo/rumble-metadata.json
+M,SEO and release tooling,studio-prisma-web/seo/test-automation.mjs
+A,SEO and release tooling,studio-prisma-web/seo/test-indexnow.mjs
+A,SEO and release tooling,studio-prisma-web/seo/test-publishing-coverage.mjs
+M,SEO and release tooling,studio-prisma-web/seo/test-social.mjs
+A,SEO and release tooling,studio-prisma-web/seo/test-video-seo.mjs
+A,SEO and release tooling,studio-prisma-web/seo/validate-schema.mjs
+M,SEO and release tooling,studio-prisma-web/seo/verify.mjs
+M,Public and admin runtime,studio-prisma-web/src/CatalogApp.tsx
+M,Public and admin runtime,studio-prisma-web/src/cinema.css
+M,Public and admin runtime,studio-prisma-web/src/components/AppHeader.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/GenreRail.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/HeroCarousel.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/MediaCard.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/SearchOverlay.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/StudioRail.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/Top5Coverflow.tsx
+M,Public and admin runtime,studio-prisma-web/src/components/TopRankRail.tsx
+M,Public and admin runtime,studio-prisma-web/src/data/catalog.ts
+A,Public and admin runtime,studio-prisma-web/src/lib/hero-priority.ts
+M,Public and admin runtime,studio-prisma-web/vercel.json
+M,Public and admin runtime,studio-prisma-web/vite.config.ts
+M,Public and admin runtime,style.css
+M,Public and admin runtime,supabase-config.js
+D,Public and admin runtime,supabase-edge-send-push.js
+A,Database and migrations,supabase/migrations/20261210010000_add_seo_metadata.sql
+A,Database and migrations,supabase/migrations/20261211000000_add_video_publish_date.sql
+D,Retired root application,tailwind.config.js
+M,Public and admin runtime,terms.html
+D,Public and admin runtime,test_iframe.html
+D,Database and migrations,top10_upgrade.sql
+D,Retired root application,tsconfig.json
+D,Database and migrations,update_movies_table.sql
+M,Public and admin runtime,watch_article.html
+M,Public and admin runtime,watch_movie.html
+M,Public and admin runtime,watch_video.html

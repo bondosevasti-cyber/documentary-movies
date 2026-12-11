@@ -3,6 +3,7 @@
  * A production artifact acknowledges publication, never a deploy-hook response.
  */
 import { readBody, verifySignature } from '../server/rebuild-auth.js';
+import { drainIndexNow } from '../server/indexnow-worker.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const reply = (status, body) => Response.json(body, { status, headers: {
   'Cache-Control': 'no-store, max-age=0', 'X-Robots-Tag': 'noindex, nofollow',
@@ -58,8 +59,15 @@ export function createRebuildHandler(overrides = {}) {
       if (claim.reason === 'replay') return reply(409, { ok: false, error: 'replayed request' });
       if (claim.reason === 'unauthorized') return reply(401, { ok: false, error: 'unauthorized' });
       if (!['claimed', 'active', 'cooldown', 'idle'].includes(claim.reason)) throw new Error('invalid queue response');
-      if (claim.reason !== 'claimed')
-        return reply(claim.pending ? 202 : 200, { ok: true, triggered: false, reason: claim.reason, pending: claim.pending, storage: 'durable' });
+      if (claim.reason !== 'claimed') {
+        // IndexNow has its own lease and failure state. It cannot trigger a deployment.
+        let indexNow;
+        if (signed.drain && published && env.INDEXNOW_AUTO === '1') {
+          try { indexNow = (await drainIndexNow({ env, request, revision: published })).reason; }
+          catch { indexNow = 'unavailable'; }
+        }
+        return reply(claim.pending ? 202 : 200, { ok: true, triggered: false, reason: claim.reason, pending: claim.pending, storage: 'durable', indexNow });
+      }
       // The lease and pending flag survive crashes, outages and ambiguous hook results.
       const deploy = await request(hook, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000) });
       if (!deploy.ok) return reply(502, { ok: false, error: 'deploy hook failed; retained for retry', pending: true });

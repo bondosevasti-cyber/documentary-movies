@@ -3,7 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 export const MAX_BODY_BYTES = 4096;
 export const MAX_AGE_SECONDS = 120;
 export const MAX_FUTURE_SECONDS = 30;
-const ENDPOINTS = new Set(['/api/rebuild', '/api/rebuild?drain=1']);
+const ENDPOINTS = ['/api/rebuild', '/api/rebuild?drain=1'];
 
 // All fields except the body hash have a restricted ASCII grammar: no field
 // contains a newline. Hash the exact transmitted bytes, never parsed JSON.
@@ -12,14 +12,14 @@ export function canonicalRequest(timestamp, nonce, method, endpoint, body) {
     createHash('sha256').update(body).digest('hex')].join('\n');
 }
 
-export function verifySignature(request, body, secret, now = Date.now()) {
+export function verifySignature(request, body, secret, now = Date.now(), endpoints = ENDPOINTS) {
   if (!secret || Buffer.byteLength(secret, 'utf8') < 32 || request.headers.has('x-rebuild-secret')) return null;
   const timestamp = request.headers.get('x-docstream-timestamp') || '';
   const nonce = request.headers.get('x-docstream-nonce') || '';
   const signature = request.headers.get('x-docstream-signature') || '';
   const { pathname, search } = new URL(request.url);
   const endpoint = pathname + search;
-  if (request.method !== 'POST' || !ENDPOINTS.has(endpoint) ||
+  if (request.method !== 'POST' || !endpoints.includes(endpoint) ||
       !/^[1-9][0-9]{9}$/.test(timestamp) || !/^[0-9a-f]{32}$/.test(nonce) ||
       !/^v1=[0-9a-f]{64}$/.test(signature)) return null;
   const age = Math.floor(now / 1000) - Number(timestamp);

@@ -4,14 +4,17 @@ import { Bookmark, ChevronLeft, ChevronRight, Info, Play, Star } from 'lucide-re
 import { imageAlt, type CatalogItem } from '../data/catalog';
 import { markHeroImageNode, markHeroMediaReady, useHeroMediaReady } from '../lib/hero-priority';
 
+import { MOBILE_HERO_MEDIA } from '../lib/featured';
+
 const slideTime = 9500;
 type ImageSize = { width: number; height: number } | null;
 // Intrinsic dimensions keep a newly keyed slide from collapsing for one frame,
 // even when the title image is already in the HTTP cache.
 const titleSizeCache = new Map<string, ImageSize>();
 
-export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onToggleSave }: {
+export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, onPlay, onMore, onToggleSave }: {
   items: CatalogItem[];
+  mobileBackdrops?: Record<string, string>;
   savedIds: Set<string>;
   actionLabel: string;
   onPlay: (item: CatalogItem) => void;
@@ -83,14 +86,23 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
   const go = (next: number) => setIndex((next + count) % count);
   const upcoming = Array.from({ length: Math.min(3, count - 1) }, (_, step) => (index + step + 1) % count);
 
+  const backdrop = (item: CatalogItem, position: number, ambient: boolean) => {
+    const active = position === index;
+    const mobile = mobileBackdrops?.[item.backdropUrl];
+    return <picture key={item.id}>
+      {mobile && <source media={MOBILE_HERO_MEDIA} srcSet={mobile} />}
+      <img className={ambient && active ? 'is-active' : undefined} src={item.backdropUrl} alt=""
+        fetchPriority={active ? 'high' : 'low'} decoding="async"
+        ref={!ambient && active ? markHeroImageNode : undefined}
+        onLoad={!ambient && active ? markHeroMediaReady : undefined} />
+    </picture>;
+  };
+
   return (
     <>
       <div className="os-ambient" aria-hidden="true">
         {items.map((item, position) => item.backdropUrl && retained.current.has(item.id) && (
-          <img key={item.id} className={position === index ? 'is-active' : ''} src={item.backdropUrl} alt=""
-            fetchPriority={position === index ? 'high' : 'low'} decoding="async"
-            ref={position === index ? markHeroImageNode : undefined}
-            onLoad={position === index ? markHeroMediaReady : undefined} />
+          backdrop(item, position, true)
         ))}
       </div>
       <section className="os-hero" aria-roledescription="კარუსელი" aria-label="რჩეული"
@@ -116,9 +128,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
               {/* The next slide is fetched during the 9.5s it stays off screen, so
                   the crossfade still works without 16 parallel image requests. */}
               {item.backdropUrl && retained.current.has(item.id) && (
-                <img src={item.backdropUrl} alt="" fetchPriority={position === index ? 'high' : 'low'} decoding="async"
-                  ref={position === index ? markHeroImageNode : undefined}
-                  onLoad={position === index ? markHeroMediaReady : undefined} />
+                backdrop(item, position, false)
               )}
             </div>
           ))}

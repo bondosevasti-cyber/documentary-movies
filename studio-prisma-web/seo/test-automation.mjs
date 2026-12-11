@@ -251,6 +251,13 @@ try {
   await generateSeo({projectDir,outDir:output});
   check('revision read before content', requests[0].includes('/rpc/docstream_build_revision'));
   check('live marker contains only the captured UUID', readFileSync(path.join(output,'rebuild-version.json'),'utf8') === JSON.stringify({revision}));
+  const indexSnapshot = JSON.parse(readFileSync(path.join(output,'indexnow-snapshot.json'),'utf8'));
+  check('IndexNow snapshot tied to live revision', indexSnapshot.revision === revision && Number.isSafeInteger(indexSnapshot.generation));
+  check('IndexNow omits noindex, admin and private routes', Object.keys(indexSnapshot.pages).every(route => {
+    const file = path.join(output, route.slice(1), route.endsWith('/') ? 'index.html' : '');
+    return !route.includes('admin') && !readFileSync(file,'utf8').includes('content="noindex,follow"');
+  }));
+  check('IndexNow includes canonical content hashes', /^[a-f0-9]{64}$/.test(indexSnapshot.pages['/film/test-filmi-test-movie/']));
   for (const table of ['short_videos','articles']) {
     failingTable = table;
     const failedOutput = path.join(projectDir,`failed-${table}`);

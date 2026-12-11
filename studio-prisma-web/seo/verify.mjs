@@ -423,11 +423,12 @@ walk(dist);
   const withoutNoscript = text => String(text).replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
   const blockingFont = /<link[^>]+fonts\.googleapis\.com\/css2[^>]*rel="stylesheet"/;
   const home = readIfExists(path.join(dist, 'index.html')) || '';
-  const preloads = (home.match(/<link rel="preload" as="image"/g) || []).length;
-  if (preloads > 1) fail(`index.html preloads ${preloads} images; only the LCP hero may be preloaded`);
-  if (preloads === 1 && !/<link rel="preload" as="image"[^>]*fetchpriority="high"/i.test(home)) {
-    fail('the single image preload on index.html must carry fetchpriority="high"');
-  }
+  const preloads = home.match(/<link rel="preload" as="image"[^>]*>/g) || [];
+  const mediaQueries = preloads.map(tag => tag.match(/ media="([^"]*)"/)?.[1] || '').sort();
+  const responsive = mediaQueries.join('|') === '(max-width: 730px)|not all and (max-width: 730px)';
+  if (preloads.length > 1 && !responsive) fail('index.html preloads overlapping hero images');
+  if (preloads.some(tag => !tag.includes('fetchpriority="high"'))) fail('hero image preload needs high priority');
+
   if (blockingFont.test(withoutNoscript(home))) fail('index.html loads the Google font stylesheet synchronously');
   for (const file of walkHtml(dist)) {
     const html = readFileSync(file, 'utf8');

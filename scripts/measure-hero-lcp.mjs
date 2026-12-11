@@ -36,7 +36,8 @@ const dist = path.resolve(arg('dist', 'studio-prisma-web/dist'));
 const label = arg('label', 'current');
 const slides = Number(arg('slides', 10));
 const outFile = arg('out', `.image-optimization/hero-lcp-${label}.json`);
-const webpDir = arg('webp-dir', '');
+const webpArg = arg('webp-dir', '');
+const webpDir = webpArg ? path.resolve(webpArg) : '';
 if (webpDir && !existsSync(webpDir)) {
   console.error(`No converted WebP folder at ${webpDir}`);
   process.exit(1);
@@ -130,7 +131,7 @@ function variant(i) {
     `<script type="application/json" id="docstream-catalog">${JSON.stringify(rotated)}</script>`);
   for (const [remote, local] of localWebp) html = html.split(remote).join(origin + local);
   const first = items.find(item => item.id === order[0]);
-  const preload = first?.backdropUrl || first?.thumbnailUrl || '';
+  const preload = rotated.mobileBackdrops?.[first?.backdropUrl] || first?.backdropUrl || first?.thumbnailUrl || '';
   html = html.replace(/<link rel="preload" as="image"[^>]*>/g, '');
   if (preload) html = html.replace('</head>', `  <link rel="preload" as="image" href="${preload}" fetchpriority="high">\n</head>`);
   html=html.replace(/<div id="root">[\s\S]*?<\/div><script type="application\/json" id="docstream-catalog">/, '<div id="root">'+renderHome(rotated)+'</div><script type="application/json" id="docstream-catalog">');
@@ -160,6 +161,11 @@ await context.addInitScript(() => {
         size: entry.size,
         element: entry.element ? entry.element.tagName : '',
         url: entry.url || (entry.element && entry.element.currentSrc) || '',
+        load: (() => {
+          const url = entry.url || entry.element?.currentSrc;
+          const timing = performance.getEntriesByName(url).at(-1);
+          return timing ? {startMs: Math.round(timing.startTime), endMs: Math.round(timing.responseEnd), bytes: timing.transferSize || null} : null;
+        })(),
       };
     }
   }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -190,6 +196,7 @@ for (let i = 0; i < heroTotal; i += 1) {
     element: lcp?.element ?? '',
     url: (lcp?.url || '').split('/').pop(),
     wallMs: Date.now() - started,
+    resource: lcp?.load ?? null,
   });
   console.log(`${String(i + 1).padStart(2)}. LCP ${String(lcp?.time ?? '-').padStart(5)} ms  ${(lcp?.element || '').padEnd(6)} ${(lcp?.url || '').split('/').pop()}`);
   await page.close();

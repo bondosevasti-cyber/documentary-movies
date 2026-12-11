@@ -1,4 +1,6 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { MOBILE_HERO_MEDIA } from '../src/lib/featured';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BRAND } from '../brand';
 import {socialImages} from './social-images';
@@ -2282,7 +2284,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     })),
   }));
 
-  const snapshot = await homeSnapshot(projectDir, homeRows, Object.fromEntries(media.map(item=>[item.id,item.path])));
+  const snapshot = await homeSnapshot(projectDir, homeRows, Object.fromEntries(media.map(item=>[item.id,item.path])), outDir);
   const brandImage = await homeBrandImage(projectDir);
   const homeFile=path.join(outDir,'index.html');
   // The React shell ships its own head strings; the brand module owns them.
@@ -2335,21 +2337,53 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
     '@context': 'https://schema.org',
     '@graph': [organizationNode(), websiteNode(), homePageNode, dubbingServiceNode()],
   })}</script>\n</head>`);
-  // Ten image preloads competed with the LCP image. Keep one, the hero.
-  const heroBackdrop = (() => {
-    try {
-      const parsed = JSON.parse(snapshot.bootstrap);
-      return parsed?.items?.[0]?.backdropUrl || '';
-    } catch { return ''; }
-  })();
+  const heroBackdrop = snapshot.hero?.backdropUrl;
   homeHtml = homeHtml.replace(/<link rel="preload" as="image"[^>]*>/g, '');
   if (heroBackdrop) {
-    homeHtml = homeHtml.replace('</head>', `  <link rel="preload" as="image" href="${esc(heroBackdrop)}" fetchpriority="high">\n</head>`);
+    const mobile = snapshot.mobileBackdrops[heroBackdrop];
+    const preload = (src: string, query = '') => `<link rel="preload" as="image" href="${esc(src)}" fetchpriority="high"${query ? ` media="${query}"` : ''}>`;
+    const links = mobile
+      ? preload(mobile, MOBILE_HERO_MEDIA) + preload(heroBackdrop, 'not all and ' + MOBILE_HERO_MEDIA)
+      : preload(heroBackdrop);
+    homeHtml = homeHtml.replace('</head>', links + '\n</head>');
   }
   writeFileSync(homeFile,homeHtml);
 
   if (publicationRevision) write(outDir, 'rebuild-version.json', JSON.stringify({ revision: publicationRevision }));
-  write(outDir, 'sitemap.xml', sitemapXml(media, videos, articles));
+  const sitemap = sitemapXml(media, videos, articles);
+  write(outDir, 'sitemap.xml', sitemap);
+  if (process.env.VERCEL_ENV === 'production' && publicationRevision) {
+    // Use the sitemap allowlist and semantic data, excluding view counters
+    // and recommendation order that can change without an editorial update.
+    const content = new Map<string, unknown>();
+    const editorial = ({views, ...row}: Row) => row;
+    for (const item of media) {
+      content.set(item.path, editorial(item.row));
+      for (const episode of item.episodes) content.set(episode.path, episode);
+      for (const number of new Set(item.episodes.map(ep => ep.season))) {
+        content.set(item.path + `season-${number}/`, item.episodes.filter(ep => ep.season === number));
+      }
+    }
+    for (const item of videos) {
+      const {views, ...data} = item;
+      content.set(item.path, data);
+    }
+    for (const item of articles) content.set(item.path, item);
+    const pages: Record<string, string> = {};
+    for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const route = new URL(url).pathname;
+      const file = path.join(outDir, route.endsWith('/') ? route.slice(1) + 'index.html' : route.slice(1));
+      if (!existsSync(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      const head = html.slice(0, html.indexOf('</head>'))
+        .replace(/<link[^>]+(?:preload|stylesheet)[^>]*>/g, '')
+        .replace(/<script[^>]+src=[^>]+><\/script>/g, '');
+      const data = content.get(route);
+      const stableBody = route === '/' ? [...content.keys()].sort() : data ?? html.slice(html.indexOf('</head>'));
+      pages[route] = createHash('sha256').update(JSON.stringify([head, stableBody])).digest('hex');
+    }
+    write(outDir, 'indexnow-snapshot.json', JSON.stringify({generation: Date.now(), revision: publicationRevision, pages}));
+  }
   write(outDir, 'video-sitemap.xml', videoSitemapXml(media, videos));
   write(outDir, 'image-sitemap.xml', imageSitemapXml(media, videos, articles));
   write(outDir, 'robots.txt', robotsTxt());

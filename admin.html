@@ -2210,9 +2210,9 @@
             if (window.refreshSeoPreview) window.refreshSeoPreview('movie');
             updateLivePreview();
 
-            document.getElementById('poster-placeholder').innerHTML = `<img src="${movie.poster_url}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>`;
-            document.getElementById('cover-placeholder').innerHTML = `<img src="${movie.cover_url}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>`;
-            document.getElementById('card-placeholder').innerHTML = movie.card_url ? `<img src="${movie.card_url}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>ცარიელია</p>`;
+            document.getElementById('poster-placeholder').innerHTML = `<img src="${seriesEscape(movie.poster_url)}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>`;
+            document.getElementById('cover-placeholder').innerHTML = `<img src="${seriesEscape(movie.cover_url)}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>`;
+            document.getElementById('card-placeholder').innerHTML = movie.card_url ? `<img src="${seriesEscape(movie.card_url)}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>ცარიელია</p>`;
             document.getElementById('editor-state').textContent = 'რედაქტირება';
             isEditing = true; document.getElementById('form-title').innerText = 'ჩანაწერის რედაქტირება'; document.getElementById('submit-btn').innerText = 'შენახვა'; document.getElementById('cancel-btn').textContent = 'გაუქმება';
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2538,21 +2538,49 @@
                 const cat = video.category || 'აგრო';
                 categories.add(cat);
 
-                container.innerHTML += `
-                    <div class="video-card-item">
-                        <img src="${imgUrl}" class="video-card-img">
-                        <div class="video-card-info">
-                            <h4>${video.title}</h4>
-                            <p style="margin: 0; font-size: 11px; color: var(--accent-color); font-weight: bold;">სექცია: ${cat}</p>
-                            <p style="margin-bottom: 5px; color: #aaa;">${video.views || 0} ნახვა</p>
-                            <p><a href="${video.rumble_link}" target="_blank" style="color:red">Rumble</a> | <a href="${video.original_link || '#'}" target="_blank" style="color:#aaa">${video.original_link ? 'Original' : 'No link'}</a></p>
-                        </div>
-                        <div class="video-card-actions">
-                            <button class="btn-edit" onclick="editVideo('${video.id}')">E</button>
-                            <button class="btn-delete" onclick="deleteVideo('${video.id}')">D</button>
-                        </div>
-                    </div>
-                `;
+                const item = document.createElement('div');
+                item.className = 'video-card-item';
+                const image = document.createElement('img');
+                image.className = 'video-card-img';
+                image.src = imgUrl;
+                image.alt = video.title || '';
+                image.loading = 'lazy';
+                const info = document.createElement('div');
+                info.className = 'video-card-info';
+                const append = (tag, text) => {
+                    const element = document.createElement(tag);
+                    element.textContent = text;
+                    info.append(element);
+                    return element;
+                };
+                append('h4', video.title || '');
+                Object.assign(append('p', 'სექცია: ' + cat).style, {fontSize: '11px', color: '#aaa', fontWeight: 'bold'});
+                Object.assign(append('p', (video.views || 0) + ' ნახვა').style, {marginBottom: '5px', color: '#aaa'});
+                const links = append('p', '');
+                for (const [value, label] of [[video.rumble_link, 'Rumble'], [video.original_link, 'Original']]) {
+                    let url;
+                    try { url = new URL(value); } catch { continue; }
+                    if (!['http:', 'https:'].includes(url.protocol)) continue;
+                    const link = document.createElement('a');
+                    link.href = url.href;
+                    link.textContent = label;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.style.color = label === 'Rumble' ? 'red' : '#aaa';
+                    links.append(link, ' ');
+                }
+                const actions = document.createElement('div');
+                actions.className = 'video-card-actions';
+                for (const [kind, label, handler] of [['edit','E',editVideo], ['delete','D',deleteVideo]]) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'btn-' + kind;
+                    button.textContent = label;
+                    button.addEventListener('click', () => handler(video.id));
+                    actions.append(button);
+                }
+                item.append(image, info, actions);
+                container.append(item);
             });
             renderCategoryButtons(Array.from(categories));
         }
@@ -2566,18 +2594,21 @@
             const container = document.getElementById('category-selector-container');
             const currentVal = document.getElementById('video-category-hidden').value;
             
-            container.innerHTML = categories.map(cat => `
-                <button type="button" class="nav-item ${cat === currentVal ? 'active' : ''}" 
-                    style="padding: 6px 15px; font-size: 13px; text-transform: none; border-radius: 20px;" 
-                    onclick="selectCategory('${cat}')">${cat}</button>
-            `).join('');
-
-            // Add the "+" button
-            container.innerHTML += `
-                <button type="button" class="nav-item" 
-                    style="padding: 6px 15px; font-size: 13px; border-radius: 20px; border-style: dashed; border-color: #444;" 
-                    onclick="toggleNewCategoryInput()">+ ახალი</button>
-            `;
+            container.replaceChildren();
+            const addButton = (label, action, active = false) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = active ? 'nav-item active' : 'nav-item';
+                button.style.cssText = 'padding:6px 12px;font-size:13px;text-transform:none;border-radius:20px';
+                button.textContent = label;
+                button.addEventListener('click', action);
+                container.append(button);
+                return button;
+            };
+            for (const cat of categories) addButton(cat, () => selectCategory(cat), cat === currentVal);
+            const add = addButton('+ ახალი', toggleNewCategoryInput);
+            add.style.borderStyle = 'dashed';
+            add.style.borderColor = '#444';
         }
 
         function selectCategory(cat) {
@@ -2640,8 +2671,8 @@
             existingVTitleImageUrl = video.title_image_url || '';
             showTitleArt('video', existingVTitleImageUrl);
             const imgUrl = video.photo_url || video.poster_url || '';
-            document.getElementById('v-poster-placeholder').innerHTML = imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>ფოტოს ატვირთვა</p>`;
-            document.getElementById('v-cover-placeholder').innerHTML = existingVCoverUrl ? `<img src="${existingVCoverUrl}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>Cover ფოტოს არჩევა</p>`;
+            document.getElementById('v-poster-placeholder').innerHTML = imgUrl ? `<img src="${seriesEscape(imgUrl)}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>ფოტოს ატვირთვა</p>`;
+            document.getElementById('v-cover-placeholder').innerHTML = existingVCoverUrl ? `<img src="${seriesEscape(existingVCoverUrl)}" style="width:100%;height:100%;object-fit:cover;"><p style="font-size:10px">შეცვლა</p>` : `<p>Cover ფოტოს არჩევა</p>`;
             
             isVideoEditing = true;
             document.getElementById('video-form-title').innerText = 'ვიდეოს განახლება';

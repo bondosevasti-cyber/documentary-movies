@@ -67,7 +67,7 @@
       ]
     },
     {
-      "source": "/rebuild-version.json",
+      "source": "/(rebuild-version.json|indexnow-snapshot.json)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -105,7 +105,7 @@
       "maxDuration": 10
     },
     "api/indexnow.js": {
-      "maxDuration": 15
+      "maxDuration": 25
     }
   },
   "rewrites": [

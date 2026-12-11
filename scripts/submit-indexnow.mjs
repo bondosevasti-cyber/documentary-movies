@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 
 const API = 'https://www.docstream.live/api/indexnow';
 const SITE_HOST = 'www.docstream.live';
-const BATCH = 200;
+const BATCH = 50;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');

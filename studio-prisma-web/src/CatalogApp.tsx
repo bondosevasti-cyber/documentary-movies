@@ -1,3 +1,4 @@
+import { featuredItems } from './lib/featured';
 import { BRAND } from '../brand';
 import { useEffect, useMemo, useState } from 'react';
 import '../../cinema-shell.css';
@@ -29,7 +30,7 @@ function readSaved(key: string): CatalogItem[] {
   } catch { return []; }
 }
 
-export interface InitialCatalog { items: CatalogItem[]; categories: string[] }
+export interface InitialCatalog { items: CatalogItem[]; categories: string[]; mobileBackdrops?: Record<string, string> }
 export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCatalog} = {}) {
   const initialMovies = initialCatalog && ['Home','Movies','TV Series','Discover'].includes(initialTab()) ? initialCatalog : undefined;
   const [activeTab, setActiveTab] = useState<ActiveNavTab>(initialTab);
@@ -183,7 +184,7 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
   const topRated = fresh.filter(item => item.rating > 0).sort((a, b) => b.rating - a.rating)
     .slice(0, 10).map((item, index) => ({ ...item, topPosition: index + 1 }));
   const browsing = !category && !!section && activeTab !== 'Discover';
-  const featured = browsing ? [...ranked, ...fresh.filter(item => item.topPosition == null)].slice(0, 10) : [];
+  const featured = browsing ? featuredItems(source) : [];
   const comingSoon = source.filter(item => item.comingSoon);
   const recent = home ? history.slice(0, 12) : history.filter(item => item.section === section).slice(0, 12);
   const activeGenre = genre && availableCategories.includes(genre) ? genre : fresh[0]?.categories[0];
@@ -206,6 +207,7 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
               <HeroCarousel
                 key={featured.map(item => item.id).join('|')}
                 items={featured}
+                mobileBackdrops={initialCatalog?.mobileBackdrops}
                 savedIds={savedIds}
                 actionLabel={activeTab === 'Articles' ? 'წაკითხვა' : 'ყურება'}
                 onPlay={open}

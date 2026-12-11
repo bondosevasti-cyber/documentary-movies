@@ -1,0 +1,123 @@
+{
+  "label": "phase12-webp-verified",
+  "measuredAt": "2026-12-11T11:10:56.564Z",
+  "results": [
+    {
+      "slide": 1,
+      "title": "Love, Death & Robots",
+      "lcpMs": 1508,
+      "element": "IMG",
+      "url": "b510b71df618c12aefc6ea7e.webp",
+      "wallMs": 5082,
+      "resource": {
+        "startMs": 174,
+        "endMs": 1043,
+        "bytes": 39324
+      }
+    },
+    {
+      "slide": 2,
+      "title": "ფანტასტიკური სოკოები",
+      "lcpMs": 2116,
+      "element": "IMG",
+      "url": "272cf19858543e6c9a544c2a.webp",
+      "wallMs": 5670,
+      "resource": {
+        "startMs": 173,
+        "endMs": 1265,
+        "bytes": 50384
+      }
+    },
+    {
+      "slide": 3,
+      "title": "დინოზავრები — თავი 1: აღზევება",
+      "lcpMs": 2260,
+      "element": "IMG",
+      "url": "64911970895ce2e4329fae6d.webp",
+      "wallMs": 5818,
+      "resource": {
+        "startMs": 173,
+        "endMs": 2016,
+        "bytes": 67196
+      }
+    },
+    {
+      "slide": 4,
+      "title": "Kiss the Ground",
+      "lcpMs": 3284,
+      "element": "IMG",
+      "url": "fc187ed7dbd6a1fe45c8d668.webp",
+      "wallMs": 6731,
+      "resource": {
+        "startMs": 173,
+        "endMs": 3225,
+        "bytes": 104712
+      }
+    },
+    {
+      "slide": 5,
+      "title": "Primal",
+      "lcpMs": 2260,
+      "element": "IMG",
+      "url": "a0f99fa91920ebfbe96789b8.webp",
+      "wallMs": 5823,
+      "resource": {
+        "startMs": 173,
+        "endMs": 1122,
+        "bytes": 48526
+      }
+    },
+    {
+      "slide": 6,
+      "title": "დრაკონთა ფრენა",
+      "lcpMs": 4296,
+      "element": "IMG",
+      "url": "6ed1e905dd72550a9ca7cee7.webp",
+      "wallMs": 7760,
+      "resource": {
+        "startMs": 174,
+        "endMs": 4248,
+        "bytes": 127782
+      }
+    },
+    {
+      "slide": 7,
+      "title": "Common Side Effects",
+      "lcpMs": 2332,
+      "element": "IMG",
+      "url": "f8d93b7fcdf5a43ebff383b9.webp",
+      "wallMs": 5868,
+      "resource": {
+        "startMs": 173,
+        "endMs": 1193,
+        "bytes": 48202
+      }
+    },
+    {
+      "slide": 8,
+      "title": "ინტელექტის ძიება",
+      "lcpMs": 2020,
+      "element": "IMG",
+      "url": "7506fb6e0842cb069746a2ff.webp",
+      "wallMs": 5586,
+      "resource": {
+        "startMs": 173,
+        "endMs": 1029,
+        "bytes": 38380
+      }
+    },
+    {
+      "slide": 9,
+      "title": "ინტერნეტის შვილი: აარონ შვარცის ისტორია",
+      "lcpMs": 2252,
+      "element": "IMG",
+      "url": "f538c8e971c7e14f1eecd3d1.webp",
+      "wallMs": 5829,
+      "resource": {
+        "startMs": 173,
+        "endMs": 1309,
+        "bytes": 50198
+      }
+    }
+  ]
+}

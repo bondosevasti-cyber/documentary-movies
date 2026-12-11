@@ -34,7 +34,7 @@ export function prismaSeoPlugin(projectDir: string): Plugin {
       await generateSeo({ projectDir, outDir });
       // One page view per page: instrument every static and generated page after
       // the pages exist, so future pages are covered without editing templates.
-      await injectAnalytics(outDir);
+      await injectAnalytics(projectDir, outDir);
       await injectAllSpeedInsights(projectDir, outDir);
     },
   };
