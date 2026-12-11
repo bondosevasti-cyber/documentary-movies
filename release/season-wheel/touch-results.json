@@ -1,8 +1,0 @@
-{
-  "staticSeasonEnhancement": true,
-  "touchSwipe": true,
-  "noAutoPlay": true,
-  "singleModuleInitialization": true,
-  "unrelatedPageDoesNotLoadReactWheel": true,
-  "pageErrors": 0
-}

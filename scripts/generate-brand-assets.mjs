@@ -11,7 +11,7 @@
  *
  * Run: node scripts/generate-brand-assets.mjs
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -59,7 +59,19 @@ const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"
 
 await sharp(Buffer.from(brandSquareSvg)).png().toFile(out('images/brand/docstream-logo-1024.png'));
 await sharp(Buffer.from(brandSquareSvg)).resize(512, 512).png().toFile(out('images/brand/docstream-logo.png'));
-await sharp(Buffer.from(ogSvg)).png({ compressionLevel: 9 }).toFile(out('images/og/docstream-home-1200x630.png'));
+/* The owner's homepage sharing artwork (portrait paper card) is cropped to the
+ * 1200x630 sharing frame around the wordmark, so social previews show it whole.
+ * If the artwork file is absent, the drawn vector card is used instead. */
+const brandArt = out('images/brand/docstream-brand-art.webp');
+if (existsSync(brandArt)) {
+  await sharp(brandArt)
+    .extract({ left: 0, top: 432, width: 1086, height: 570 })
+    .resize(1200, 630, { fit: 'cover' })
+    .png({ compressionLevel: 9, palette: true, quality: 90, colours: 256 })
+    .toFile(out('images/og/docstream-home-1200x630.png'));
+} else {
+  await sharp(Buffer.from(ogSvg)).png({ compressionLevel: 9 }).toFile(out('images/og/docstream-home-1200x630.png'));
+}
 writeFileSync(out('images/brand/docstream-logo.svg'), brandSquareSvg);
 
 /* ------------------------------------------------------- favicon set ---- */

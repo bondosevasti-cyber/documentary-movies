@@ -35,7 +35,6 @@ function legacyAssets(): Plugin {
       // Vercel serves physical files before rewrites. The source HTML remains
       // the SEO template/dev fallback; deployed legacy URLs use /api/legacy.
       const deployed=process.env.VERCEL_ENV==='preview'||process.env.VERCEL_ENV==='production';
-      if(process.env.VERCEL_ENV==='preview')this.emitFile({type:'asset',fileName:'__release-storage-check.html',source:readFileSync(path.resolve(root,'release/final-production/storage-smoke.html'))});
       const legacyHtml=new Set(['watch_movie.html','watch_video.html','watch_article.html']);
       for (const fileName of allowed) {if(deployed&&legacyHtml.has(fileName))continue;this.emitFile({type:'asset',fileName,source:read(fileName)});}
     },

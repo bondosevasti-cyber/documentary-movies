@@ -1,7 +1,0 @@
-{
-  "http": 400,
-  "status": "403",
-  "error": "Unauthorized",
-  "message": "new row violates row-level security policy",
-  "uploaded": false
-}

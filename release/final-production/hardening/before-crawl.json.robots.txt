@@ -1,9 +1,0 @@
-# robots.txt — DocStream
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /admin_articles.html
-Disallow: /api/
-
-Sitemap: https://www.docstream.live/sitemap.xml
-Sitemap: https://www.docstream.live/video-sitemap.xml

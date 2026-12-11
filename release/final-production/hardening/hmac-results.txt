@@ -1,9 +1,0 @@
-PASS: Unauthorized roles cannot retrieve Vault keys, sign or consume nonces; pg_net deliberately readable
-PASS: PostgreSQL pgcrypto + actual pg_net bytes match Node HMAC for drain/webhook; secret absent from queue
-PASS: 16 simultaneous same-nonce API instances: 1 claim/hook, 15 durable replay rejections
-PASS: 16 distinct concurrent signed wakes: 1 deployment claim, 15 active leases
-PASS: Database independently rejects expired/future timestamps and nonce reuse with a different timestamp
-PASS: DB outage and claim SQL failure: no consumed nonce/no lost event; identical request succeeds after recovery
-PASS: Hook failure retains nonce+pending; fresh nonce obeys lease; expired lease retries; live revision confirms; new content observes 3600s cooldown
-PASS: Movies + nested episodes + short_videos + article insert/delete wake correctly; view-only writes create no wake; all fixture content rolled back
-PASS: Scheduler guard fails closed on signer privilege regression, despite hosted PUBLIC pg_net grants
