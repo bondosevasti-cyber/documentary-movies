@@ -810,6 +810,9 @@ function organizationNode() {
     name: BRAND.organization.name,
     alternateName: [BRAND.name, BRAND.nameKa, 'DocStreamer'],
     url: `${SITE_URL}/`,
+    // The site's own tagline and description, taken from the live pages.
+    slogan: 'სხვა კუთხით დანახული სამყარო.',
+    description: 'DocStream — ფილმები, სერიალები, ანიმაცია და ვიდეოები ქართულად: აღწერები, სეზონები და ხელმისაწვდომი ეპიზოდები ერთ სივრცეში.',
     logo: {
       '@type': 'ImageObject',
       '@id': `${SITE_URL}/#logo`,
@@ -925,6 +928,7 @@ function mediaJsonLd(media: Media) {
     }),
   ];
   const duration = isoDuration(media.duration);
+  const originalLanguage = clean(media.row.original_language).trim().toLowerCase();
   const images = Array.from(new Set([media.image, media.backdrop].filter(Boolean)))
     .map((url, index) => ({
       '@type': 'ImageObject',
@@ -944,7 +948,11 @@ function mediaJsonLd(media: Media) {
     genre: media.genres.length ? media.genres : undefined,
     ...(media.searchTags.length ? { keywords: media.searchTags.join(', ') } : {}),
     datePublished: /^\d{4}$/.test(media.year) ? media.year : undefined,
-    publisher: { '@id': ORG_ID },
+    // The language of the original work, only when the row states it. The
+    // Georgian dubbed version is described by the page itself (inLanguage ka).
+    ...(originalLanguage ? { inLanguage: originalLanguage } : {}),
+    // DocStream runs the website; it is not the film's publisher. Only the
+    // verified production companies are stated, as productionCompany above.
     ...(media.titleEn && media.titleEn !== media.titleKa ? { alternateName: media.titleEn } : {}),
     ...(duration ? { duration } : {}),
   };
@@ -1050,7 +1058,6 @@ function episodeJsonLd(media: Media, episode: Episode) {
         ...(media.titleEn && media.titleEn !== media.titleKa ? { alternateName: media.titleEn } : {}),
       },
       ...(episodeImage ? { image: [{ '@type': 'ImageObject', url: episodeImage, contentUrl: episodeImage, caption: episode.imageAlt }] } : {}),
-      publisher: { '@id': ORG_ID },
     },
   ];
   // uploadDate is required by Google and must be the video's own publication
@@ -1320,7 +1327,7 @@ function staticEpisodeCards(media:Media,season?:number,current?:Episode):string 
 function seasonPage(media:Media,number:number):string {
  const episodes=media.episodes.filter(ep=>ep.season===number),name=episodes[0]?.seasonTitle||`სეზონი ${number}`,url=media.url+`season-${number}/`;
  const crumbs=[{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}];
- const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:metaTruncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი; ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი. ${media.description}`,180),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:!media.noindex&&episodes.some(ep=>ep.indexable)?'index,follow,max-image-preview:large':'noindex,follow',json:{'@context':'https://schema.org','@graph':[organizationNode(),websiteNode(),breadcrumbNode(crumbs),{'@type':'TVSeason','@id':url+'#season',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries','@id':media.url+'#series',name:media.titleKa,url:media.url},episode:episodes.filter(ep=>ep.indexable).map(ep=>({'@type':'TVEpisode','@id':SITE_URL+ep.path+'#episode',name:ep.title,url:SITE_URL+ep.path,episodeNumber:ep.number}))}]}});
+ const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:metaTruncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი; ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი. ${media.description}`,180),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:!media.noindex&&episodes.some(ep=>ep.indexable)?'index,follow,max-image-preview:large':'noindex,follow',json:{'@context':'https://schema.org','@graph':[organizationNode(),websiteNode(),breadcrumbNode(crumbs),{'@type':'TVSeason','@id':url+'#season',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries','@id':media.url+'#series',name:media.titleKa,url:media.url},episode:episodes.filter(ep=>ep.indexable).map(ep=>({'@type':'TVEpisode','@id':SITE_URL+ep.path+'#episode',name:ep.title,url:SITE_URL+ep.path,episodeNumber:ep.number,partOfSeason:{'@id':url+'#season'},partOfSeries:{'@id':media.url+'#series'}}))}]}});
  const seasonLead=`${name} — ${media.titleKa}${media.year?` (${media.year})`:''}. ${episodes.length} ეპიზოდი${episodes.some(ep=>ep.videoUrl)?`, მათგან ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი`:''}. <a href="${esc(media.url)}">სერიალის სრული აღწერა და ყველა სეზონი</a>.`;
  const body=`${headerHtml()}<main class="detail-shell" style="margin-top:70px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}])}<h1 class="detail-title">${esc(media.titleKa)} · ${esc(name)}</h1><p class="seo-lead">${seasonLead}</p><nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(e=>e.season))).map(n=>`<a href="${esc(media.path)}season-${n}/" ${n===number?'aria-current="page"':''}>${esc(media.episodes.find(e=>e.season===n)?.seasonTitle||`სეზონი ${n}`)}</a>`).join('')}</nav>${staticEpisodeCards(media,number)}${footerHtml()}</main>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail',body});
@@ -1700,16 +1707,18 @@ function videoPage(video: ShortVideo, related: { similar: ShortVideo[]; popular:
   const description = video.metaDescription || metaTruncate(video.description, 155)
     || `${video.title}${video.year ? ` (${video.year})` : ''} — ვიდეო, ყურება ონლაინ ${SITE_NAME}-ზე.`;
   const titleTag = video.seoTitle || `${video.title} — ვიდეო ქართულად | ${SITE_NAME}`;
+  const durationSeconds = isoDurationSeconds(video.duration);
+  // uploadDate must be a real publication date. `created_at` is the record's
+  // creation time, not the video's upload time, so it is never substituted.
+  const hasVideo = Boolean(video.video && video.publishedAt);
   const graph: any[] = [
     organizationNode(),
     websiteNode(),
     breadcrumbNode(crumbs),
-    webPageNode({ url: video.url, name: video.title, description, image: video.image, imageAlt: video.imageAlt, imageCaption: video.imageCaption, aboutId: `${video.url}#video` }),
+    // Point the page at the video only when that node really exists.
+    webPageNode({ url: video.url, name: video.title, description, image: video.image, imageAlt: video.imageAlt, imageCaption: video.imageCaption, ...(hasVideo ? { aboutId: `${video.url}#video` } : {}) }),
   ];
-  const durationSeconds = isoDurationSeconds(video.duration);
-  // uploadDate must be a real publication date. `created_at` is the record's
-  // creation time, not the video's upload time, so it is never substituted.
-  if (video.video && video.publishedAt) {
+  if (hasVideo) {
     graph.push({
       '@type': 'VideoObject',
       '@id': `${video.url}#video`,

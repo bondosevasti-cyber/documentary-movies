@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "seo:verify": "node seo/verify.mjs",
+    "seo:verify": "node seo/verify.mjs && node seo/validate-schema.mjs",
     "seo:verify:live": "node seo/verify.mjs --url https://www.docstream.live",
     "seo:test": "node seo/test-automation.mjs && node seo/test-rebuild.mjs && node seo/test-speed-insights.mjs && node seo/test-indexnow.mjs",
     "seo:test:fixtures": "node seo/test-automation.mjs",
