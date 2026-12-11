@@ -81,7 +81,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `episode-card${item.video_url ? '' : ' is-pending'}`;
-        button.innerHTML = `${poster ? `<img src="${escapeHtml(poster)}" alt="" style="${episodeImageStyle(index)}">` : '<span class="episode-card-art"></span>'}<span class="episode-chip">E${item.episode}</span><span class="episode-card-copy"><strong>${escapeHtml(item.title)}</strong><small>${item.video_url ? 'ყურება' : 'ვიდეო მალე დაემატება'}</small></span>`;
+        button.innerHTML = `${poster ? `<img src="${escapeHtml(poster)}" alt="${escapeHtml(`სეზონი ${number}, ეპიზოდი ${item.episode}: ${item.title}`)}" style="${episodeImageStyle(index)}">` : '<span class="episode-card-art"></span>'}<span class="episode-chip">E${item.episode}</span><span class="episode-card-copy"><strong>${escapeHtml(item.title)}</strong><small>${item.video_url ? 'ყურება' : 'ვიდეო მალე დაემატება'}</small></span>`;
         button.addEventListener('click', () => paintWatch(true, item));
         rail.append(button);
       });
@@ -240,13 +240,13 @@
       ['პროდიუსერი', splitNames(row.producer_names)],
     ].filter(([, names]) => names.length);
     const thumb = trailerThumbnail(trailer, backdrop);
-    const artwork = thumb ? `<img src="${escapeHtml(thumb)}" alt="" decoding="async">` : '';
+    const artwork = thumb ? `<img src="${escapeHtml(thumb)}" alt="ოფიციალური ტრეილერის კადრი" decoding="async">` : '';
     const trailerCard = `<span class="movie-trailer-image">${artwork}<span class="movie-trailer-play"><i data-lucide="play"></i></span></span>`;
     const castTeaser = cast.length ? `<div class="movie-starring"><small>მსახიობები</small><div><span class="movie-avatar-stack">${cast.slice(0, 5).map(([name]) => createAvatar(name)).join('')}</span><span>${cast.slice(0, 3).map(([name]) => escapeHtml(name)).join(', ')}</span></div></div>` : '';
     const preview = byId('movie-preview');
     preview.innerHTML = (trailer ? `<a class="movie-preview-link" href="${escapeHtml(trailer)}" target="_blank" rel="noopener">
       ${trailerCard}<span class="movie-trailer-label">ოფიციალური ტრეილერი</span><span class="movie-preview-caption">ტრეილერის ყურება <i data-lucide="arrow-right"></i></span></a>`
-      : backdrop ? `<div class="movie-preview-still"><img src="${escapeHtml(backdrop)}" alt="" decoding="async"></div>` : '') + castTeaser;
+      : backdrop ? `<div class="movie-preview-still"><img src="${escapeHtml(backdrop)}" alt="${escapeHtml(String(value(row, 'title') || '').split('|')[0].trim())} — კადრი" decoding="async"></div>` : '') + castTeaser;
     preview.hidden = !trailer && !backdrop && !cast.length;
 
     const formatCurrency = value => Number(value) > 0 ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(value)) : '';
@@ -259,7 +259,7 @@
     const studio = value(row, 'studio_name', 'production_companies');
     const studioLogo = externalUrl(row.studio_logo_url);
     const website = externalUrl(value(row, 'studio_website_url', 'creator_url'));
-    const studioContent = `${studioLogo ? `<img src="${escapeHtml(studioLogo)}" alt="" loading="lazy">` : ''}<span>${escapeHtml(studio)}</span>`;
+    const studioContent = `${studioLogo ? `<img src="${escapeHtml(studioLogo)}" alt="${escapeHtml(studio)} — სტუდიის ლოგო" loading="lazy">` : ''}<span>${escapeHtml(studio)}</span>`;
     const person = ([name, role]) => `<article class="movie-person">${createAvatar(name)}<div><strong>${escapeHtml(name)}</strong>${role ? `<p>${escapeHtml(role)}</p>` : ''}</div></article>`;
     const seasons = [...new Set(episodes.map(episode => episode.season))];
     const seasonPicker = '<div class="movie-season-picker"></div>';
@@ -328,7 +328,7 @@
         <div class="movie-rail-frame">
           <div class="movie-rail">${items.slice(0, 12).map(item => {
             const image = value(item, 'cover_url', 'card_url', 'poster_url');
-            return `<a class="movie-related-card" href="/watch_movie.html?id=${encodeURIComponent(item.id)}"><span class="movie-related-art">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">` : ''}</span><strong>${escapeHtml(String(item.title || '').split('|')[0].trim())}</strong><small>${escapeHtml([item.release_year, item.content_type === 'series' ? 'სერიალი' : 'ფილმი'].filter(Boolean).join(' · '))}${Number(item.rating) > 0 ? `<span>★ ${Number(item.rating).toFixed(1)}</span>` : ''}</small></a>`;
+            return `<a class="movie-related-card" href="/watch_movie.html?id=${encodeURIComponent(item.id)}"><span class="movie-related-art">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(String(item.title || '').split('|')[0].trim())} — პოსტერი" loading="lazy" decoding="async">` : ''}</span><strong>${escapeHtml(String(item.title || '').split('|')[0].trim())}</strong><small>${escapeHtml([item.release_year, item.content_type === 'series' ? 'სერიალი' : 'ფილმი'].filter(Boolean).join(' · '))}${Number(item.rating) > 0 ? `<span>★ ${Number(item.rating).toFixed(1)}</span>` : ''}</small></a>`;
           }).join('')}</div>
           <button type="button" class="movie-rail-arrow previous" aria-label="წინა"><i data-lucide="chevron-left"></i></button>
           <button type="button" class="movie-rail-arrow next" aria-label="შემდეგი"><i data-lucide="chevron-right"></i></button>

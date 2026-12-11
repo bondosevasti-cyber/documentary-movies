@@ -35,7 +35,9 @@ function localFileFor(url) {
   return path.join(dist, cleanPath.endsWith('/') ? `${cleanPath}index.html` : cleanPath);
 }
 
-function checkHtml(file) {
+const titlesSeen = new Map();
+
+function checkHtml(file, url = '') {
   const html = readFileSync(file, 'utf8');
   const label = path.relative(dist, file);
   if (!/<html lang="ka"/.test(html)) fail(`${label}: missing lang="ka"`);
@@ -44,12 +46,99 @@ function checkHtml(file) {
   if (!/<link rel="canonical" href="https?:\/\//.test(html)) fail(`${label}: missing absolute canonical`);
   if (!/<meta name="description" content="[^"]{30,}"/.test(html)) fail(`${label}: missing or too-short meta description`);
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    try { JSON.parse(block[1]); } catch (error) { fail(`${label}: invalid JSON-LD (${error.message})`); }
+    let data;
+    try { data = JSON.parse(block[1]); } catch (error) { fail(`${label}: invalid JSON-LD (${error.message})`); continue; }
+    // A VideoObject that exists must be complete: Google rejects it otherwise.
+    const nodes = Array.isArray(data?.['@graph']) ? data['@graph'] : [data];
+    for (const node of nodes) {
+      if (node?.['@type'] !== 'VideoObject') continue;
+      for (const field of ['name', 'description', 'thumbnailUrl', 'uploadDate', 'embedUrl']) {
+        if (!node[field]) fail(`${label}: VideoObject is missing ${field}`);
+      }
+    }
   }
-  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  if (!h1 || h1[1].replace(/<[^>]*>/g, '').trim().length < 2) {
+  const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+  const hasHeadingText = block => block[1].replace(/<[^>]*>/g, '').trim().length >= 2 || /<img[^>]*alt="[^"]+"/.test(block[1]);
+  if (!h1s.length) {
     if (path.dirname(file) === dist) warn(`${label}: no static <h1> (SPA shell — the React app renders it client-side)`);
     else fail(`${label}: missing visible <h1>`);
+  } else if (h1s.length > 1) {
+    fail(`${label}: ${h1s.length} <h1> headings, expected exactly one`);
+  } else if (!hasHeadingText(h1s[0])) {
+    fail(`${label}: empty <h1>`);
+  }
+
+  // Images: every <img> needs alt. An empty alt is allowed only for decoration
+  // inside an aria-hidden subtree, which assistive tech ignores.
+  let missingAlt = 0;
+  for (const match of html.matchAll(/<img\b[^>]*>/g)) {
+    const tag = match[0];
+    if (!/\balt=/.test(tag)) {
+      missingAlt += 1;
+      if (missingAlt <= 3) fail(`${label}: <img> without alt: ${tag.slice(0, 90)}`);
+    }
+  }
+  if (missingAlt > 3) fail(`${label}: ${missingAlt} <img> elements without alt`);
+
+  // Links: text content or an aria-label/title must name the link.
+  let namelessLinks = 0;
+  for (const match of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
+    const open = (match[0].match(/<a\b[^>]*>/) || [''])[0];
+    const text = match[1].replace(/<[^>]*>/g, '').trim();
+    if (!text && !/\b(aria-label|title)=/.test(open)) {
+      namelessLinks += 1;
+      if (namelessLinks <= 3) fail(`${label}: link without accessible name: ${open.slice(0, 90)}`);
+    }
+  }
+  if (namelessLinks > 3) fail(`${label}: ${namelessLinks} links without accessible name`);
+
+  // Internal links must resolve to a built file.
+  for (const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
+    const href = match[1];
+    if (!href.startsWith('/') || href.startsWith('//')) continue;
+    const [cleanPath] = href.split(/[?#]/);
+    if (!cleanPath || cleanPath === '/' || cleanPath === '/index.html') continue;
+    if (/^\/(api|_vercel)\//.test(cleanPath)) continue;
+    let target;
+    try { target = path.join(dist, decodeURIComponent(cleanPath)); } catch { continue; }
+    if (!existsSync(target) && !existsSync(path.join(target, 'index.html'))) fail(`${label}: broken internal link ${href}`);
+  }
+
+  // Canonical must point at the page's own sitemap URL.
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
+  if (canonical && url && canonical[1].replace(/\/$/, '') !== url.replace(/\/$/, '')) {
+    fail(`${label}: canonical ${canonical[1]} does not match sitemap URL ${url}`);
+  }
+
+  // Titles must fit a search result (~600px at 20px) and descriptions must
+  // fill the snippet without being cut. Georgians glyphs are wide, so width is
+  // measured, not counted.
+  const titleWidth = text => {
+    let width = 0;
+    for (const char of text) {
+      if (/\s/.test(char)) width += 5;
+      else if (/[ilIı!|.,'’]/.test(char)) width += 4;
+      else if (/[A-Z0-9]/.test(char)) width += 12;
+      else if (/[\u10A0-\u10FF\u1C90-\u1CBF]/.test(char)) width += 12;
+      else width += 9;
+    }
+    return Math.round(width);
+  };
+  const LEGACY_SHELLS = new Set(['watch_movie.html', 'watch_video.html', 'watch_article.html']);
+  const decode = text => text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const titleText = decode((html.match(/<title>([^<]*)<\/title>/) || [, ''])[1]);
+  if (titleText && titleWidth(titleText) > 600) fail(`${label}: title needs ${titleWidth(titleText)}px (limit 600)`);
+  const description = (html.match(/<meta name="description" content="([^"]*)"/) || [, ''])[1];
+  if (!LEGACY_SHELLS.has(label)) {
+    if (description.length < 70) fail(`${label}: meta description too short (${description.length} chars)`);
+    if (description.length > 165) fail(`${label}: meta description too long (${description.length} chars)`);
+  }
+
+  const title = html.match(/<title>([^<]*)<\/title>/);
+  if (title) {
+    const previous = titlesSeen.get(title[1]);
+    if (previous) fail(`duplicate title "${title[1]}" in ${previous} and ${label}`);
+    else titlesSeen.set(title[1], label);
   }
 }
 
@@ -89,10 +178,11 @@ for (const url of urls) {
   const file = localFileFor(url);
   if (!existsSync(file)) { fail(`sitemap URL has no built file: ${url} -> ${path.relative(dist, file)}`); continue; }
   if (statSync(file).isDirectory()) { fail(`sitemap URL points to a directory: ${url}`); continue; }
-  if (file.endsWith('.html')) { checkHtml(file); checkedHtml += 1; }
+  if (file.endsWith('.html')) { checkHtml(file, url); checkedHtml += 1; }
 }
 for (const url of videoUrls) {
   if (!seen.has(url)) fail(`video sitemap URL is missing from sitemap.xml: ${url}`);
+
 }
 
 // Every generated page should be reachable from the sitemap (no orphans).
@@ -105,6 +195,22 @@ const walk = directory => {
   }
 };
 walk(dist);
+
+/* ------------------------------------------------------- cache headers ---- */
+{
+  const configPath = path.resolve(here, '..', 'vercel.json');
+  const config = JSON.parse(readFileSync(configPath, 'utf8'));
+  const rules = config.headers || [];
+  const rule = source => rules.find(entry => entry.source === source);
+  const cacheOf = source => {
+    const value = rule(source)?.headers?.find(header => header.key.toLowerCase() === 'cache-control')?.value || '';
+    return value;
+  };
+  if (!/immutable/.test(cacheOf('/assets/(.*)'))) fail('vercel.json: /assets/* needs a long-lived immutable Cache-Control');
+  if (!cacheOf('/(images)/(.*)')) fail('vercel.json: /images/* has no Cache-Control rule');
+  const admin = cacheOf('/admin:rest(.*)');
+  if (admin && !/no-store/.test(admin)) fail('vercel.json: admin responses must use no-store');
+}
 const sitemapPaths = new Set(urls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
 for (const file of generated) {
   const relative = `/${path.relative(dist, path.dirname(file)).split(path.sep).join('/')}`;

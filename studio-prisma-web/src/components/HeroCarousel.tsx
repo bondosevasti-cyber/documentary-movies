@@ -1,7 +1,7 @@
 import { BRAND } from '../../brand';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Bookmark, ChevronLeft, ChevronRight, Info, Play, Star } from 'lucide-react';
-import type { CatalogItem } from '../data/catalog';
+import { imageAlt, type CatalogItem } from '../data/catalog';
 
 const slideTime = 9500;
 type ImageSize = { width: number; height: number } | null;
@@ -108,7 +108,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
                 ].filter(Boolean).join(' · ')}</span>
               </p>
               {current.titleImageUrl && !current.hideHeroTitle
-                ? <h1><img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt={current.title} /></h1>
+                ? <h1><img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" /><span className="sr-only">{current.title.split('|')[0].trim()}</span></h1>
                 : <h1 className={current.hideHeroTitle ? 'sr-only' : ''}>{current.title.split('|')[0].trim()}</h1>}
               <div className="hero-metadata">
                 {current.rating > 0 && <span className="hero-score">
@@ -152,7 +152,7 @@ export function HeroCarousel({ items, savedIds, actionLabel, onPlay, onMore, onT
                   const image = item.backdropUrl || item.thumbnailUrl;
                   return (
                     <button type="button" key={item.id} onClick={() => go(position)}>
-                      <span className="upnext-art">{image && <img src={image} alt="" decoding="async" />}</span>
+                      <span className="upnext-art">{image && <img src={image} alt={imageAlt(item, 'backdrop')} decoding="async" />}</span>
                       <span className="upnext-title">{item.title.split('|')[0].trim()}</span>
                     </button>
                   );

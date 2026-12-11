@@ -14,6 +14,42 @@
       ]
     },
     {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(images)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.ico|favicon.svg|favicon-48x48.png|favicon-96x96.png|favicon-192x192.png|favicon-512x512.png|apple-touch-icon.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(style.css|cinema-shell.css|admin-workspace.css|detail-page.css|watch-player.css|episode-ui.css|episode-artwork.css|tv.css|tv.js|detail-page.js|watch-player.js|episode-ui.js|episode-artwork.js|seo-paths.js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/rebuild-version.json",
       "headers": [
         {

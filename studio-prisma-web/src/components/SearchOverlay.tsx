@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { loadSection, type CatalogItem, type Section } from '../data/catalog';
+import { imageAlt, loadSection, type CatalogItem, type Section } from '../data/catalog';
 
 const kind: Record<Section, string> = { Movies: 'ფილმი', Videos: 'ვიდეო', Articles: 'სტატია' };
 
@@ -65,7 +65,7 @@ export function SearchOverlay({ open, onClose, onOpen }: {
         <div className="search-grid">
           {results.map(item => (
             <button type="button" key={item.id} className="search-hit" onClick={() => { onOpen(item); onClose(); }}>
-              {(item.posterUrl || item.thumbnailUrl) && <img src={item.posterUrl || item.thumbnailUrl} alt="" />}
+              {(item.posterUrl || item.thumbnailUrl) && <img src={item.posterUrl || item.thumbnailUrl} alt={imageAlt(item)} loading="lazy" decoding="async" />}
               <span className="kind">{kind[item.section]}</span>
               <strong>{item.title.split('|')[0].trim()}</strong>
             </button>

@@ -164,7 +164,7 @@
 .footer-brand svg { color: var(--accent); }
 .cinema-footer nav { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
 .cinema-footer a:hover { color: white; }
-.footer-note { width: 100%; color: var(--faint); font-size: 12px; }
+.footer-note { width: 100%; color: #a1a1aa; font-size: 12px; }
 
 .search-overlay {
   position: fixed; inset: 0; z-index: 70; background: rgba(5,5,6,.86); backdrop-filter: blur(10px);

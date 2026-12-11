@@ -656,7 +656,7 @@
             
             const { data, error } = await _supabase.storage
                 .from('movie-images')
-                .upload(fileName, file);
+                .upload(fileName, file, { cacheControl: '31536000' });
 
             if (error) {
                 console.error('Upload error:', error);
@@ -859,7 +859,7 @@
                 btn.innerText = 'ფოტო იტვირთება...';
                 const { data, error: uploadError } = await _supabase.storage
                     .from('movie-images')
-                    .upload(fileName, file);
+                    .upload(fileName, file, { cacheControl: '31536000' });
                 
                 if (uploadError) {
                     alert('ფოტოს ატვირთვა ვერ მოხერხდა: ' + uploadError.message);

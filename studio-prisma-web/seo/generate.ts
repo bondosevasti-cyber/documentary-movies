@@ -93,6 +93,57 @@ function metaTruncate(text: string, max: number): string {
   return truncate(value, max);
 }
 
+/**
+ * Google shows about 600px of a title at 20px. Georgian glyphs are wider than
+ * Latin ones, so a plain character count is misleading. Estimate the rendered
+ * width instead and only shorten when the line really overflows.
+ */
+const TITLE_WIDTH_BUDGET = 580;
+function titleWidth(text: string): number {
+  let width = 0;
+  for (const char of text) {
+    if (/\s/.test(char)) width += 5;
+    else if (/[ilIı!|.,'’]/.test(char)) width += 4;
+    else if (/[A-Z0-9]/.test(char)) width += 12;
+    else if (/[\u10A0-\u10FF\u1C90-\u1CBF]/.test(char)) width += 12;
+    else width += 9;
+  }
+  return Math.round(width);
+}
+
+/** Keep the meaningful part of a title and drop only what search results cut. */
+function fitTitle(raw: string): string {
+  const title = clean(raw);
+  if (titleWidth(title) <= TITLE_WIDTH_BUDGET) return title;
+  const brandless = title.replace(/\s*[|—–-]\s*DocStream\s*$/i, '').trim();
+  if (titleWidth(brandless) <= TITLE_WIDTH_BUDGET) return brandless;
+  const words = brandless.split(' ');
+  let kept = '';
+  for (const word of words) {
+    const next = kept ? `${kept} ${word}` : word;
+    if (titleWidth(`${next}…`) > TITLE_WIDTH_BUDGET) break;
+    kept = next;
+  }
+  if (kept) return `${kept.replace(/[\s,.;:·—–-]+$/, '')}…`;
+  return `${Array.from(brandless).slice(0, 45).join('').trim()}…`;
+}
+
+/** Descriptions should fill the snippet without being cut in the middle. */
+const DESCRIPTION_MAX = 158;
+const DESCRIPTION_MIN = 70;
+function fitDescription(raw: string, max = DESCRIPTION_MAX): string {
+  return metaTruncate(raw, max);
+}
+
+/** Very short descriptions are padded with a true, page-specific sentence. */
+function fillDescription(text: string, suffix: string): string {
+  const value = clean(text);
+  if (value.length >= DESCRIPTION_MIN) return value;
+  const tail = clean(suffix);
+  if (!tail) return value;
+  return metaTruncate(`${value.replace(/[.\s]+$/, '')}${value ? '. ' : ''}${tail}`, DESCRIPTION_MAX);
+}
+
 function esc(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -442,7 +493,8 @@ function metaDescriptionFor(media: Media): string {
   const detail = media.kind === 'series'
     ? `${media.titleKa}${original}${year} — სერიალი ${lead}. სეზონები, ეპიზოდები და აღწერები DocStream-ზე.`
     : `${media.titleKa}${original}${year} — ფილმი ${lead}. ${media.video && !media.comingSoon ? 'ვიდეო, აღწერა და დეტალები DocStream-ზე.' : 'ვიდეო ჯერ არ არის ხელმისაწვდომი.'}`;
-  return metaTruncate(`${detail} ${media.description}`, 180);
+  return fillDescription(metaTruncate(`${detail} ${media.description}`, 180),
+    'ფილმები, სერიალები და ვიდეოები ქართულად DocStream-ზე.');
 }
 
 
@@ -544,7 +596,8 @@ function buildVideos(rows: Row[], lock: Record<string, string>): ShortVideo[] {
         title,
         seoTitle: clean(row.seo_title),
         description,
-        metaDescription: clean(row.meta_description) || metaTruncate(`${title} — ვიდეო ქართულად${category ? ` · ${category}` : ''}. ${description}`, 175),
+        metaDescription: clean(row.meta_description) || fillDescription(metaTruncate(`${title} — ვიდეო ქართულად${category ? ` · ${category}` : ''}. ${description}`, 175),
+          `ვიდეოს აღწერა და ყურება ონლაინ ${SITE_NAME}-ზე.`),
         category,
         searchTags: parseTags(row.search_tags),
         slug,
@@ -580,7 +633,8 @@ function buildArticles(rows: Row[], lock: Record<string, string>): Article[] {
         title,
         seoTitle: clean(row.seo_title),
         description: excerpt,
-        metaDescription: clean(row.meta_description) || metaTruncate(`${title} — სტატია${excerpt ? `. ${excerpt}` : ''}`, 170),
+        metaDescription: clean(row.meta_description) || fillDescription(metaTruncate(`${title} — სტატია${excerpt ? `. ${excerpt}` : ''}`, 170),
+          `სტატია და მეტი დეტალი ${SITE_NAME}-ზე.`),
         category: clean(row.category),
         searchTags: parseTags(row.search_tags),
         slug,
@@ -708,17 +762,20 @@ interface HeadOptions {
 }
 
 function renderHead(options: HeadOptions): string {
+  // Every page type goes through here, so width and length rules stay shared.
+  const title = fitTitle(options.title);
+  const description = fitDescription(options.description);
   let image=DEFAULT_OG_IMAGE;try{const u=new URL(options.image,SITE_URL);if(u.protocol==='https:'&&!u.username&&!u.password)image=u.href;}catch{}
   const tags = [
-    `<title>${esc(options.title)}</title>`,
-    `<meta name="description" content="${esc(options.description)}">`,
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}">`,
     `<meta name="robots" content="${esc(options.robots)}">`,
     `<link rel="canonical" href="${esc(options.canonical)}">`,
     `<meta property="og:site_name" content="${esc(BRAND.social.siteName)}">`,
     `<meta property="og:locale" content="${esc(BRAND.social.locale)}">`,
     `<meta property="og:type" content="${esc(options.ogType)}">`,
-    `<meta property="og:title" content="${esc(options.title)}">`,
-    `<meta property="og:description" content="${esc(options.description)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${esc(options.canonical)}">`,
     `<meta property="og:image" content="${esc(image)}">`,
     `<meta property="og:image:secure_url" content="${esc(image)}">`,
@@ -726,8 +783,8 @@ function renderHead(options: HeadOptions): string {
       ? [`<meta property="og:image:type" content="${image.includes('/social/')?'image/jpeg':'image/png'}">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`] : []),
     `<meta property="og:image:alt" content="${esc(options.imageAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${esc(options.title)}">`,
-    `<meta name="twitter:description" content="${esc(options.description)}">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
     `<meta name="twitter:image" content="${esc(image)}">`,
     `<link rel="icon" href="/favicon.ico" sizes="any">`,
     `<link rel="icon" type="image/svg+xml" href="/favicon.svg">`,
@@ -1255,7 +1312,7 @@ function episodeIndexHtml(media: Media): string {
 }
 
 function staticEpisodeCards(media:Media,season?:number,current?:Episode):string {
-  const cards=`<div class="ds-episode-grid ds-wheel-fallback">${media.episodes.filter(ep=>season===undefined||ep.season===season).map(ep=>`<a class="ds-episode-card${ep.videoUrl?'':' is-pending'}" href="${esc(ep.path)}"><span class="ds-episode-art" style="aspect-ratio:${ep.artworkAspect==='9:16'?'9 / 16':'16 / 9'}"><img src="${esc(ep.image||media.backdrop)}" width="1600" height="900" alt="" loading="lazy"><span class="ds-episode-number">ეპიზოდი ${ep.number}</span><span class="ds-episode-play" aria-hidden="true">${ep.videoUrl?'▶':'◷'}</span></span><span class="ds-episode-copy"><span class="ds-episode-meta">${esc([ep.duration,ep.videoUrl?'ხელმისაწვდომია':'მალე დაემატება'].filter(Boolean).join(' · '))}</span><strong>${esc(ep.title)}</strong>${ep.description?`<span class="ds-episode-description">${esc(ep.description)}</span>`:''}</span></a>`).join('')}</div>`;
+  const cards=`<div class="ds-episode-grid ds-wheel-fallback">${media.episodes.filter(ep=>season===undefined||ep.season===season).map(ep=>`<a class="ds-episode-card${ep.videoUrl?'':' is-pending'}" href="${esc(ep.path)}"><span class="ds-episode-art" style="aspect-ratio:${ep.artworkAspect==='9:16'?'9 / 16':'16 / 9'}"><img src="${esc(ep.image||media.backdrop)}" width="1600" height="900" alt="${esc(`${ep.title} — ${media.titleKa}, სეზონი ${ep.season}, ეპიზოდი ${ep.number}`)}" loading="lazy"><span class="ds-episode-number">ეპიზოდი ${ep.number}</span><span class="ds-episode-play" aria-hidden="true">${ep.videoUrl?'▶':'◷'}</span></span><span class="ds-episode-copy"><span class="ds-episode-meta">${esc([ep.duration,ep.videoUrl?'ხელმისაწვდომია':'მალე დაემატება'].filter(Boolean).join(' · '))}</span><strong>${esc(ep.title)}</strong>${ep.description?`<span class="ds-episode-description">${esc(ep.description)}</span>`:''}</span></a>`).join('')}</div>`;
   const items=media.episodes.filter(ep=>season===undefined||ep.season===season).map(ep=>({season:ep.season,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,video_url:ep.videoUrl,thumbnail_url:ep.image||media.backdrop,artwork_aspect:ep.artworkAspect,href:ep.path}));
   return `<docstream-episode-wheel class="ds-wheel-host"><script type="application/json" data-wheel-model>${JSON.stringify({items,current:current?{season:current.season,episode:current.number}:undefined}).replace(/</g,'\\u003c')}</script>${cards}</docstream-episode-wheel>`;
 
@@ -1264,11 +1321,13 @@ function seasonPage(media:Media,number:number):string {
  const episodes=media.episodes.filter(ep=>ep.season===number),name=episodes[0]?.seasonTitle||`სეზონი ${number}`,url=media.url+`season-${number}/`;
  const crumbs=[{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}];
  const head=renderHead({title:`${media.titleKa} — ${name} | ${SITE_NAME}`,description:metaTruncate(`${media.titleKa} — ${name}. ${episodes.length} ეპიზოდი; ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი. ${media.description}`,180),canonical:url,image:media.seasonImages?.[number]||DEFAULT_OG_IMAGE,imageAlt:`${media.titleKa} — ${name}`,ogType:'video.tv_show',robots:!media.noindex&&episodes.some(ep=>ep.indexable)?'index,follow,max-image-preview:large':'noindex,follow',json:{'@context':'https://schema.org','@graph':[organizationNode(),websiteNode(),breadcrumbNode(crumbs),{'@type':'TVSeason','@id':url+'#season',name,seasonNumber:number,url,numberOfEpisodes:episodes.length,partOfSeries:{'@type':'TVSeries','@id':media.url+'#series',name:media.titleKa,url:media.url},episode:episodes.filter(ep=>ep.indexable).map(ep=>({'@type':'TVEpisode','@id':SITE_URL+ep.path+'#episode',name:ep.title,url:SITE_URL+ep.path,episodeNumber:ep.number}))}]}});
- const body=`${headerHtml()}<main class="detail-shell" style="margin-top:70px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}])}<h1 class="detail-title">${esc(media.titleKa)} · ${esc(name)}</h1><nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(e=>e.season))).map(n=>`<a href="${esc(media.path)}season-${n}/" ${n===number?'aria-current="page"':''}>${esc(media.episodes.find(e=>e.season===n)?.seasonTitle||`სეზონი ${n}`)}</a>`).join('')}</nav>${staticEpisodeCards(media,number)}${footerHtml()}</main>`;
+ const seasonLead=`${name} — ${media.titleKa}${media.year?` (${media.year})`:''}. ${episodes.length} ეპიზოდი${episodes.some(ep=>ep.videoUrl)?`, მათგან ${episodes.filter(ep=>ep.videoUrl).length} ვიდეოთი`:''}. <a href="${esc(media.url)}">სერიალის სრული აღწერა და ყველა სეზონი</a>.`;
+ const body=`${headerHtml()}<main class="detail-shell" style="margin-top:70px">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name,url}])}<h1 class="detail-title">${esc(media.titleKa)} · ${esc(name)}</h1><p class="seo-lead">${seasonLead}</p><nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(e=>e.season))).map(n=>`<a href="${esc(media.path)}season-${n}/" ${n===number?'aria-current="page"':''}>${esc(media.episodes.find(e=>e.season===n)?.seasonTitle||`სეზონი ${n}`)}</a>`).join('')}</nav>${staticEpisodeCards(media,number)}${footerHtml()}</main>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail',body});
 }
 function episodePage(media: Media, episode: Episode): string {
- const titleTag=`${episode.title} — ${media.titleKa}, სეზონი ${episode.season} ეპიზოდი ${episode.number} | ${SITE_NAME}`;
+ // Short "ს3 ე7" keeps the season and episode numbers inside the title width.
+ const titleTag=`${episode.title} — ${media.titleKa} · ს${episode.season} ე${episode.number} | ${SITE_NAME}`;
  const description=(episode.description||`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`)+(episode.videoUrl?'':' ვიდეო ჯერ არ არის ხელმისაწვდომი.');
  const url=SITE_URL+episode.path;
  const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:!media.noindex&&episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
@@ -1643,6 +1702,8 @@ function videoPage(video: ShortVideo, related: { similar: ShortVideo[]; popular:
     webPageNode({ url: video.url, name: video.title, description, image: video.image, imageAlt: video.imageAlt, imageCaption: video.imageCaption, aboutId: `${video.url}#video` }),
   ];
   const durationSeconds = isoDurationSeconds(video.duration);
+  // uploadDate must be a real publication date. `created_at` is the record's
+  // creation time, not the video's upload time, so it is never substituted.
   if (video.video && video.publishedAt) {
     graph.push({
       '@type': 'VideoObject',
@@ -1786,6 +1847,12 @@ function articlePage(article: Article, related: Article[] = []): string {
   const relatedHtml = related.length
     ? `<section class="movie-section" aria-labelledby="more-articles"><h2 id="more-articles">დაკავშირებული სტატიები</h2><div class="seo-grid">${related.map(item => `<a class="movie-related-card" href="${esc(item.path)}"><span class="movie-related-art"><img src="${esc(item.image)}" alt="${esc(item.imageAlt)}" width="1200" height="630" loading="lazy" decoding="async"></span><strong>${esc(item.title)}</strong><small>${esc(item.category || 'სტატია')}</small></a>`).join('')}</div></section>`
     : '';
+  // Uploaded article HTML may repeat an <h1> or ship images without alt text.
+  // Keep one H1 per page and give body images a Georgian description.
+  const bodyImagesAlt = esc(`${article.title} — სტატიის სურათი`);
+  const articleHtml = String(article.html || '')
+    .replace(/<h1(\s[^>]*)?>([\s\S]*?)<\/h1>/gi, '<h2$1>$2</h2>')
+    .replace(/<img\b([^>]*)>/gi, (tag: string, attrs: string) => /\salt=/.test(attrs) ? tag : `<img${attrs} alt="${bodyImagesAlt}">`);
   const body = `${headerHtml()}
 <main class="detail-shell">
   ${crumbsHtml(crumbs)}
@@ -1794,7 +1861,7 @@ function articlePage(article: Article, related: Article[] = []): string {
     ${meta.length ? `<p class="seo-article-meta">${meta.map(item => `<span>${esc(item)}</span>`).join('<span aria-hidden="true">·</span>')}</p>` : ''}
     ${article.description ? `<p class="seo-lead">${esc(article.description)}</p>` : ''}
     <figure class="seo-article-figure"><img src="${esc(article.image)}" alt="${esc(article.imageAlt)}" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>${esc(article.imageCaption)}</figcaption></figure>
-    <div class="seo-article-body">${article.html}</div>
+    <div class="seo-article-body">${articleHtml}</div>
     ${topics}
   </article>
   ${relatedHtml}

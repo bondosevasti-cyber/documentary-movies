@@ -16,7 +16,7 @@ async function uploadFile(file) {
         
         const { data, error } = await _supabase.storage
             .from('movie-images')
-            .upload(fileName, file);
+            .upload(fileName, file, { cacheControl: '31536000' });
 
         if (error) throw new Error(`ატვირთვის შეცდომა: ${error.message}`);
 

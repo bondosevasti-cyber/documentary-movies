@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { Star } from 'lucide-react';
-import { sectionLabels, type CatalogItem } from '../data/catalog';
+import { imageAlt, sectionLabels, type CatalogItem } from '../data/catalog';
 import { MediaRail } from './MediaRail';
 
 const kind: Record<CatalogItem['section'], string> = { Movies: 'ფილმი', Videos: 'ვიდეო', Articles: 'სტატია' };
@@ -32,7 +32,8 @@ function RankCard({ item, rank, onOpen }: { item: CatalogItem; rank: number; onO
       <div className="rank-visual">
         <span className="rank-num" aria-hidden="true">{rank}</span>
         <a href={item.href} className="rank-art" onClick={visit} aria-label={`${rank}. ${item.title}`}>
-          {src && <img src={src} alt="" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
+          <span className="sr-only">{`${rank}. ${item.title.split('|')[0].trim()}`}</span>
+          {src && <img src={src} alt={imageAlt(item)} loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
         </a>
       </div>
       <div className="rank-meta">

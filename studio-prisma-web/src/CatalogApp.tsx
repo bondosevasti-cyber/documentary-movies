@@ -195,7 +195,8 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
   return (
     <div className={`cinema-app ${darkMode ? '' : 'cinema-soft'}`}>
       <AppHeader active={activeTab} scrolled={scrolled || !browsing} dark={darkMode} onSelect={selectTab} onSearch={() => setSearchOpen(true)} onToggleTheme={() => setDarkMode(value => !value)} />
-      <h1 className="sr-only">{BRAND.homeHeading}</h1>
+      {/* One H1 per page: the hero owns it when a hero is rendered. */}
+      {!(browsing && featured.length > 0) && <h1 className="sr-only">{BRAND.homeHeading}</h1>}
       <main>
         {loading ? <CatalogSkeleton /> : error ? (
           <div className="cinema-status" role="alert">{error}<button type="button" onClick={() => setRetry(value => value + 1)}>ხელახლა ცდა</button></div>

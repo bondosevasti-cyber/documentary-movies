@@ -30,7 +30,7 @@ function GenreTile({ name, image, active, onSelect }: { name: string; image: str
   const [loaded, setLoaded] = useState(false);
   return (
     <button type="button" className="genre-tile" aria-pressed={active} onClick={() => onSelect(name)}>
-      {image && <img src={image} alt="" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
+      {image && <img src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
       <span>{name}</span>
     </button>
   );

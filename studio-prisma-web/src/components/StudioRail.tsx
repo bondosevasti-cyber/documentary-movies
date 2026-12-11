@@ -17,7 +17,7 @@ export function StudioRail({ items, renderCard }: { items: CatalogItem[]; render
       <div className="studio-track" aria-label="სტუდიები">
         {studios.map(([name, logo]) => (
           <button type="button" key={name} aria-pressed={name === active} onClick={() => setSelected(name)}>
-            {logo ? <img src={logo} alt="" loading="lazy" /> : <Clapperboard size={18} />}
+            {logo ? <img src={logo} alt="" aria-hidden="true" loading="lazy" /> : <Clapperboard size={18} aria-hidden="true" />}
             {name}
           </button>
         ))}

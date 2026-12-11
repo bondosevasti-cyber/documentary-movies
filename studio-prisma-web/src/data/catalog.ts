@@ -16,6 +16,13 @@ export interface CatalogItem extends Documentary {
   studioLogoUrl?: string;
   posterUrl?: string;
 }
+/** Georgian alt text built only from verified record fields (title, year, type). */
+export function imageAlt(item: CatalogItem, kind: 'poster' | 'backdrop' = 'poster') {
+  const [georgian, original] = item.title.split('|').map(part => part.trim());
+  const name = original && original !== georgian ? `${georgian} | ${original}` : georgian;
+  const type = item.isSeries ? 'სერიალი' : item.section === 'Movies' ? 'ფილმი' : item.section === 'Videos' ? 'ვიდეო' : 'სტატია';
+  return [name, item.year > 0 ? String(item.year) : '', type, kind === 'backdrop' ? 'კადრი' : 'პოსტერი'].filter(Boolean).join(' — ');
+}
 type Row = Record<string, unknown>;
 const url = legacyConfig.match(/const SUPABASE_URL = '([^']+)'/)?.[1];
 const key = legacyConfig.match(/const SUPABASE_KEY = '([^']+)'/)?.[1];

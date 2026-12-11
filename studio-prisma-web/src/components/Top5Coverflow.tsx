@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Bookmark, ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import type { CatalogItem } from '../data/catalog';
+import { imageAlt, type CatalogItem } from '../data/catalog';
 import './top5-coverflow.css';
 
 interface Top5CoverflowProps {
@@ -210,7 +210,7 @@ export function Top5Coverflow({ items, saved, onOpen, onToggleSave }: Top5Coverf
                 }}
               >
                 {(item.posterUrl || item.thumbnailUrl) && (
-                  <img src={item.posterUrl || item.thumbnailUrl} alt="" draggable={false} loading="lazy" decoding="async" />
+                  <img src={item.posterUrl || item.thumbnailUrl} alt={imageAlt(item)} draggable={false} loading="lazy" decoding="async" />
                 )}
                 <span className="top5-card-rank">{String(rank).padStart(2, '0')}</span>
                 <div className="top5-card-copy">

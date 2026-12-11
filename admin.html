@@ -458,7 +458,7 @@
 
     <div id="login-overlay">
         <form class="admin-form-container login-card" onsubmit="event.preventDefault(); handleLogin()">
-            <img src="images/logo/docstream-mark.svg" alt="" width="36" height="36">
+            <img src="images/logo/docstream-mark.svg" alt="DocStream — დოკსტრიმი" width="36" height="36">
             <p class="eyebrow">DOCSTREAM</p>
             <h1>ადმინპანელში შესვლა</h1>
             <div class="form-group">
@@ -789,7 +789,7 @@
             <aside class="upload-guide-card editor-preview">
                 <h3>წინასწარი ნახვა</h3>
                 <div class="guide-poster">
-                    <img id="editor-preview-image" alt="" hidden>
+                    <img id="editor-preview-image" alt="ატვირთული სურათის გადახედვა" hidden>
                     <div><strong id="editor-preview-title">ჩანაწერის სათაური</strong><small id="editor-preview-meta">ფილმი</small></div>
                 </div>
                 <p class="field-help">სურათისა და ველების შეცვლისას წინასწარი ნახვა განახლდება.</p>
@@ -1203,7 +1203,7 @@
             if (!file) return existingUrl || null;
             const extension = file.type === 'image/png' ? 'png' : 'webp';
             const fileName = `${prefix}_${Date.now()}.${extension}`;
-            const { error } = await _supabase.storage.from('movie-images').upload(fileName, file);
+            const { error } = await _supabase.storage.from('movie-images').upload(fileName, file, { cacheControl: '31536000' });
             if (error) throw error;
             return _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
         }
@@ -1375,7 +1375,7 @@
                     if (file.size > 5 * 1024 * 1024) throw new Error('ფაილი 5 MB-ზე დიდია.');
                     const extension = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
                     const fileName = `home-brand_${Date.now()}.${extension}`;
-                    const { error: uploadError } = await _supabase.storage.from('movie-images').upload(fileName, file);
+                    const { error: uploadError } = await _supabase.storage.from('movie-images').upload(fileName, file, { cacheControl: '31536000' });
                     if (uploadError) throw uploadError;
                     value = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }
@@ -1469,7 +1469,7 @@
                 const fileName = `${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
                 const { data, error } = await _supabase.storage
                     .from('notifications')
-                    .upload(fileName, file, { upsert: true });
+                    .upload(fileName, file, { upsert: true, cacheControl: '31536000' });
 
                 if (error) throw error;
 
@@ -1854,7 +1854,7 @@
                 button.type = 'button';
                 button.className = 'tmdb-result';
                 const poster = movie.posterUrl
-                    ? `<img src="${movie.posterUrl}" alt="">`
+                    ? `<img src="${movie.posterUrl}" alt="${seriesEscape(movie.title || 'პოსტერი')} — პოსტერი">`
                     : '<span class="tmdb-no-poster">—</span>';
                 const year = movie.releaseDate ? movie.releaseDate.slice(0, 4) : 'წელი უცნობია';
                 button.innerHTML = `${poster}<span><strong></strong><small></small></span>`;
@@ -2120,7 +2120,7 @@
             for (const movie of movies) {
                 const rank = moviePosition(movie);
                 const row = document.createElement('tr');
-                row.innerHTML = `<td><div class="library-title">${movie.poster_url ? `<img src="${seriesEscape(movie.poster_url)}" alt="" loading="lazy">` : ''}<span><strong>${seriesEscape(movie.title || 'უსათაურო')}</strong><small>${seriesEscape([movie.content_type === 'series' ? 'სერიალი' : 'ფილმი', movie.release_year, movie.genre].filter(Boolean).join(' · '))}</small></span></div></td>
+                row.innerHTML = `<td><div class="library-title">${movie.poster_url ? `<img src="${seriesEscape(movie.poster_url)}" alt="${seriesEscape(movie.title || 'პოსტერი')} — პოსტერი" loading="lazy">` : ''}<span><strong>${seriesEscape(movie.title || 'უსათაურო')}</strong><small>${seriesEscape([movie.content_type === 'series' ? 'სერიალი' : 'ფილმი', movie.release_year, movie.genre].filter(Boolean).join(' · '))}</small></span></div></td>
                     <td><span class="library-badge">${movie.is_coming_soon ? 'მალე დაემატება' : 'გამოქვეყნებულია'}</span>${rank ? ` <span class="library-badge rank-badge">#${rank} TOP 10</span>` : ''}</td>
                     <td><div class="library-actions"><button type="button" class="admin-secondary">რედაქტირება</button><button type="button" class="admin-secondary danger-button">წაშლა</button></div></td>`;
                 const [edit, remove] = row.querySelectorAll('button');
@@ -2382,7 +2382,7 @@
                     const canvas = posterCropper.getCroppedCanvas({ width: 600, height: 900 });
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.8));
                     const fileName = `poster_${Date.now()}.webp`;
-                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob);
+                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob, { cacheControl: '31536000' });
                     if (error) throw error;
                     poster_url = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }
@@ -2390,7 +2390,7 @@
                     const canvas = coverCropper.getCroppedCanvas({ width: 1920, height: 1080 });
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.8));
                     const fileName = `cover_${Date.now()}.webp`;
-                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob);
+                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob, { cacheControl: '31536000' });
                     if (error) throw error;
                     cover_url = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }
@@ -2398,7 +2398,7 @@
                     const canvas = cardCropper.getCroppedCanvas({ width: 1280 });
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.8));
                     const fileName = `card_${Date.now()}.webp`;
-                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob);
+                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob, { cacheControl: '31536000' });
                     if (error) throw error;
                     card_url = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }
@@ -2679,7 +2679,7 @@
                     const canvas = vPosterCropper.getCroppedCanvas({ width: 1280, height: 720 });
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.8));
                     const fileName = `video_${Date.now()}.webp`;
-                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob);
+                    const { data, error } = await _supabase.storage.from('movie-images').upload(fileName, blob, { cacheControl: '31536000' });
                     if (error) throw error;
                     photo_url = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }
@@ -2692,7 +2692,7 @@
                     const canvas = vCoverCropper.getCroppedCanvas({ width: 1920, height: 1080 });
                     const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.85));
                     const fileName = `video_cover_${Date.now()}.webp`;
-                    const { error } = await _supabase.storage.from('movie-images').upload(fileName, blob);
+                    const { error } = await _supabase.storage.from('movie-images').upload(fileName, blob, { cacheControl: '31536000' });
                     if (error) throw error;
                     cover_url = _supabase.storage.from('movie-images').getPublicUrl(fileName).data.publicUrl;
                 }

@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { Bookmark, Star } from 'lucide-react';
-import { sectionLabels, type CatalogItem } from '../data/catalog';
+import { imageAlt, sectionLabels, type CatalogItem } from '../data/catalog';
 
 const kind: Record<CatalogItem['section'], string> = { Movies: 'ფილმი', Videos: 'ვიდეო', Articles: 'სტატია' };
 
@@ -20,7 +20,7 @@ export function MediaCard({ item, saved, onOpen, onToggleSave }: {
     <article className="media-card">
       <div className="media-card-art">
         <a href={item.href} onClick={visit} aria-label={`${item.title} — ${item.section === 'Articles' ? 'წაკითხვა' : item.section === 'Videos' ? 'ვიდეოს ყურება' : 'დეტალები'}`}>
-          {src && <img src={src} alt="" loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
+          {src && <img src={src} alt={imageAlt(item)} loading="lazy" decoding="async" className={loaded ? 'is-loaded' : ''} onLoad={() => setLoaded(true)} />}
           <span className="media-card-hover">
             <strong>{item.title.split('|')[0].trim()}</strong>
             <span>{item.year > 0 ? item.year : sectionLabels[item.section]}{item.rating > 0 ? ` · ★ ${item.rating}` : ''}</span>
