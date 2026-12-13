@@ -1,0 +1,57 @@
+{
+  "revision": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5",
+  "embeddedTitleWebPs": 4,
+  "sitemaps": {
+    "/sitemap.xml": {
+      "pages": 172,
+      "imageAssets": 107,
+      "mime": "application/xml"
+    },
+    "/video-sitemap.xml": {
+      "pages": 67,
+      "imageAssets": 0,
+      "mime": "application/xml"
+    },
+    "/image-sitemap.xml": {
+      "pages": 65,
+      "imageAssets": 107,
+      "mime": "application/xml"
+    }
+  },
+  "html": [
+    {
+      "path": "/",
+      "canonical": "https://www.docstream.live/",
+      "og": "https://www.docstream.live/images/og/docstream-home-1200x630.png",
+      "jsonLd": 1
+    },
+    {
+      "path": "/film/kiss-the-ground/",
+      "canonical": "https://www.docstream.live/film/kiss-the-ground/",
+      "og": "https://www.docstream.live/social/0bd7003966f88c37d150ab8f.jpg",
+      "jsonLd": 1
+    },
+    {
+      "path": "/series/love-death-robots/",
+      "canonical": "https://www.docstream.live/series/love-death-robots/",
+      "og": "https://www.docstream.live/social/4a7d56f3ddec862e420aa488.jpg",
+      "jsonLd": 1
+    },
+    {
+      "path": "/series/love-death-robots/season-1/episode-1/",
+      "canonical": "https://www.docstream.live/series/love-death-robots/season-1/episode-1/",
+      "og": "https://www.docstream.live/social/4e405feaea7d953581ab13e8.jpg",
+      "jsonLd": 1
+    },
+    {
+      "path": "/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "canonical": "https://www.docstream.live/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "og": "https://www.docstream.live/social/b64b907cc4c8559cdccbc8b0.jpg",
+      "jsonLd": 1
+    }
+  ],
+  "unauthorized": {
+    "/api/rebuild": 401,
+    "/api/indexnow": 401
+  }
+}

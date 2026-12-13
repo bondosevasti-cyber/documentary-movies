@@ -1,0 +1,307 @@
+{
+  "initialChromium": [
+    {
+      "profile": "desktop",
+      "type": "movie",
+      "path": "/film/kiss-the-ground/",
+      "providerStatuses": [],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "reason": "TimeoutError",
+      "media": {
+        "advanced": false
+      }
+    },
+    {
+      "profile": "desktop",
+      "type": "episode",
+      "path": "/series/love-death-robots/season-1/episode-1/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "iframe": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "desktop",
+      "type": "short",
+      "path": "/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "iframe": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "mobile",
+      "type": "movie",
+      "path": "/film/kiss-the-ground/",
+      "providerStatuses": [],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "reason": "TimeoutError",
+      "media": {
+        "advanced": false
+      }
+    },
+    {
+      "profile": "mobile",
+      "type": "episode",
+      "path": "/series/love-death-robots/season-1/episode-1/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "iframe": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "mobile",
+      "type": "short",
+      "path": "/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "iframe": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "tv-simulated",
+      "controls": "seasons-and-episodes",
+      "tvClass": true,
+      "seasonSwitched": true,
+      "episodeArrowChanged": false
+    },
+    {
+      "profile": "tv-simulated",
+      "type": "episode",
+      "path": "/series/love-death-robots/season-1/episode-1/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "iframe": true,
+      "remoteFirstPlayAdvanced": false,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    }
+  ],
+  "dedicatedRemoteButtonsAndSourceDiagnostics": [
+    {
+      "profile": "desktop",
+      "type": "movie",
+      "watchVisible": false,
+      "iframe": [],
+      "inlineVideo": false,
+      "watchError": null
+    },
+    {
+      "profile": "mobile",
+      "type": "movie",
+      "watchVisible": false,
+      "iframe": [],
+      "inlineVideo": false,
+      "watchError": null
+    },
+    {
+      "profile": "tv-simulated",
+      "selectionChanged": true,
+      "previousRestored": true,
+      "checkedButtons": "next/previous by remote OK"
+    },
+    {
+      "profile": "desktop",
+      "type": "episode-player-visible-state",
+      "media": {
+        "size": [
+          1280,
+          720
+        ],
+        "paused": true,
+        "time": 0,
+        "visibility": "visible",
+        "controls": false
+      },
+      "native": {
+        "controls": [],
+        "visibleText": ""
+      }
+    }
+  ],
+  "chromeFollowup": [
+    {
+      "profile": "desktop",
+      "type": "movie",
+      "path": "/film/kiss-the-ground/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "movieHydrated": true,
+      "startedBySiteControl": true,
+      "iframe": true,
+      "enabledNativeControls": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "desktop",
+      "type": "episode",
+      "path": "/series/love-death-robots/season-1/episode-1/",
+      "providerStatuses": [
+        200
+      ],
+      "pageStatus": 200,
+      "startedBySiteControl": true,
+      "iframe": true,
+      "enabledNativeControls": true,
+      "media": {
+        "before": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "after": {
+          "time": 0,
+          "paused": true,
+          "ready": 0,
+          "width": 0,
+          "decoded": 0,
+          "error": null
+        },
+        "advanced": false
+      }
+    },
+    {
+      "profile": "mobile",
+      "type": "movie",
+      "path": "/film/kiss-the-ground/",
+      "providerStatuses": [],
+      "pageStatus": 200,
+      "movieHydrated": true,
+      "startedBySiteControl": true,
+      "reason": "TimeoutError",
+      "media": {
+        "advanced": false
+      }
+    }
+  ],
+  "physicalSmartTvTested": false,
+  "videoProgressConfirmed": false,
+  "rumbleV7ecof0DirectHttpStatus": 410
+}

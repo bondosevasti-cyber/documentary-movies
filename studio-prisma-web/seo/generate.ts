@@ -1196,10 +1196,25 @@ const SHARED_CSS = `
   .seo-player{margin:0 0 42px;border:1px solid #fff2;border-radius:16px;overflow:hidden;background:#000}
   .seo-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
   .seo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
-  .seo-episode-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 22px;margin:0;padding:0;list-style:none}
-  .seo-episode-list a{display:block;padding:8px 0;color:#e7e8ee;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
-  .seo-episode-list a:hover{color:#fff;border-color:rgba(255,255,255,.3)}
-  .seo-episode-list small{color:#9aa0ad;margin-right:8px;font-size:12px}
+  .seo-episode-list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+  .seo-episode-link{display:grid;grid-template-columns:clamp(190px,22vw,260px) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:center;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.025);color:#e7e8ee;text-decoration:none;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+  .seo-episode-link:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);transform:translateY(-2px)}
+  .seo-episode-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#15151a}
+  .seo-episode-art img{width:100%;height:100%;object-fit:cover;display:block}
+  .seo-episode-chip,.seo-episode-time,.seo-episode-play{position:absolute;z-index:1;border-radius:7px;background:rgba(5,5,7,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+  .seo-episode-chip{left:9px;top:9px;padding:3px 7px;font-size:11px;font-weight:700}
+  .seo-episode-time{right:9px;bottom:9px;padding:3px 7px;font-size:11px;color:#e7e8ee}
+  .seo-episode-play{left:50%;top:50%;width:42px;height:42px;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;background:rgba(245,242,240,.9);color:#17121a;font-size:14px}
+  .seo-episode-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .seo-episode-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f95a1;font-weight:700}
+  .seo-episode-body strong{font-size:clamp(15px,1.3vw,18px);line-height:1.35;font-weight:650;color:#fff}
+  .seo-episode-facts{font-size:12px;color:#a7abb7}
+  .seo-episode-desc{font-size:13px;line-height:1.6;color:#b4b8c2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .seo-episode-cta{align-self:flex-start;margin-top:5px;padding:7px 14px;border-radius:999px;background:#fafafa;color:#0a0a0b;font-size:12px;font-weight:700}
+  .seo-season-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .seo-season-chips a{padding:7px 13px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#d9dbe2;font-size:12px;text-decoration:none}
+  .seo-season-chips a:hover{background:rgba(255,255,255,.14);color:#fff}
+  @media (max-width:640px){.seo-episode-link{grid-template-columns:1fr;padding:10px}.seo-episode-cta{width:100%;text-align:center}}
   .seo-lead{color:#c9ccd5;max-width:760px;margin:0 0 28px;line-height:1.7}
   .seo-article{max-width:820px}
   .seo-article-body{color:#d6d8df;line-height:1.78;font-size:16px}
@@ -1420,15 +1435,27 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
   return html;
 }
 
+/**
+ * Episodes as artwork rows (thumbnail, number, duration, title, facts,
+ * description), the arrangement the reference series page uses. Every row
+ * stays a real link with real text, so crawlers and no-JS readers see the
+ * same episode list as before.
+ */
 function episodeIndexHtml(media: Media): string {
   const indexable = media.episodes.filter(episode => episode.indexable);
   if (!indexable.length) return '';
-  return `<section class="movie-section" aria-labelledby="episode-index-title">
-  <div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები</p><h2 id="episode-index-title">ეპიზოდების სია</h2></div><span class="movie-heading-badge">${indexable.length} ეპიზოდი</span></div>
-  <p class="seo-lead">${media.episodes.filter(ep=>ep.videoUrl).length} ეპიზოდს აქვს ვიდეო; დანარჩენი ეპიზოდების აღწერები საინფორმაციოა.</p>
-  <nav class="ds-season-selector" aria-label="სეზონები">${Array.from(new Set(media.episodes.map(ep=>ep.season))).map(number=>`<a href="${esc(media.path)}season-${number}/">${esc(media.episodes.find(ep=>ep.season===number)?.seasonTitle||`სეზონი ${number}`)}</a>`).join('')}</nav>
+  const seasons = Array.from(new Set(media.episodes.map(ep => ep.season)));
+  return `<section class="movie-section seo-episodes" aria-labelledby="episode-index-title">
+  <div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები · ${indexable.length} ეპიზოდი</p><h2 id="episode-index-title">ეპიზოდები</h2></div><nav class="seo-season-chips" aria-label="სეზონები">${seasons.map(number => `<a href="${esc(media.path)}season-${number}/">${esc(media.episodes.find(ep=>ep.season===number)?.seasonTitle||`სეზონი ${number}`)}</a>`).join('')}</nav></div>
   <ul class="seo-episode-list">
-    ${indexable.map(episode => `<li><a href="${esc(episode.path)}"><small>ს${episode.season} · ე${episode.number}</small>${esc(episode.title)} · ${episode.videoUrl?'ხელმისაწვდომია':'ვიდეო ჯერ არ არის ხელმისაწვდომი'}</a></li>`).join('')}
+    ${indexable.map(episode => {
+      const art = episode.image || media.image;
+      const facts = [`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`, episode.duration, episode.languages.join(', ')].filter(Boolean).join(' · ');
+      return `<li><a class="seo-episode-link" href="${esc(episode.path)}">
+      <span class="seo-episode-art">${art?`<img src="${esc(art)}" alt="${esc(episode.imageAlt)}" width="480" height="270" loading="lazy" decoding="async">`:''}<span class="seo-episode-chip">E${episode.number}</span>${episode.duration?`<span class="seo-episode-time">${esc(episode.duration)}</span>`:''}<span class="seo-episode-play" aria-hidden="true">${episode.videoUrl?'▶':'◷'}</span></span>
+      <span class="seo-episode-body"><span class="seo-episode-kicker">ეპიზოდი ${episode.number}</span><strong>${esc(episode.title)}</strong><span class="seo-episode-facts">${esc(facts)}</span>${episode.description?`<span class="seo-episode-desc">${esc(episode.description)}</span>`:''}<span class="seo-episode-cta">${episode.videoUrl?'▶ ყურება':'ვიდეო მალე დაემატება'}</span></span>
+    </a></li>`;
+    }).join('')}
   </ul>
 </section>`;
 }

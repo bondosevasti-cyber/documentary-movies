@@ -1,0 +1,49 @@
+{
+  "project": "azrthnztbdenebqygcmp",
+  "productionDomain": "www.docstream.live",
+  "gitSha": "80b5ffec700afe8ea063b5144c5261d0061b9fe8",
+  "previousDeployment": "dpl_Go5S2q3aRobLvB2Ly75Vf3ppKjSs",
+  "currentDeployment": "dpl_HaQwDCdCUtu1Yi3viWTreKk1f1WK",
+  "deploymentState": "READY",
+  "migrationVersion": "20261211010000",
+  "migrationAppliedThrough": "Supabase SQL Editor",
+  "migrationRecordedInCliHistory": false,
+  "rlsTables": ["docstream_private.indexnow_control", "docstream_private.indexnow_queue"],
+  "rpcBodyHashesMatchReviewedSql": true,
+  "anonymousRpcAccess": false,
+  "authenticatedRpcAccess": false,
+  "serviceRoleRpcAccess": true,
+  "serviceRoleDirectTableAccess": false,
+  "ownedRootKeyVerified": true,
+  "anonymousIndexNowPostStatus": 401,
+  "anonymousRebuildGetStatus": 401,
+  "publishedRevision": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5",
+  "snapshotGeneration": 1796994220607,
+  "snapshotPaths": 172,
+  "indexNowEnabled": true,
+  "cronName": "docstream-publish-drain",
+  "cronSchedule": "*/5 * * * *",
+  "observedTicks": [
+    {
+      "utc": "2026-12-11T13:05:00.085516+00:00",
+      "cron": "succeeded",
+      "rebuildResponse": 200,
+      "indexNow": "idle",
+      "queued": 0,
+      "sent": 0,
+      "indexNowLeaseFree": true,
+      "rebuildLeaseFree": true
+    },
+    {
+      "utc": "2026-12-11T13:10:00.059265+00:00",
+      "cron": "succeeded",
+      "rebuildResponse": 200,
+      "indexNow": "idle",
+      "queued": 0,
+      "sent": 0,
+      "indexNowLeaseFree": true,
+      "rebuildLeaseFree": true
+    }
+  ],
+  "isolatedConcurrency": { "workers": 12, "claims": 1 }
+}

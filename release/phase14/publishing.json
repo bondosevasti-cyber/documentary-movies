@@ -1,0 +1,23 @@
+{
+  "gitRef": "main",
+  "sha": "80b5ffec700afe8ea063b5144c5261d0061b9fe8",
+  "alias": "www.docstream.live",
+  "previousReadyDeployment": "dpl_Ewcabs4qHmmfx31xHmoa87Rx4V4Q",
+  "readyDeployment": "dpl_Go5S2q3aRobLvB2Ly75Vf3ppKjSs",
+  "newProductionDeploymentsObserved": 1,
+  "job": "docstream-publish-drain",
+  "schedule": "*/5 * * * *",
+  "lastCronStart": "2026-12-11T12:55:00.171393+00:00",
+  "lastCronStatus": "succeeded",
+  "httpTriggerTables": ["articles", "movies", "short_videos"],
+  "lastTrigger": "2026-12-11T12:49:34.289399+00:00",
+  "previousRevision": "fe40e11d-cc8a-4eb8-907f-809555a2af24",
+  "revision": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5",
+  "publishedRevision": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5",
+  "pending": false,
+  "leaseUntil": null,
+  "lastResult": "published",
+  "recoveredHttp503": "2026-12-11T12:49:33.430969+00:00",
+  "indexNowMigrationPresent": false,
+  "indexNowProductionEnvPresent": false
+}

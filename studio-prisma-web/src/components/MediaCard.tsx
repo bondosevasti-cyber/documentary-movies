@@ -29,12 +29,16 @@ export function MediaCard({ item, saved, onOpen, onToggleSave }: {
         <button type="button" className="card-save" aria-label={`შენახვა: ${item.title}`} aria-pressed={saved} onClick={() => onToggleSave(item)}>
           <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />
         </button>
+        {item.rating > 0 && (
+          <span className="card-score" aria-label={`შეფასება ${item.rating.toFixed(1)} 10-დან`}>
+            <Star size={10} fill="currentColor" aria-hidden="true" /> {item.rating.toFixed(1)}
+          </span>
+        )}
       </div>
       <a href={item.href} className="card-title" onClick={visit}>{item.title.split('|')[0].trim()}</a>
       <div className="card-meta">
         <span className="kind">{item.isSeries ? 'სერიალი' : kind[item.section]}</span>
         {item.year > 0 && <span>{item.year}</span>}
-        {item.rating > 0 && <span className="rating"><Star size={11} fill="currentColor" /> {item.rating}</span>}
       </div>
     </article>
   );

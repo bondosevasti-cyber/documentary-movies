@@ -1,6 +1,6 @@
 import { BRAND } from '../../brand';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, Info, Play, Star } from 'lucide-react';
+import { Bookmark, Calendar, ChevronLeft, ChevronRight, Film, Info, Play, Star, Tv, Video } from 'lucide-react';
 import { imageAlt, type CatalogItem } from '../data/catalog';
 import { markHeroImageNode, markHeroMediaReady, useHeroMediaReady } from '../lib/hero-priority';
 
@@ -135,28 +135,33 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
           <div className="os-hero-shade" />
         </div>
         <span className="hero-watermark" aria-hidden="true">{BRAND.name.toUpperCase()}</span>
+        {/* Wide screens get the reference's pair of circular edge arrows. */}
+        {count > 1 && (
+          <div className="hero-nav">
+            <button type="button" className="hero-nav-arrow" aria-label="წინა" onClick={() => go(index - 1)}><ChevronLeft size={20} /></button>
+            <button type="button" className="hero-nav-arrow" aria-label="შემდეგი" onClick={() => go(index + 1)}><ChevronRight size={20} /></button>
+          </div>
+        )}
         <div className="os-hero-inner" style={titleReady ? undefined : { visibility: 'hidden' }}>
           <div className="os-hero-copy">
             <div key={current.id} className="hero-reveal">
-              <p className="hero-kicker">
+              <div className="hero-kicker">
                 <span className="hero-brand"><img src={BRAND.logo} width={16} height={16} alt="" aria-hidden="true" /> {BRAND.name}</span>
-                <span className="hero-kicker-facts">{[
-                  current.topPosition ? `#${current.topPosition} ტრენდული` : 'რჩეული',
-                  current.isSeries ? 'სერიალი' : current.section === 'Movies' ? 'ფილმი' : current.categories[0],
-                  current.year || null,
-                ].filter(Boolean).join(' · ')}</span>
-              </p>
+                <span className="hero-type">
+                  {current.isSeries ? <Tv size={12} aria-hidden="true" /> : current.section === 'Videos' ? <Video size={12} aria-hidden="true" /> : <Film size={12} aria-hidden="true" />}
+                  {current.isSeries ? 'სერიალი' : current.section === 'Movies' ? 'ფილმი' : current.section === 'Videos' ? 'ვიდეო' : 'სტატია'}
+                </span>
+                <span className="hero-kicker-facts">{current.topPosition ? `#${current.topPosition} ტრენდული` : 'რჩეული'}</span>
+              </div>
               {current.titleImageUrl && !current.hideHeroTitle
                 ? <h1>{mediaReady && <img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" />}<span className={mediaReady ? 'sr-only' : 'hero-title-text'}>{current.title.split('|')[0].trim()}</span></h1>
                 : <h1 className={current.hideHeroTitle ? 'sr-only' : ''}>{current.title.split('|')[0].trim()}</h1>}
               <div className="hero-metadata">
-                {current.rating > 0 && <span className="hero-score">
-                  <span className="hero-stars" aria-hidden="true">{Array.from({ length: 5 }, (_, position) => (
-                    <Star key={position} size={14} fill={position < Math.round(current.rating / 2) ? 'currentColor' : 'none'} />
-                  ))}</span>
-                  {Math.round(current.rating * 10)}%
+                {current.rating > 0 && <span className="hero-score" aria-label={`შეფასება ${current.rating.toFixed(1)} 10-დან`}>
+                  <Star size={13} fill="currentColor" aria-hidden="true" /> {current.rating.toFixed(1)}/10
                 </span>}
-                {current.categories.slice(0, 3).map(category => <span key={category} className="pill">{category}</span>)}
+                {current.year > 0 && <span className="pill hero-year"><Calendar size={12} aria-hidden="true" /> {current.year}</span>}
+                {current.categories.slice(0, 2).map(category => <span key={category} className="pill">{category}</span>)}
               </div>
               {current.description && <p className="hero-description">{current.description}</p>}
             </div>
@@ -177,8 +182,6 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
                     </button>
                   ))}
                 </div>
-                <button type="button" className="hero-arrow" aria-label="წინა" onClick={() => go(index - 1)}><ChevronLeft size={15} /></button>
-                <button type="button" className="hero-arrow" aria-label="შემდეგი" onClick={() => go(index + 1)}><ChevronRight size={15} /></button>
               </div>
             )}
           </div>

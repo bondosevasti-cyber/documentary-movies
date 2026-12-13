@@ -1,0 +1,424 @@
+{
+  "supabaseProject": "azrthnztbdenebqygcmp",
+  "supabaseCliVersion": "3.6.0",
+  "gitSha": "80b5ffec700afe8ea063b5144c5261d0061b9fe8",
+  "productionDeployment": "dpl_HaQwDCdCUtu1Yi3viWTreKk1f1WK",
+  "migrationRepair": {
+    "target": "20261211010000",
+    "executed": false,
+    "reason": "Remote and local histories diverged outside the target; requested stop condition.",
+    "localOnlyVersions": [
+      "20260917113000",
+      "20260917123000",
+      "20260921090000",
+      "20261007090000",
+      "20261205000000",
+      "20261205010000",
+      "20261205020000",
+      "20261205025000",
+      "20261205165654",
+      "20261205171019",
+      "20261207000000",
+      "20261210000000",
+      "20261210010000",
+      "20261211000000",
+      "20261211010000"
+    ],
+    "remoteOnlyVersions": [
+      "20261205154830",
+      "20261205154916",
+      "20261205160927",
+      "20261205170122",
+      "20261205171115",
+      "20261207095103"
+    ],
+    "before": {
+      "capturedAt": "2026-12-11T13:16:24.566467+00:00",
+      "history": [
+        {
+          "name": "docstream_rebuild_hmac_primitives",
+          "statement_count": 1,
+          "statement_digest": "63e3812cb5ba201dc1d2a1e61efbedd7",
+          "version": "20261205154830"
+        },
+        {
+          "name": "docstream_episode_storage_and_admin_authorization",
+          "statement_count": 1,
+          "statement_digest": "10abd1c9b16a942db7a0db62212ed4cf",
+          "version": "20261205154916"
+        },
+        {
+          "name": "docstream_activate_signed_publishing",
+          "statement_count": 1,
+          "statement_digest": "86a0eebb53846e8e150cd58537cfa0e7",
+          "version": "20261205160927"
+        },
+        {
+          "name": "harden_legacy_function_search_paths",
+          "statement_count": 1,
+          "statement_digest": "e1a90cee5bb183ec7eaf97ab7ee2703d",
+          "version": "20261205170122"
+        },
+        {
+          "name": "restrict_unpublished_article_reads",
+          "statement_count": 1,
+          "statement_digest": "977517c50bf2e2d39f38d9b8d460ae75",
+          "version": "20261205171115"
+        },
+        {
+          "name": "separate_catalog_top10",
+          "statement_count": 1,
+          "statement_digest": "14211e2d61fe848faf9f4684653bc822",
+          "version": "20261207095103"
+        }
+      ]
+    },
+    "after": {
+      "capturedAt": "2026-12-11T13:19:23.981426+00:00",
+      "history": [
+        {
+          "name": "docstream_rebuild_hmac_primitives",
+          "statement_count": 1,
+          "statement_digest": "63e3812cb5ba201dc1d2a1e61efbedd7",
+          "version": "20261205154830"
+        },
+        {
+          "name": "docstream_episode_storage_and_admin_authorization",
+          "statement_count": 1,
+          "statement_digest": "10abd1c9b16a942db7a0db62212ed4cf",
+          "version": "20261205154916"
+        },
+        {
+          "name": "docstream_activate_signed_publishing",
+          "statement_count": 1,
+          "statement_digest": "86a0eebb53846e8e150cd58537cfa0e7",
+          "version": "20261205160927"
+        },
+        {
+          "name": "harden_legacy_function_search_paths",
+          "statement_count": 1,
+          "statement_digest": "e1a90cee5bb183ec7eaf97ab7ee2703d",
+          "version": "20261205170122"
+        },
+        {
+          "name": "restrict_unpublished_article_reads",
+          "statement_count": 1,
+          "statement_digest": "977517c50bf2e2d39f38d9b8d460ae75",
+          "version": "20261205171115"
+        },
+        {
+          "name": "separate_catalog_top10",
+          "statement_count": 1,
+          "statement_digest": "14211e2d61fe848faf9f4684653bc822",
+          "version": "20261207095103"
+        }
+      ]
+    },
+    "sameHistory": true
+  },
+  "indexnowSchemaMatchesIsolatedApprovedMigration": true,
+  "indexnowSchema": {
+    "routines": [
+      {
+        "arguments": "p_generation bigint, p_pages jsonb, p_nonce text DEFAULT NULL::text, p_timestamp bigint DEFAULT NULL::bigint, p_paths text[] DEFAULT NULL::text[]",
+        "body_md5": "524c340f98f9b35113c200dd244e564d",
+        "definer": true,
+        "execute": {
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        "language": "plpgsql",
+        "name": "docstream_claim_indexnow",
+        "params": [
+          "search_path=\"\""
+        ],
+        "returns": "jsonb",
+        "volatility": "v"
+      },
+      {
+        "arguments": "p_lease uuid, p_sent text[], p_discarded text[]",
+        "body_md5": "2a72ae4fd9763c285598396f5a717813",
+        "definer": true,
+        "execute": {
+          "anon": false,
+          "authenticated": false,
+          "service_role": true
+        },
+        "language": "plpgsql",
+        "name": "docstream_finish_indexnow",
+        "params": [
+          "search_path=\"\""
+        ],
+        "returns": "boolean",
+        "volatility": "v"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          [
+            "id",
+            "boolean",
+            true,
+            "true"
+          ],
+          [
+            "enabled",
+            "boolean",
+            true,
+            "false"
+          ],
+          [
+            "generation",
+            "bigint",
+            true,
+            "0"
+          ],
+          [
+            "snapshot",
+            "jsonb",
+            true,
+            "'{}'::jsonb"
+          ],
+          [
+            "next_batch_at",
+            "timestamp with time zone",
+            true,
+            "'-infinity'::timestamp with time zone"
+          ],
+          [
+            "lease",
+            "uuid",
+            false,
+            null
+          ],
+          [
+            "lease_until",
+            "timestamp with time zone",
+            false,
+            null
+          ]
+        ],
+        "constraints": [
+          "CHECK (id)",
+          "PRIMARY KEY (id)"
+        ],
+        "direct_grants": {
+          "anon": false,
+          "authenticated": false,
+          "service_role": false
+        },
+        "force_rls": false,
+        "indexes": [
+          "CREATE UNIQUE INDEX indexnow_control_pkey ON docstream_private.indexnow_control USING btree (id)"
+        ],
+        "name": "indexnow_control",
+        "policies": 0,
+        "rls": true,
+        "triggers": 0
+      },
+      {
+        "columns": [
+          [
+            "path",
+            "text",
+            true,
+            null
+          ],
+          [
+            "fingerprint",
+            "text",
+            true,
+            null
+          ],
+          [
+            "pending",
+            "boolean",
+            true,
+            "true"
+          ],
+          [
+            "next_at",
+            "timestamp with time zone",
+            true,
+            "now()"
+          ],
+          [
+            "last_sent_at",
+            "timestamp with time zone",
+            false,
+            null
+          ],
+          [
+            "attempts",
+            "integer",
+            true,
+            "0"
+          ],
+          [
+            "lease",
+            "uuid",
+            false,
+            null
+          ]
+        ],
+        "constraints": [
+          "PRIMARY KEY (path)"
+        ],
+        "direct_grants": {
+          "anon": false,
+          "authenticated": false,
+          "service_role": false
+        },
+        "force_rls": false,
+        "indexes": [
+          "CREATE UNIQUE INDEX indexnow_queue_pkey ON docstream_private.indexnow_queue USING btree (path)"
+        ],
+        "name": "indexnow_queue",
+        "policies": 0,
+        "rls": true,
+        "triggers": 0
+      }
+    ]
+  },
+  "automation": {
+    "clock": "2026-12-11T13:19:23.981426+00:00",
+    "cron": [
+      {
+        "active": true,
+        "id": 1,
+        "schedule": "*/5 * * * *"
+      }
+    ],
+    "indexnow": {
+      "enabled": true,
+      "generation": 1796994220607,
+      "lease_free": true,
+      "next_batch": "-infinity",
+      "paths": 172
+    },
+    "last_cron": [
+      {
+        "start": "2026-12-11T13:15:00.115434+00:00",
+        "status": "succeeded"
+      },
+      {
+        "start": "2026-12-11T13:10:00.059265+00:00",
+        "status": "succeeded"
+      },
+      {
+        "start": "2026-12-11T13:05:00.085516+00:00",
+        "status": "succeeded"
+      }
+    ],
+    "notifications": {
+      "last_sent_retained": null,
+      "pending": 0,
+      "sent_retained": 0,
+      "total": 0
+    },
+    "publishing": {
+      "last_result": "published",
+      "last_trigger": "2026-12-11T12:49:34.289399+00:00",
+      "lease_free": true,
+      "pending": false,
+      "published": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5",
+      "revision": "4b3cc295-7843-4858-ab80-e85ce3b3fbf5"
+    },
+    "recent_http": [
+      {
+        "indexnow": "idle",
+        "status": 200,
+        "time": "2026-12-11T13:15:00.167081+00:00"
+      },
+      {
+        "indexnow": "idle",
+        "status": 200,
+        "time": "2026-12-11T13:10:00.092988+00:00"
+      },
+      {
+        "indexnow": "idle",
+        "status": 200,
+        "time": "2026-12-11T13:05:00.11504+00:00"
+      },
+      {
+        "indexnow": null,
+        "status": 200,
+        "time": "2026-12-11T13:00:00.139962+00:00"
+      },
+      {
+        "indexnow": null,
+        "status": 200,
+        "time": "2026-12-11T12:55:00.261946+00:00"
+      }
+    ],
+    "triggers": [
+      {
+        "name": "docstream_publish_http",
+        "state": "O",
+        "table": "articles"
+      },
+      {
+        "name": "docstream_publish_outbox",
+        "state": "O",
+        "table": "articles"
+      },
+      {
+        "name": "docstream_publish_http",
+        "state": "O",
+        "table": "movies"
+      },
+      {
+        "name": "docstream_publish_outbox",
+        "state": "O",
+        "table": "movies"
+      },
+      {
+        "name": "docstream_publish_http",
+        "state": "O",
+        "table": "short_videos"
+      },
+      {
+        "name": "docstream_publish_outbox",
+        "state": "O",
+        "table": "short_videos"
+      }
+    ]
+  },
+  "publicResponses": {
+    "robots.txt": 200,
+    "sitemap.xml": {
+      "status": 200,
+      "canonicalCount": 172
+    },
+    "video-sitemap.xml": {
+      "status": 200,
+      "canonicalCount": 67
+    },
+    "image-sitemap.xml": {
+      "status": 200,
+      "canonicalCount": 65
+    },
+    "rebuildGetUnauthorized": 401,
+    "indexnowPostUnauthorized": 401,
+    "rumbleV7ecof0": 410
+  },
+  "dashboardUsage": {
+    "supabase": {
+      "cachedEgressGB": 4.416,
+      "egressGB": 0.238,
+      "storageGB": 0.815,
+      "databaseGB": 0.033,
+      "cycleEnd": "2026-12-26"
+    },
+    "vercel": {
+      "fastDataTransferMB": 790.67,
+      "fastOriginTransferMB": 8.03,
+      "functionInvocationsApprox": 3200,
+      "activeCPUSeconds": 283,
+      "memoryGBHours": 1.2
+    }
+  },
+  "additionalCostUsd": 0
+}

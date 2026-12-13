@@ -31,3 +31,6 @@ Thumbs.db
 *.swp
 .vercel
 .env*
+
+# Local visual audit output
+.cinemaos-audit/

@@ -1,0 +1,228 @@
+{
+  "at": "2026-12-13T11:26:48.071Z",
+  "base": "http://127.0.0.1:4190",
+  "passed": 44,
+  "failed": 0,
+  "results": [
+    {
+      "name": "home: HTTP 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "home: one h1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: hero arrows visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: hero next arrow changes slide",
+      "ok": true,
+      "detail": "1 / 9: Love, Death & Robots -> 2 / 9: ფანტასტიკური სოკოები | Fantastic Fungi"
+    },
+    {
+      "name": "home: hero eyebrow + score chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav: films tab shows a films heading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav: home tab returns to the hero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search: overlay opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search: returns results for a Georgian word",
+      "ok": true,
+      "detail": "1 hits"
+    },
+    {
+      "name": "search: overlay closes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: loaded images have pixels",
+      "ok": true,
+      "detail": "53 loaded images"
+    },
+    {
+      "name": "home: sampled internal links resolve",
+      "ok": true,
+      "detail": "20 links"
+    },
+    {
+      "name": "film: HTTP 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "film: canonical present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "film: og:image is absolute https",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "film: JSON-LD parses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "film: play button present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "series: episode rows render",
+      "ok": true,
+      "detail": "18 rows"
+    },
+    {
+      "name": "series: season pills render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "series: episode thumbnails are 16:9",
+      "ok": true,
+      "detail": "{\"ratio\":1.78}"
+    },
+    {
+      "name": "series: canonical + og kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "series: static episode links stay in HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "episode: HTTP 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "player: opens on play",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "player: eyebrow line present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "player: episodes pill names season and count",
+      "ok": true,
+      "detail": "ეპიზოდები S1: 18"
+    },
+    {
+      "name": "player: three-part control bar",
+      "ok": true,
+      "detail": "191.547px 149.875px 191.547px"
+    },
+    {
+      "name": "video: HTTP 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "video: player entry present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: bottom navigation has 6 items",
+      "ok": true,
+      "detail": "6 items"
+    },
+    {
+      "name": "mobile: no horizontal overflow",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "mobile: hero title is visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: films tab works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet: no horizontal overflow",
+      "ok": true,
+      "detail": "0px"
+    },
+    {
+      "name": "tv: tv-mode class applied",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tv: arrow key moves focus (simulated remote)",
+      "ok": true,
+      "detail": "BUTTON|os-play|ყურება -> BUTTON|os-info|მეტი ინფორმაცია"
+    },
+    {
+      "name": "admin: page loads",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin: login gate is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin: catalogue panel stays closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seo: sitemap.xml served with expected content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seo: video-sitemap.xml served with expected content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seo: robots.txt served with expected content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seo: llms.txt served with expected content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "console: no unexpected errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

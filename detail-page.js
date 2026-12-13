@@ -264,7 +264,7 @@
     const seasons = [...new Set(episodes.map(episode => episode.season))];
     const seasonPicker = '<div class="movie-season-picker"></div>';
     byId('movie-sections').innerHTML = `
-      ${episodes.length ? `<section class="movie-section">${movieHeading('სეზონები', 'ეპიზოდები')}${seasonPicker}<div class="movie-episode-track"></div></section>` : ''}
+      ${episodes.length ? `<section class="movie-section"><div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები</p><h2>ეპიზოდები</h2></div>${seasonPicker}</div><div class="movie-episode-track"></div></section>` : ''}
       <section class="movie-facts" aria-label="ფილმის მონაცემები"><dl>${facts.map(([label, content]) => `<div><dt>${label}</dt><dd>${escapeHtml(content)}</dd></div>`).join('')}</dl>
         ${studio || studioLogo ? `<div class="movie-studio"><small>სტუდია</small>${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${studioContent}</a>` : studioContent}</div>` : ''}
       </section>
@@ -277,10 +277,11 @@
       <div id="movie-related"></div>`;
     if (episodes.length) {
       const episodeTrack = document.querySelector('.movie-episode-track');
-      episodeTrack.className = 'movie-episode-track ds-episode-wheel-track';
+      episodeTrack.className = 'movie-episode-track';
       const picker = document.querySelector('.movie-season-picker');
+      // Wide artwork rows, the arrangement the reference series page uses.
       const drawEpisodes = season => {
-        DocStreamEpisodes.wheel(episodeTrack,episodes.filter(ep=>ep.season===season),{fallback:backdrop,onSelect:item=>paintWatch(true,item)});
+        DocStreamEpisodes.list(episodeTrack,episodes.filter(ep=>ep.season===season),{fallback:backdrop,onSelect:item=>paintWatch(true,item)});
       };
       DocStreamEpisodes.seasons(picker, episodes, seasons[0], drawEpisodes);
       drawEpisodes(seasons[0]);

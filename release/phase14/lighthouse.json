@@ -1,0 +1,186 @@
+{
+  "mobile": {
+    "before": {
+      "runs": [
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2201,
+          "cls": 0.00000877668858691049,
+          "performance": 96,
+          "accessibility": 100,
+          "allImageTransferBytes": 3451987,
+          "mappedTitleImageTransferBytes": 2663179
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2234,
+          "cls": 0.00000877668858691049,
+          "performance": 96,
+          "accessibility": 100,
+          "allImageTransferBytes": 3444457,
+          "mappedTitleImageTransferBytes": 2657111
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2194,
+          "cls": 0.00000877668858691049,
+          "performance": 96,
+          "accessibility": 100,
+          "allImageTransferBytes": 3456475,
+          "mappedTitleImageTransferBytes": 2666169
+        }
+      ],
+      "medians": {
+        "lcpMs": 2201,
+        "cls": 0.00000877668858691049,
+        "performance": 96,
+        "accessibility": 100,
+        "allImageTransferBytes": 3451987,
+        "mappedTitleImageTransferBytes": 2663179
+      }
+    },
+    "after": {
+      "runs": [
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2184,
+          "cls": 0.00000877668858691049,
+          "performance": 96,
+          "accessibility": 100,
+          "allImageTransferBytes": 1379924,
+          "mappedTitleImageTransferBytes": 725786
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2174,
+          "cls": 0.00000877668858691049,
+          "performance": 97,
+          "accessibility": 100,
+          "allImageTransferBytes": 1380852,
+          "mappedTitleImageTransferBytes": 725814
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "mobile",
+          "throttle": "devtools",
+          "lcpMs": 2164,
+          "cls": 0,
+          "performance": 96,
+          "accessibility": 100,
+          "allImageTransferBytes": 1380706,
+          "mappedTitleImageTransferBytes": 725728
+        }
+      ],
+      "medians": {
+        "lcpMs": 2174,
+        "cls": 0.00000877668858691049,
+        "performance": 96,
+        "accessibility": 100,
+        "allImageTransferBytes": 1380706,
+        "mappedTitleImageTransferBytes": 725786
+      }
+    }
+  },
+  "desktop": {
+    "before": {
+      "runs": [
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 849,
+          "cls": 0.01161714648524075,
+          "performance": 90,
+          "accessibility": 100,
+          "allImageTransferBytes": 3899597,
+          "mappedTitleImageTransferBytes": 2746008
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 858,
+          "cls": 0.01161714648524075,
+          "performance": 90,
+          "accessibility": 100,
+          "allImageTransferBytes": 3899561,
+          "mappedTitleImageTransferBytes": 2745979
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 1160,
+          "cls": 0.01161714648524075,
+          "performance": 97,
+          "accessibility": 100,
+          "allImageTransferBytes": 3899584,
+          "mappedTitleImageTransferBytes": 2745983
+        }
+      ],
+      "medians": {
+        "lcpMs": 858,
+        "cls": 0.01161714648524075,
+        "performance": 90,
+        "accessibility": 100,
+        "allImageTransferBytes": 3899584,
+        "mappedTitleImageTransferBytes": 2745983
+      }
+    },
+    "after": {
+      "runs": [
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 658,
+          "cls": 0.01161714648524075,
+          "performance": 100,
+          "accessibility": 100,
+          "allImageTransferBytes": 1879317,
+          "mappedTitleImageTransferBytes": 725732
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 792,
+          "cls": 0.01161714648524075,
+          "performance": 94,
+          "accessibility": 100,
+          "allImageTransferBytes": 1879356,
+          "mappedTitleImageTransferBytes": 725741
+        },
+        {
+          "version": "12.8.2",
+          "formFactor": "desktop",
+          "throttle": "devtools",
+          "lcpMs": 828,
+          "cls": 0.01161714648524075,
+          "performance": 99,
+          "accessibility": 100,
+          "allImageTransferBytes": 1879324,
+          "mappedTitleImageTransferBytes": 725727
+        }
+      ],
+      "medians": {
+        "lcpMs": 792,
+        "cls": 0.01161714648524075,
+        "performance": 99,
+        "accessibility": 100,
+        "allImageTransferBytes": 1879324,
+        "mappedTitleImageTransferBytes": 725732
+      }
+    }
+  }
+}

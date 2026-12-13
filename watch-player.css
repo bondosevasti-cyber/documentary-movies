@@ -266,3 +266,42 @@ body.detail-body.is-watching {
   .watch-episodes-button .watch-label { font-size: 11px; }
   .watch-tools .watch-episodes-button { padding: 0 9px; gap: 4px; }
 }
+
+/* =====================================================================
+   Phase 17 — player overlay parity with the reference
+   Three-part control bar, an eyebrow over the title, elapsed time on the
+   left and remaining time on the right, and a light centre play button.
+   ===================================================================== */
+.watch-eyebrow {
+  margin: 0 0 8px;
+  font-size: clamp(9px, .72vw, 12px);
+  font-weight: 700;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: #ffffffb3;
+}
+.watch-time { justify-content: space-between; }
+.watch-time span[data-watch="duration"] { display: none; }
+
+.watch-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.watch-tools { justify-content: flex-end; }
+.watch-center-tools { justify-content: center; }
+.watch-center .watch-big-play {
+  background: rgba(250, 250, 250, .94);
+  color: #0b0b0d;
+  border-color: rgba(255, 255, 255, .55);
+  box-shadow: 0 10px 34px #0006;
+}
+.watch-center .watch-big-play:hover { background: #fff; color: #000; }
+.watch-center-tools .watch-episodes-button { border-radius: 999px; padding: 0 15px; }
+@media (max-width: 700px) {
+  .watch-toolbar { gap: 4px; }
+  .watch-center-tools [data-watch="share"] { display: none; }
+  .watch-center-tools .watch-episodes-button { padding: 0 10px; }
+  .watch-eyebrow { margin-bottom: 5px; letter-spacing: .16em; }
+}

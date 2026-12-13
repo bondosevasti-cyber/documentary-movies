@@ -1,5 +1,7 @@
 # Phase 12 — DocStream-ის აუდიტი და ლოკალური შესწორებები
 
+ქვემოთ მოცემულია Phase 12-ის თავდაპირველი მდგომარეობა. მიმდინარე Production გამოშვება და WebP გადართვა აღწერილია [Phase 14-ის ანგარიშში](phase14/RESULTS_KA.md).
+
 2026-12-11 · `audit/phase-1-baseline`. Production-ზე მუშაობს Phase 11-ის `22df0d4`, READY deployment `dpl_BMz7mhFxMcAEVoUVLchPUJ9ihQxr`. GitHub main არის მისი წინაპარი `08e6974`. სტატუსის დაწვრილებით მტკიცებულება და ხელით შესასრულებელი ნაბიჯები წერია ბმულებში.
 
 | სფერო | დადასტურებული შედეგი |

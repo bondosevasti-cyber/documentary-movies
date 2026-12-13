@@ -54,6 +54,55 @@
     var fallback=document.createElement('div');fallback.className='ds-episode-grid ds-wheel-fallback';
     items.forEach(function(item){fallback.append(card(item,options));});host.append(fallback);container.replaceChildren(host);loadWheel();
   }
+  /**
+   * Episodes as wide artwork rows: thumbnail left, number, duration, title,
+   * facts, description and one action on the right. This is the arrangement
+   * the reference series page uses; card() stays for compact dialogs.
+   */
+  function list(container, items, options) {
+    options = options || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'ds-episode-list';
+    items.forEach(function (item) {
+      var href = options.href ? options.href(item) : '';
+      var row = document.createElement(href ? 'a' : 'button');
+      if (href) row.href = href; else row.type = 'button';
+      row.className = 'ds-episode-row' + (item.video_url ? '' : ' is-pending') + (key(options.current) === key(item) ? ' is-current' : '');
+      row.setAttribute('aria-label', item.title + ' — ' + (item.video_url ? 'ყურება' : 'მალე დაემატება'));
+      var art = document.createElement('span'); art.className = 'ds-episode-row-art';
+      // Reference rows keep one landscape frame, even when the artwork is portrait.
+      art.style.aspectRatio = '16 / 9';
+      var src = imageURL(item.thumbnail_url || item.poster_url || item.image_url || item.fallback || options.fallback);
+      if (src) {
+        var img = document.createElement('img');
+        img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+        img.width = Number(item.artwork_width) || 480; img.height = Number(item.artwork_height) || 270;
+        img.onerror = function () { img.remove(); art.classList.add('is-empty'); };
+        art.append(img);
+      } else art.classList.add('is-empty');
+      var chip = document.createElement('span'); chip.className = 'ds-episode-row-chip'; chip.textContent = 'E' + (item.episode || item.number); art.append(chip);
+      if (duration(item)) { var time = document.createElement('span'); time.className = 'ds-episode-row-time'; time.textContent = duration(item); art.append(time); }
+      var play = document.createElement('span'); play.className = 'ds-episode-row-play'; play.setAttribute('aria-hidden', 'true'); play.textContent = item.video_url ? '▶' : '◷'; art.append(play);
+      row.append(art);
+      var body = document.createElement('span'); body.className = 'ds-episode-row-body';
+      var kicker = document.createElement('span'); kicker.className = 'ds-episode-row-kicker'; kicker.textContent = 'ეპიზოდი ' + (item.episode || item.number); body.append(kicker);
+      var title = document.createElement('strong'); title.textContent = item.title; body.append(title);
+      var facts = document.createElement('span'); facts.className = 'ds-episode-row-facts';
+      facts.textContent = ['სეზონი ' + item.season, item.duration, item.video_url ? 'ხელმისაწვდომია' : 'მალე დაემატება'].filter(Boolean).join(' · ');
+      body.append(facts);
+      if (item.description) { var desc = document.createElement('span'); desc.className = 'ds-episode-row-desc'; desc.textContent = item.description; body.append(desc); }
+      var cta = document.createElement('span'); cta.className = 'ds-episode-row-cta'; cta.textContent = item.video_url ? '▶ ყურება' : 'ვიდეო მალე დაემატება'; body.append(cta);
+      row.append(body);
+      if (key(options.current) === key(item)) row.setAttribute('aria-current', 'true');
+      row.onclick = function (event) {
+        if (href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+        if (item.video_url && options.onSelect) { event.preventDefault(); options.onSelect(item); }
+        else if (!href && !item.video_url) event.preventDefault();
+      };
+      wrap.append(row);
+    });
+    container.replaceChildren(wrap);
+  }
   function seasons(container, items, initial, change) {
     container.replaceChildren();container.className='ds-season-selector';container.setAttribute('role','group');container.setAttribute('aria-label','სეზონის არჩევა');
     var numbers=Array.from(new Set(items.map(function(e){return e.season;})));var buttons=[];
@@ -73,5 +122,5 @@
     try {var u=new URL(target,site);u.search='';u.hash='';return u.href;} catch (_) {return site+'/';}
   }
   document.addEventListener('click',async function(event){var button=event.target.closest('[data-share-canonical]');if(!button)return;var url=document.querySelector('link[rel=canonical]')?.href;if(!url)return;try{if(navigator.share)await navigator.share({title:document.title,url:url});else{await navigator.clipboard.writeText(url);var status=document.querySelector('[data-share-status]');if(status)status.textContent='ბმული დაკოპირდა';}}catch(_){}});
-  window.DocStreamEpisodes={wheel:wheel,card:card,seasons:seasons,playlist:playlist,key:key,duration:duration,imageURL:imageURL,shareURL:shareURL};
+  window.DocStreamEpisodes={wheel:wheel,list:list,card:card,seasons:seasons,playlist:playlist,key:key,duration:duration,imageURL:imageURL,shareURL:shareURL};
 })();

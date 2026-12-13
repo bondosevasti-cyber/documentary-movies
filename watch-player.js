@@ -26,6 +26,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       </div>
       ${button('lock', 'მართვის ღილაკების ჩაკეტვა', icon('lock-open'), 'watch-lock')}
       <div class="watch-info">
+        <p class="watch-eyebrow">თქვენ უყურებთ</p>
         <h1><img data-watch="art" alt="" hidden><span data-watch="heading"></span></h1>
         <p class="watch-facts" data-watch="facts"></p>
         <p class="watch-blurb" data-watch="blurb"></p>
@@ -40,13 +41,15 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
             ${button('play', 'დაკვრა', playIcon)}
             ${button('mute', 'ხმის გათიშვა', volumeIcon)}
             <input data-watch="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="ხმის სიმაღლე">
-          </div>
-          <div class="watch-group watch-tools">
             ${button('previous', 'წინა ეპიზოდი', icon('skip-back'))}
             ${button('next', 'შემდეგი ეპიზოდი', icon('skip-forward'))}
-            ${button('episodes', 'ეპიზოდები — შემდეგი ეპიზოდის არჩევა', `<span class="watch-label">ეპიზოდი</span>${icon('list-video')}`, 'watch-episodes-button')}
+          </div>
+          <div class="watch-group watch-center-tools">
+            ${button('episodes', 'ეპიზოდები — შემდეგი ეპიზოდის არჩევა', `<span class="watch-label">ეპიზოდები</span>${icon('list-video')}`, 'watch-episodes-button')}
             ${button('share', 'გაზიარება', icon('share-2'))}
-          ${button('sources', 'ვიდეოს წყარო', icon('server'))}
+          </div>
+          <div class="watch-group watch-tools">
+            ${button('sources', 'ვიდეოს წყარო', icon('server'))}
             ${button('settings', 'წყაროს მართვის ღილაკები', icon('settings'))}
             ${button('fullscreen', 'სრულ ეკრანზე', icon('maximize'))}
           </div>
@@ -458,6 +461,11 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       const playable=movie.items.filter(item=>item.video_url);
       const playableIndex=playable.findIndex(item=>DocStreamEpisodes.key(item)===DocStreamEpisodes.key(movie.current));
       element('episodes').hidden=!seasons.length;
+      // The pill states the season and how many episodes it holds, as the
+      // reference player does ("Episodes S1: 15").
+      element('episodes').querySelector('.watch-label').textContent = seasons.length
+        ? `ეპიზოდები S${movie.current?.season || seasons[0]}: ${movie.items.filter(item => item.season === (movie.current?.season || seasons[0])).length}`
+        : 'ეპიზოდები';
       element('previous').hidden=playableIndex<1;
       element('next').hidden=playableIndex<0 || playableIndex+1>=playable.length;
       if (!sameEpisode) { mount(); setLocked(false); }

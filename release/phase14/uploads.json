@@ -1,0 +1,266 @@
+[
+  {
+    "table": "movies",
+    "id": "b96de420-7896-44a9-8d98-5c51ee34ef6d",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789639987017.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/movie_title_1789639987017-c704a68c0582d2db.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "c704a68c0582d2db98f7f33c5a8f7a733f99ac962a63d740432041c366da6a77",
+      "size": 310602,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "f7c27afbba823ea0d3a017fe7d5a444b2f4993b783ce6ff6b592efc4131f6cb6",
+      "size": 865449,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "movies",
+    "id": "9f824ed7-39f0-4e59-8e15-c92aad5da013",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789640959888.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/movie_title_1789640959888-d7373daa2b68a47f.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "d7373daa2b68a47fe123cd4087b5c7794eea364aedf7b9c5e790dd8b5767ffdf",
+      "size": 332182,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "db2a33ee1d3374a0a101efa833ebd03a48555bbaa4690a950a9fbc72b4d61e57",
+      "size": 1406536,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "movies",
+    "id": "cede925a-4bc7-41c0-9fd5-a7280a8bb21e",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1791390040312.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/movie_title_1791390040312-ae4cc90c9f609bf4.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "ae4cc90c9f609bf416fec0c943319899cdde37e60a6f021a2cbc3238a99fad36",
+      "size": 413768,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "ed34f8bda92ceb3c6c6bf754d4122151a34a0f6d57a82a4f077011621211a378",
+      "size": 1878973,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "movies",
+    "id": "71cdd198-e71c-4de2-81c8-c15398c3518d",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/movie_title_1789636933013.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/movie_title_1789636933013-6ff3226e2a84b474.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "6ff3226e2a84b4746497ed461304560c3b837f48db2d66b5bcd75c2a5daa52a7",
+      "size": 541910,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "1676d50412b845bcf6cc1a5d751a8a671b222b5bc44ff6305523ddac47e6bc86",
+      "size": 1907456,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "1d26bc15-3a90-4cc7-a862-88a9acb22fce",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789729851831.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1789729851831-e2866f9d2b645953.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "e2866f9d2b64595381121374227f4bcf8d48948c0d9c1aae7ac3c7778af715c3",
+      "size": 308080,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "52cab36023d9db80f0c89153985252e9596a1644fd2c825ef3f45be5e9abd36f",
+      "size": 1045543,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "2d669dbb-42d0-42cd-b514-b0075ea35cc0",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789730348449.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1789730348449-22845921cc45277f.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "22845921cc45277f4615849685a8261b33f781d1fc77a6b3155237df1e84fe47",
+      "size": 208256,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "73a542ec07a4bc28e26931b857f8d46d2ef23015be9fb62198d31176f8fc4aff",
+      "size": 918365,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "698dea0e-57d4-4130-849a-340496288692",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1789976811875.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1789976811875-582dd5ca0dc58518.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "582dd5ca0dc58518f1fce20037ae7e97193bde9b1531d98e7ae4d26779f4194d",
+      "size": 449320,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "b714b1773b2e021d4f08b8c578002ea3b15c4e0d2ac62fb9bc9a39f132ad9948",
+      "size": 1996925,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "a8ab8710-da45-4bc7-8b26-c31db1bae888",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791046268284.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1791046268284-1807069c56743618.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "1807069c5674361840ab28689980d8290cb0720ad6c65b37bc70fabd53955154",
+      "size": 153376,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "58531c6b432705bbc7ce85fffb915e07a1f687e77c8bd38df65a0269180d9aef",
+      "size": 366466,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "46181224-e40f-46b1-9c43-93bd2ae4aed0",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1790266382093.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1790266382093-a9dae843fc9b843b.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "a9dae843fc9b843b612d2bc092570d6bf16b777d45ce9417131a24607adea3f1",
+      "size": 256808,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "ef73054ea28e99324782d811b556522bc6ad39acf3e247850016e1846a83b78e",
+      "size": 980768,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "bf09b6fa-b4db-4e41-8626-dad098fb0266",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1790266708408.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1790266708408-eb6b285e05824c6a.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "eb6b285e05824c6ae605ac8541cee90b56ce64f0e3d24bcb2fc4087098d5f928",
+      "size": 313018,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "24dd0e8925b8a2a9e1e764f942dced70a88be94bf46e2ae95b7fb6b53d96a1c6",
+      "size": 1131228,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "59338cd3-05b6-420d-8e0e-b526ce83f1e8",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791046689131.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1791046689131-bedda7e8ab09c7af.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "bedda7e8ab09c7af56229d57b3a37772580eaf24cb8cd8077058513efadf1ae5",
+      "size": 482590,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "bc0b70cef0034035967cec38af524310e333581330437468e2fe0cfb898aa957",
+      "size": 1740532,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  },
+  {
+    "table": "short_videos",
+    "id": "145a329b-89f4-48f8-b9b3-2e487d80aeab",
+    "oldUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/video_title_1791121330550.png",
+    "newUrl": "https://azrthnztbdenebqygcmp.supabase.co/storage/v1/object/public/movie-images/title-webp/video_title_1791121330550-be92155369419d3c.webp",
+    "webp": {
+      "status": 200,
+      "mime": "image/webp",
+      "sha256": "be92155369419d3c9f1f6cf1e1d13b275e99946689f5d28a4392f06a7fc3ceb8",
+      "size": 240304,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    },
+    "png": {
+      "status": 200,
+      "mime": "image/png",
+      "sha256": "886639b5645dee23e7a354ea21ff0f181272f8079f73f364e664ba6fa45078c8",
+      "size": 938571,
+      "cacheControl": "public, max-age=3600",
+      "ok": true
+    }
+  }
+]

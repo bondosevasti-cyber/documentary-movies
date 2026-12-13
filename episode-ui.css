@@ -38,3 +38,26 @@ html.tv-mode .ds-wheel-stage{height:480px}html.tv-mode .ds-wheel[data-aspect="9/
   .watch-episode-dialog .ds-wheel[data-portrait="true"] .ds-wheel-photo,
   .watch-episode-dialog .ds-wheel[data-aspect="9/16"] .ds-wheel-photo{width:min(100%,190px);aspect-ratio:9/16!important}
 }
+
+/* Phase 17 — wide episode rows, matching the reference episode list. */
+.ds-episode-list{display:grid;gap:14px}
+.ds-episode-row{display:grid;grid-template-columns:clamp(190px,22vw,260px) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:center;width:100%;padding:12px;border:1px solid #ffffff17;border-radius:16px;background:#ffffff06;color:#f4f3f6;text-align:left;font:inherit;cursor:pointer;text-decoration:none;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.ds-episode-row:hover{background:#ffffff10;border-color:#ffffff40;transform:translateY(-2px)}
+.ds-episode-row.is-current{border-color:#e9a36c;box-shadow:0 0 0 1px #e9a36c30}
+.ds-episode-row.is-pending{cursor:default}
+.ds-episode-row-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 30% 0,#32313f,#111117)}
+.ds-episode-row-art img{display:block;width:100%;height:100%;object-fit:cover}
+.ds-episode-row-art.is-empty:before{content:'DOCSTREAM';position:absolute;inset:0;display:grid;place-items:center;color:#ffffff25;letter-spacing:.2em;font-size:12px}
+.ds-episode-row-chip,.ds-episode-row-time,.ds-episode-row-play{position:absolute;z-index:1;border-radius:7px;background:#050507c9;border:1px solid #ffffff24;backdrop-filter:blur(6px)}
+.ds-episode-row-chip{left:9px;top:9px;padding:3px 7px;font-size:11px;font-weight:700;color:#fff}
+.ds-episode-row-time{right:9px;bottom:9px;padding:3px 7px;font-size:11px;color:#e7e8ee}
+.ds-episode-row-play{left:50%;top:50%;translate:-50% -50%;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#f5f2f0e6;color:#17121a;font-size:14px;border-color:#ffffff40}
+.ds-episode-row-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ds-episode-row-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f95a1;font-weight:700}
+.ds-episode-row-body strong{font-size:clamp(15px,1.3vw,18px);line-height:1.35;font-weight:650;color:#fff}
+.ds-episode-row-facts{font-size:12px;color:#a7abb7}
+.ds-episode-row-desc{font-size:13px;line-height:1.6;color:#b4b8c2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ds-episode-row-cta{align-self:flex-start;margin-top:5px;padding:7px 14px;border-radius:999px;background:#fafafa;color:#0a0a0b;font-size:12px;font-weight:700}
+.ds-episode-row.is-pending .ds-episode-row-cta{background:#ffffff14;color:#c7c2cd}
+.movie-heading .ds-season-selector{margin:0}
+@media (max-width:640px){.ds-episode-row{grid-template-columns:1fr;padding:10px}.ds-episode-row-cta{width:100%;text-align:center}}

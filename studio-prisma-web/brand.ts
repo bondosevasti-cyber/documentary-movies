@@ -50,7 +50,7 @@ export const BRAND = {
     georgianAudio: 'ქართული აუდიო',
   },
   /** Canonical site origin (no trailing slash). Override with SEO_SITE_URL. */
-  siteUrl: (process.env.SEO_SITE_URL || 'https://www.docstream.live').replace(/\/+$/, ''),
+  siteUrl: ((typeof process !== 'undefined' && process.env.SEO_SITE_URL) || 'https://www.docstream.live').replace(/\/+$/, ''),
   /** Homepage <title>. */
   defaultTitle: 'DocStream — კინემატოგრაფიული გახმოვანება ქართულად',
   /** Homepage meta description / Open Graph description (kept under 155 chars). */
