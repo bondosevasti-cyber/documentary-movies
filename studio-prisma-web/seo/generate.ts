@@ -1322,6 +1322,7 @@ function documentHtml(options: {
   <style>${SHARED_CSS}</style>
 </head>
 <body class="${options.bodyClass}">
+<script>try{if(localStorage.getItem('prisma-theme')==='soft')document.body.classList.add('cinema-soft')}catch(e){}</script>
 ${options.body}
 <script src="https://unpkg.com/lucide@latest" defer onload="window.lucide&&window.lucide.createIcons()"></script>
 <script src="/episode-ui.js"></script>

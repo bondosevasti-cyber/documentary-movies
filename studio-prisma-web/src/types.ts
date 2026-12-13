@@ -35,4 +35,4 @@ export interface CategoryItem {
   color: string;
 }
 
-export type ActiveNavTab = 'Home' | 'Movies' | 'Videos' | 'Articles' | 'Discover' | 'Categories' | 'TV Series' | 'Watchlist' | 'History';
+export type ActiveNavTab = 'Home' | 'Movies' | 'Videos' | 'Articles' | 'Documents' | 'Discover' | 'Categories' | 'TV Series' | 'Watchlist' | 'History';

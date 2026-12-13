@@ -68,6 +68,21 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
         <div data-watch="season"></div>
         <div class="watch-episode-list" data-watch="episode-list"></div>
       </dialog>
+      <dialog class="watch-dialog watch-settings-dialog" data-watch="settings-dialog" aria-label="პარამეტრები">
+        <div class="watch-dialog-head"><h2>პარამეტრები</h2>${button('close-settings', 'დახურვა', icon('x'))}</div>
+        <div class="watch-settings-block">
+          <p class="watch-settings-label">ვიდეოს ხარისხი</p>
+          <div class="watch-quality" role="radiogroup" aria-label="ვიდეოს ხარისხი">
+            ${['auto', '1080', '720', '480', '360'].map(value => `<button type="button" class="watch-quality-option" data-quality="${value}" role="radio" aria-checked="false">${value === 'auto' ? 'ავტომატური' : `${value}p`}</button>`).join('')}
+          </div>
+          <p class="watch-settings-note" data-watch="quality-note"></p>
+        </div>
+        <div class="watch-settings-block">
+          <p class="watch-settings-label">წყაროს მართვა</p>
+          <button type="button" class="watch-text-button" data-watch="native-controls" aria-pressed="false">წყაროს ღილაკების ჩვენება</button>
+          <p class="watch-settings-note">ჩაშენებული პლეერის საკუთარი ღილაკები.</p>
+        </div>
+      </dialog>
     </div>`;
 
   const element = (name) => root.querySelector(`[data-watch="${name}"]`);
@@ -78,6 +93,10 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   const volumeRange = element('volume');
   const sourceDialog = element('source-dialog');
   const episodeDialog = element('episode-dialog');
+  const settingsDialog = element('settings-dialog');
+  const QUALITY_KEY = 'prisma-quality';
+  let quality = 'auto';
+  try { quality = localStorage.getItem(QUALITY_KEY) || 'auto'; } catch { /* storage unavailable */ }
   let movie, source, iframe, video, embedId;
   let playing = false;
   let started = false;
@@ -119,8 +138,9 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     stage.toggleAttribute('data-timed', duration > 0);
     for (const control of elements('play')) label(control, playing ? 'პაუზა' : 'დაკვრა');
     label(element('mute'), muted || volume === 0 ? 'ხმის ჩართვა' : 'ხმის გათიშვა');
-    label(element('settings'), nativeMode ? 'დოკსტრიმის მართვის ღილაკები' : 'წყაროს მართვის ღილაკები');
-    element('settings').hidden = !iframe;
+    label(element('settings'), 'პარამეტრები');
+    element('settings').hidden = false;
+    paintQuality();
     if (iframe && document.documentElement.classList.contains('tv-mode')) {
       iframe.tabIndex = nativeMode ? 0 : -1;
       iframe.toggleAttribute('data-tv-managed-player', !nativeMode);
@@ -134,6 +154,22 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     timeline.setAttribute('aria-valuetext', formatTime(position));
     timeline.style.setProperty('--watch-progress', `${duration > 0 ? Math.min(100, position / duration * 100) : 0}%`);
     volumeRange.value = String(muted ? 0 : volume);
+  }
+
+  function paintQuality() {
+    for (const option of root.querySelectorAll('[data-quality]')) option.setAttribute('aria-checked', String(option.dataset.quality === quality));
+    for (const toggle of elements('native-controls')) toggle.setAttribute('aria-pressed', String(nativeMode));
+    const note = element('quality-note');
+    if (!note) return;
+    if (quality === 'auto') note.textContent = 'ხარისხს ავტომატურად ირჩევს წყარო.';
+    else if (video) note.textContent = `არჩეულია ${quality}p.`;
+    else note.textContent = `არჩეულია ${quality}p. ჩაშენებულ პლეერზე ხარისხს წყარო მართავს, ამიტომ არჩევანი ინახება და გამოყენდება პირდაპირ ვიდეოზე.`;
+  }
+
+  function setQuality(value) {
+    quality = value;
+    try { localStorage.setItem(QUALITY_KEY, value); } catch { /* storage unavailable */ }
+    paintQuality();
   }
 
   function wake() {
@@ -335,10 +371,10 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     else video?.webkitEnterFullscreen?.();
   }
 
+  // Wide rows with artwork, the same arrangement as the series page.
   function drawEpisodes(season) {
     const list=element('episode-list');
-    DocStreamEpisodes.wheel(list,movie.items.filter(item=>item.season===season),{autoFocus:true,current:movie.current,fallback:movie.backdrop,
-      progress:duration>0?position/duration:undefined,
+    DocStreamEpisodes.list(list,movie.items.filter(item=>item.season===season),{current:movie.current,fallback:movie.backdrop,
       onSelect:item=>{episodeDialog.close();if(DocStreamEpisodes.key(item)!==DocStreamEpisodes.key(movie.current))onEpisodeSelect(item);}});
   }
   function openEpisodes() {
@@ -347,7 +383,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     const season=movie.current?.season || movie.items[0]?.season;
     DocStreamEpisodes.seasons(element('season'),movie.items,season,drawEpisodes);
     drawEpisodes(season);episodeDialog.showModal();
-    requestAnimationFrame(()=>{const current=element('episode-list').querySelector('[data-episode-wheel-control]')||element('episode-list').querySelector('button');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',inline:'nearest'});});
+    requestAnimationFrame(()=>{const current=element('episode-list').querySelector('.ds-episode-row[aria-current="true"]')||element('episode-list').querySelector('.ds-episode-row');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',inline:'nearest'});});
   }
   episodeDialog.addEventListener('close',()=>{if(panelOpener?.isConnected)panelOpener.focus({preventScroll:true});else element('episodes').focus({preventScroll:true});});
   function selectAdjacent(direction) {
@@ -382,8 +418,11 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     reload: () => { sourceDialog.close(); mount(); },
     previous: () => selectAdjacent(-1),
     next: () => selectAdjacent(1),
-    settings: () => { nativeMode = !nativeMode; paint(); wake(); },
+    settings: () => { paintQuality(); settingsDialog.showModal(); },
+    'close-settings': () => settingsDialog.close(),
+    'native-controls': () => { nativeMode = !nativeMode; paint(); wake(); },
   };
+  for (const option of root.querySelectorAll('[data-quality]')) option.addEventListener('click', () => setQuality(option.dataset.quality));
   for (const [action, run] of Object.entries(actions)) {
     for (const control of elements(action)) control.addEventListener('click', run);
   }
@@ -408,7 +447,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   // unless the viewer deliberately chooses the source's native controls.
   window.__docstreamPlayerRemote = function(action,event) {
     if(root.hidden)return false;
-    if(sourceDialog.open || episodeDialog.open){if(action==='back'||action==='escape'){(episodeDialog.open?episodeDialog:sourceDialog).close();return true;}return false;}
+    if(sourceDialog.open || episodeDialog.open || settingsDialog.open){if(action==='back'||action==='escape'){(settingsDialog.open?settingsDialog:episodeDialog.open?episodeDialog:sourceDialog).close();return true;}return false;}
     if(action==='back'||action==='escape'){if(document.fullscreenElement)fullscreen();else if(locked)setLocked(false);else onBack();return true;}
     // Focused controls use spatial navigation; transport arrows belong to the surface.
     const focusedControl=document.activeElement?.closest('button,input,a,select');
@@ -425,7 +464,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     return false;
   };
   addEventListener('keydown', (event) => {
-    if (root.hidden || sourceDialog.open || episodeDialog.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (root.hidden || sourceDialog.open || episodeDialog.open || settingsDialog.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
       if (locked) setLocked(false);
       else if (!document.fullscreenElement) onBack();
@@ -475,6 +514,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
     clear() {
       if (sourceDialog.open) sourceDialog.close();
       if (episodeDialog.open) episodeDialog.close();
+      if (settingsDialog.open) settingsDialog.close();
       if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
       resetMedia();
     },

@@ -40,8 +40,10 @@ html.tv-mode .ds-wheel-stage{height:480px}html.tv-mode .ds-wheel[data-aspect="9/
 }
 
 /* Phase 17 — wide episode rows, matching the reference episode list. */
-.ds-episode-list{display:grid;gap:14px}
-.ds-episode-row{display:grid;grid-template-columns:clamp(190px,22vw,260px) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:center;width:100%;padding:12px;border:1px solid #ffffff17;border-radius:16px;background:#ffffff06;color:#f4f3f6;text-align:left;font:inherit;cursor:pointer;text-decoration:none;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.ds-episode-list{display:grid;gap:14px;width:100%}
+/* The legacy track is a flex row of episode chips; rows need the full width. */
+.movie-episode-track:has(.ds-episode-list){display:block}
+.ds-episode-row{display:grid;grid-template-columns:clamp(180px,20vw,280px) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:center;width:100%;padding:12px;border:1px solid #ffffff17;border-radius:16px;background:#ffffff06;color:#f4f3f6;text-align:left;font:inherit;cursor:pointer;text-decoration:none;transition:border-color .2s ease,background .2s ease,transform .2s ease}
 .ds-episode-row:hover{background:#ffffff10;border-color:#ffffff40;transform:translateY(-2px)}
 .ds-episode-row.is-current{border-color:#e9a36c;box-shadow:0 0 0 1px #e9a36c30}
 .ds-episode-row.is-pending{cursor:default}
@@ -61,3 +63,15 @@ html.tv-mode .ds-wheel-stage{height:480px}html.tv-mode .ds-wheel[data-aspect="9/
 .ds-episode-row.is-pending .ds-episode-row-cta{background:#ffffff14;color:#c7c2cd}
 .movie-heading .ds-season-selector{margin:0}
 @media (max-width:640px){.ds-episode-row{grid-template-columns:1fr;padding:10px}.ds-episode-row-cta{width:100%;text-align:center}}
+
+/* Phase 18 — the player's episode sheet uses the same wide rows. */
+.watch-episode-dialog .watch-episode-list { display: block !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
+.watch-episode-dialog .ds-episode-list { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; padding: 6px; gap: 12px; scrollbar-color: #595463 transparent; }
+.watch-episode-dialog .ds-episode-row { background: #ffffff0a; }
+.watch-episode-dialog .ds-episode-row:hover { background: #ffffff18; }
+.watch-episode-dialog .ds-episode-row-cta { display: none; }
+@media (max-width: 700px) {
+  .watch-episode-dialog .ds-episode-row { grid-template-columns: 128px minmax(0, 1fr); gap: 11px; padding: 8px; }
+  .watch-episode-dialog .ds-episode-row-desc { display: none; }
+  .watch-episode-dialog .ds-episode-list { max-height: 58vh; }
+}

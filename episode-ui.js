@@ -63,7 +63,7 @@
     options = options || {};
     var wrap = document.createElement('div');
     wrap.className = 'ds-episode-list';
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       var href = options.href ? options.href(item) : '';
       var row = document.createElement(href ? 'a' : 'button');
       if (href) row.href = href; else row.type = 'button';
@@ -77,6 +77,12 @@
         var img = document.createElement('img');
         img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.width = Number(item.artwork_width) || 480; img.height = Number(item.artwork_height) || 270;
+        // Episodes without their own still reuse the title artwork; moving the
+        // crop keeps neighbouring rows from looking like the same picture.
+        if (!(item.thumbnail_url || item.poster_url || item.image_url)) {
+          var crops = ['50% 30%', '32% 45%', '68% 35%', '50% 65%', '24% 55%', '76% 52%'];
+          img.style.objectPosition = crops[index % crops.length];
+        }
         img.onerror = function () { img.remove(); art.classList.add('is-empty'); };
         art.append(img);
       } else art.classList.add('is-empty');

@@ -115,6 +115,9 @@ const rowArt = await page.locator('.ds-episode-row-art').first().evaluate(el => 
 check('series: episode thumbnails are 16:9', Boolean(rowArt && Math.abs(rowArt.ratio - 1.78) < 0.12), JSON.stringify(rowArt));
 check('series: canonical + og kept', await page.locator('link[rel="canonical"]').count() === 1);
 check('series: static episode links stay in HTML', (await (await desktop.request.get(`${base}/series/love-death-robots/`)).text()).includes('seo-episode-link'));
+const rowWidth = await page.locator('.ds-episode-row').first().evaluate(el => Math.round(el.getBoundingClientRect().width)).catch(() => 0);
+const sectionWidth = await page.locator('.movie-section').first().evaluate(el => Math.round(el.getBoundingClientRect().width)).catch(() => 0);
+check('series: rows span the full section', rowWidth > 0 && rowWidth >= sectionWidth * 0.95, `${rowWidth}/${sectionWidth}`);
 
 // 8. Episode page + player overlay
 response = await page.goto(`${base}/series/love-death-robots/season-1/episode-1/`, { waitUntil: 'load' });
@@ -129,8 +132,36 @@ const pill = await page.locator('.watch-center-tools .watch-episodes-button .wat
 check('player: episodes pill names season and count', /S\d: \d+/.test(pill || ''), pill || '');
 const toolbarColumns = await page.locator('.watch-toolbar').evaluate(el => getComputedStyle(el).gridTemplateColumns).catch(() => '');
 check('player: three-part control bar', toolbarColumns.split(' ').length === 3, toolbarColumns);
+await page.locator('[data-watch="settings"]').click().catch(() => {});
+await page.waitForTimeout(400);
+const settingsOpen = await page.locator('[data-watch="settings-dialog"]').evaluate(el => el.open).catch(() => false);
+await page.locator('[data-quality="720"]').click().catch(() => {});
+const quality = await page.evaluate(() => ({ checked: document.querySelector('[data-quality="720"]')?.getAttribute('aria-checked'), saved: localStorage.getItem('prisma-quality') }));
+check('player: settings sheet controls quality', settingsOpen && quality.checked === 'true' && quality.saved === '720', JSON.stringify({ settingsOpen, ...quality }));
+await page.locator('[data-watch="close-settings"]').click().catch(() => {});
+await page.waitForTimeout(300);
+await page.locator('[data-watch="episodes"]').click().catch(() => {});
+await page.waitForTimeout(500);
+const sheetRows = await page.locator('[data-watch="episode-dialog"] .ds-episode-row').count();
+check('player: episode sheet lists wide rows', sheetRows > 0, `${sheetRows} rows`);
+await page.locator('[data-watch="close-episodes"]').click().catch(() => {});
+await page.waitForTimeout(300);
 await page.keyboard.press('Escape').catch(() => {});
 await page.waitForTimeout(700);
+
+// 8b. Documents stay inside the catalogue, theme paints the page
+await page.goto(`${base}/`, { waitUntil: 'load' });
+await page.waitForTimeout(1800);
+await page.locator('.os-nav nav button', { hasText: 'დოკუმენტები' }).click().catch(() => {});
+await page.waitForTimeout(1800);
+const documentCards = await page.locator('.documents-view .doc-card').count();
+check('nav: documents open inside the catalogue', page.url().includes('section=Documents') && documentCards > 0, `${documentCards} cards`);
+await page.locator('.nav-tools button[aria-label="ფონის შეცვლა"]').click().catch(() => {});
+await page.waitForTimeout(600);
+const lightTheme = await page.evaluate(() => ({ body: document.body.classList.contains('cinema-soft'), bg: getComputedStyle(document.body).backgroundColor }));
+check('theme: light mode paints a light page', lightTheme.body && lightTheme.bg === 'rgb(242, 239, 241)', JSON.stringify(lightTheme));
+await page.locator('.nav-tools button[aria-label="ფონის შეცვლა"]').click().catch(() => {});
+await page.waitForTimeout(400);
 
 // 9. Short video page
 const videoPage = await page.goto(`${base}/video/akhali-chipi-romelmats-qvelaferi-sheidzleba-shetsvalos/`, { waitUntil: 'load' });

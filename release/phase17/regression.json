@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-13T11:26:48.071Z",
+  "at": "2026-12-13T12:08:57.553Z",
   "base": "http://127.0.0.1:4190",
-  "passed": 44,
+  "passed": 49,
   "failed": 0,
   "results": [
     {
@@ -115,6 +115,11 @@
       "detail": ""
     },
     {
+      "name": "series: rows span the full section",
+      "ok": true,
+      "detail": "1332/1332"
+    },
+    {
       "name": "episode: HTTP 200",
       "ok": true,
       "detail": ""
@@ -138,6 +143,26 @@
       "name": "player: three-part control bar",
       "ok": true,
       "detail": "191.547px 149.875px 191.547px"
+    },
+    {
+      "name": "player: settings sheet controls quality",
+      "ok": true,
+      "detail": "{\"settingsOpen\":true,\"checked\":\"true\",\"saved\":\"720\"}"
+    },
+    {
+      "name": "player: episode sheet lists wide rows",
+      "ok": true,
+      "detail": "18 rows"
+    },
+    {
+      "name": "nav: documents open inside the catalogue",
+      "ok": true,
+      "detail": "2 cards"
+    },
+    {
+      "name": "theme: light mode paints a light page",
+      "ok": true,
+      "detail": "{\"body\":true,\"bg\":\"rgb(242, 239, 241)\"}"
     },
     {
       "name": "video: HTTP 200",

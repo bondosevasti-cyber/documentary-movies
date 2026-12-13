@@ -33,7 +33,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
           <button type="button" onClick={() => onSelect('Discover')} aria-current={active === 'Discover' ? 'page' : undefined}>
             <span>აღმოაჩინე</span><ChevronDown size={13} />
           </button>
-          <button type="button" onClick={() => { window.location.href = '/documents.html'; }}>
+          <button type="button" onClick={() => onSelect('Documents')} aria-current={active === 'Documents' ? 'page' : undefined}>
             <FileText size={14} /><span>დოკუმენტები</span>
           </button>
         </nav>

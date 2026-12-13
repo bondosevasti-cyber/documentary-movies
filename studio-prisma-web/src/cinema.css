@@ -13,8 +13,9 @@
   isolation: isolate;
   font-family: var(--cinema-font);
 }
-.cinema-soft { --bg: #1e1c25; --elev: #24212a; }
-.cinema-soft .os-ambient img { filter: blur(76px) brightness(.82) saturate(.85); }
+.cinema-soft { --bg: #f2eff1; --elev: #ffffff; --text: #17141a; --muted: #5d5a63; --faint: #8a8593; --line: rgba(0, 0, 0, .12); background: var(--bg); color: var(--text); }
+.cinema-soft .os-ambient { background: #f2eff1; }
+.cinema-soft .os-ambient img { filter: blur(80px) brightness(1.7) saturate(.45); opacity: .45; }
 .cinema-app button, .cinema-app a { cursor: pointer; }
 .cinema-app :focus-visible { outline: 2px solid #d7d7de; outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
@@ -437,3 +438,69 @@
 .footer-disclaimer p { margin: 0; }
 .footer-note { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
 @media (max-width: 880px) { .cinema-footer { padding-bottom: 96px; } }
+
+/* Phase 18 — light ("soft") theme for the catalogue. */
+body.cinema-soft { background: #f2eff1; color: #17141a; color-scheme: light; }
+.cinema-soft .os-nav { background: #ffffffd1; border-color: rgba(0, 0, 0, .1); box-shadow: 0 12px 34px rgba(23, 20, 26, .08); color: #17141a; }
+.cinema-soft .os-nav.is-scrolled { background: #ffffffee; }
+.cinema-soft .os-nav :is(a, button, summary) { color: #2f2b36; }
+.cinema-soft .os-nav :is(a, button):hover, .cinema-soft .os-nav [aria-current="page"] { background: rgba(0, 0, 0, .07); color: #000; }
+.cinema-soft .nav-tools > button, .cinema-soft .nav-profile summary { background: #fff; border-color: rgba(0, 0, 0, .12); color: #2f2b36; }
+.cinema-soft .os-mobile-nav { background: #ffffffee; border-color: rgba(0, 0, 0, .1); box-shadow: 0 10px 30px rgba(23, 20, 26, .12); }
+.cinema-soft .os-mobile-nav :is(a, button) { color: #2f2b36; }
+.cinema-soft .nav-popover { background: #fff; border-color: rgba(0, 0, 0, .12); color: #17141a; box-shadow: 0 18px 50px rgba(23, 20, 26, .14); }
+.cinema-soft .nav-popover :is(a, button) { color: #2f2b36; }
+.cinema-soft .nav-popover :is(a, button):hover { background: rgba(0, 0, 0, .06); }
+.cinema-soft .rail-heading h2, .cinema-soft .catalog-heading h2, .cinema-soft .content-rail h2, .cinema-soft .genre-block h2 { color: #17141a; }
+.cinema-soft .eyebrow, .cinema-soft .see-all, .cinema-soft .rail-head a, .cinema-soft .card-meta, .cinema-soft .rank-meta, .cinema-soft .catalog-count { color: #6b6774; }
+.cinema-soft .media-card-art, .cinema-soft .rank-art, .cinema-soft .genre-tile { background: #ffffff; border-color: rgba(0, 0, 0, .1); }
+.cinema-soft .card-title, .cinema-soft .rank-title, .cinema-soft .genre-tile strong { color: #17141a; }
+.cinema-soft .card-score { background: #ffffffe6; color: #17141a; }
+.cinema-soft .media-card-hover { background: #ffffffe0; color: #17141a; }
+.cinema-soft .media-card-hover span { color: #5d5a63; }
+.cinema-soft .rail-edge { background: #ffffffe6; color: #17141a; border-color: rgba(0, 0, 0, .12); }
+.cinema-soft .sf-studio { background: #ffffffc4; border-color: rgba(0, 0, 0, .1); color: #17141a; }
+.cinema-soft .cinema-categories button { background: #ffffffb0; border-color: rgba(0, 0, 0, .12); color: #4b4653; }
+.cinema-soft .cinema-categories button[aria-pressed="true"] { background: #17141a; color: #fff; border-color: #17141a; }
+.cinema-soft .footer-panel { background: #ffffffc9; border-color: rgba(0, 0, 0, .1); color: #3a3641; }
+.cinema-soft .footer-brand-block p, .cinema-soft .footer-note { color: #6b6774; }
+.cinema-soft .footer-panel nav a { color: #4b4653; }
+.cinema-soft .footer-disclaimer { background: rgba(0, 0, 0, .04); border-color: rgba(0, 0, 0, .08); }
+.cinema-soft .search-panel, .cinema-soft .search-overlay { color: #17141a; }
+.cinema-soft .search-field { background: #ffffffc9; border-color: rgba(0, 0, 0, .12); }
+.cinema-soft .search-field input { color: #17141a; }
+.cinema-soft .search-hit { color: #17141a; }
+.cinema-soft .search-hit:hover, .cinema-soft .search-hit[aria-selected="true"] { background: rgba(0, 0, 0, .05); }
+.cinema-soft .cinema-empty, .cinema-soft .cinema-status { color: #5d5a63; }
+
+/* Phase 18 — PDF library inside the catalogue shell. */
+.documents-view { display: grid; gap: 18px; }
+.documents-view .docs-search { flex: 0 1 auto; }
+.documents-view .docs-search input { width: min(420px, 100%); padding: 12px 16px; border-radius: 12px; border: 1px solid #ffffff1f; background: #ffffff0a; color: inherit; font: inherit; font-size: 14px; }
+.documents-view .docs-search input:focus-visible { outline: 2px solid #ffffff88; outline-offset: 1px; }
+.documents-view .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.documents-view .doc-card { display: flex; flex-direction: column; gap: 11px; padding: 20px; border-radius: 16px; border: 1px solid #ffffff14; background: #ffffff08; transition: border-color .2s ease, transform .2s ease; }
+.documents-view .doc-card:hover { border-color: #ffffff38; transform: translateY(-2px); }
+.documents-view .doc-top { display: flex; align-items: center; gap: 9px; }
+.documents-view .doc-badge { padding: 3px 8px; border-radius: 6px; background: #ffffff16; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.documents-view .doc-category { font-size: 11px; color: #a7a3ad; }
+.documents-view .doc-title { margin: 0; font-size: 17px; line-height: 1.4; }
+.documents-view .doc-desc { margin: 0; font-size: 13px; line-height: 1.6; color: #b4b0ba; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.documents-view .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: #8f95a1; }
+.documents-view .doc-read { margin-top: auto; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: #fafafa; color: #0a0a0b; font-size: 12px; font-weight: 700; text-decoration: none; }
+.documents-view .doc-read:hover { background: #fff; }
+.cinema-soft .documents-view .doc-card { background: #ffffffc4; border-color: rgba(0, 0, 0, .1); }
+.cinema-soft .documents-view .doc-card:hover { border-color: rgba(0, 0, 0, .22); }
+.cinema-soft .documents-view .doc-category, .cinema-soft .documents-view .doc-meta { color: #6b6774; }
+.cinema-soft .documents-view .doc-desc { color: #4b4653; }
+.cinema-soft .documents-view .doc-badge { background: rgba(0, 0, 0, .07); }
+.cinema-soft .documents-view .doc-read { background: #17141a; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .documents-view .doc-card { transition: none; } }
+
+/* The visual-refresh block above re-declares --bg, so the light palette needs
+   the combined selector to win. */
+.cinema-app.cinema-soft { --bg: #f2eff1; --elev: #fff; --text: #17141a; --muted: #5d5a63; --faint: #8a8593; --line: rgba(0, 0, 0, .12); background: #f2eff1; color: #17141a; }
+.cinema-soft .os-ambient img.is-active { opacity: .28; }
+.cinema-soft .os-ambient::after { background: linear-gradient(105deg, #f2eff1a8, #f2eff1e6); }
+.cinema-soft .os-hero-shade { background: linear-gradient(180deg, #000a, transparent 22%, transparent 58%, #f2eff1 96%), linear-gradient(90deg, #000d, #0007 44%, transparent 80%); }
+.cinema-soft .card-save { background: #ffffffe6; border-color: rgba(0, 0, 0, .12); color: #17141a; }

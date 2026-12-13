@@ -185,3 +185,103 @@ body.cinema-detail { isolation: isolate; background: #0b0a11; color: #fff; font-
 .movie-footer-note{flex-basis:100%;margin:0;font-size:12px;letter-spacing:.04em;color:var(--cinema-muted)}
 .dub-badges{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:12px 0 8px;padding:0}
 .dub-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid rgba(248,207,100,.32);background:rgba(248,207,100,.07);color:#f3e4bd;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+
+/* Phase 18 — light theme ("soft"), the same day look the reference has. */
+body.cinema-soft {
+  color-scheme: light;
+  --detail-bg: #f2eff1;
+  --detail-line: rgba(0, 0, 0, .12);
+  --detail-muted: #5d5a63;
+  --cinema-muted: #5d5a63;
+  --glass-border: rgba(0, 0, 0, .12);
+  --glass-fill: rgba(255, 255, 255, .72);
+  background: #f2eff1; color: #17141a;
+}
+body.cinema-soft .detail-backdrop { background-blend-mode: normal; opacity: .9; }
+body.cinema-soft .detail-backdrop::after {
+  background: linear-gradient(180deg, #f2eff199, #f2eff100 24%, #f2eff1d9 82%),
+    linear-gradient(90deg, #f2eff1d9, #f2eff173 40%, transparent 78%);
+}
+body.cinema-soft .movie-ambient { opacity: .35; filter: blur(88px) brightness(1.35) saturate(.75); }
+body.cinema-soft .os-nav { background: #ffffffd1; border-color: rgba(0, 0, 0, .1); box-shadow: 0 12px 34px rgba(23, 20, 26, .08); color: #17141a; }
+body.cinema-soft .os-nav.is-scrolled { background: #ffffffee; }
+body.cinema-soft .os-nav :is(a, button, summary) { color: #2f2b36; }
+body.cinema-soft .os-nav :is(a, button):hover, body.cinema-soft .os-nav [aria-current="page"] { background: rgba(0, 0, 0, .07); color: #000; }
+body.cinema-soft .nav-tools > button, body.cinema-soft .nav-profile summary { background: #fff; border-color: rgba(0, 0, 0, .12); color: #2f2b36; }
+body.cinema-soft .os-mobile-nav { background: #ffffffee; border-color: rgba(0, 0, 0, .1); box-shadow: 0 10px 30px rgba(23, 20, 26, .12); }
+body.cinema-soft .os-mobile-nav :is(a, button) { color: #2f2b36; }
+body.cinema-soft .detail-title, body.cinema-soft .movie-heading h2 { color: #17141a; }
+body.cinema-soft .movie-tagline, body.cinema-soft .detail-description { color: #3a3641; }
+body.cinema-soft .movie-kicker, body.cinema-soft .movie-eyebrow, body.cinema-soft .movie-heading-badge { color: #6b6774; }
+body.cinema-soft .movie-eyebrow::before { background: #17141a; box-shadow: none; }
+body.cinema-soft .movie-rating small { color: #6b6774; }
+body.cinema-soft .detail-genres span { background: #ffffffb3; border-color: rgba(0, 0, 0, .12); color: #2b2730; }
+body.cinema-soft .movie-preview { background: #ffffffa6; border-color: rgba(0, 0, 0, .1); box-shadow: 0 22px 60px rgba(23, 20, 26, .1); }
+body.cinema-soft .movie-trailer-label { background: #ffffffd9; color: #17141a; }
+body.cinema-soft .movie-preview-caption { color: #5d5a63; }
+body.cinema-soft .movie-facts, body.cinema-soft .movie-cast { background: #ffffffc4; border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-cast .movie-heading, body.cinema-soft .movie-cast-body > div + div { border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-facts dl > div, body.cinema-soft .movie-studio { border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-facts dd, body.cinema-soft .movie-person strong { color: #17141a; }
+body.cinema-soft .movie-facts dt, body.cinema-soft .movie-studio small, body.cinema-soft .movie-credits-label, body.cinema-soft .movie-person p, body.cinema-soft .movie-crew small, body.cinema-soft .movie-starring > div, body.cinema-soft .movie-related-card small { color: #5d5a63; }
+body.cinema-soft .movie-starring { border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-rail-arrow { background: #ffffffe6; color: #17141a; border-color: rgba(0, 0, 0, .12); }
+body.cinema-soft .movie-related-art { border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-footer { color: #5d5a63; border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .movie-footer a:hover { color: #17141a; }
+body.cinema-soft .movie-expand { color: #5d5a63; }
+body.cinema-soft .movie-expand:hover { color: #17141a; }
+body.cinema-soft .movie-director { color: #3a3641; }
+body.cinema-soft .person-avatar { background: #e6e1e8; color: #17141a; }
+/* Episode rows and season chips follow the page theme. */
+body.cinema-soft .ds-episode-row { background: #ffffffb8; border-color: rgba(0, 0, 0, .1); color: #17141a; }
+body.cinema-soft .ds-episode-row:hover { background: #fff; border-color: rgba(0, 0, 0, .22); }
+body.cinema-soft .ds-episode-row.is-current { border-color: #c07a3e; box-shadow: 0 0 0 1px #c07a3e45; }
+body.cinema-soft .ds-episode-row-body strong { color: #17141a; }
+body.cinema-soft .ds-episode-row-kicker { color: #7b7484; }
+body.cinema-soft .ds-episode-row-facts { color: #5d5a63; }
+body.cinema-soft .ds-episode-row-desc { color: #4b4653; }
+body.cinema-soft .ds-episode-row-cta { background: #17141a; color: #fff; }
+body.cinema-soft .ds-episode-row.is-pending .ds-episode-row-cta { background: rgba(0, 0, 0, .07); color: #5d5a63; }
+body.cinema-soft .ds-season-selector button { background: #ffffffb0; border-color: rgba(0, 0, 0, .12); color: #4b4653; }
+body.cinema-soft .ds-season-selector button small { color: #6b6774; }
+body.cinema-soft .ds-season-selector button[aria-pressed="true"] { background: #17141a; border-color: #17141a; color: #fff; box-shadow: none; }
+body.cinema-soft .ds-season-selector button[aria-pressed="true"] small { color: #e6c19c; }
+body.cinema-soft .ds-season-selector a { background: #ffffffb0; border-color: rgba(0, 0, 0, .12); color: #4b4653; }
+body.cinema-soft .ds-season-selector a[aria-current="page"] { border-color: #17141a; background: #17141a; color: #fff; }
+body.cinema-soft .title-facts, body.cinema-soft .hub-section { background: #ffffffc4; border-color: rgba(0, 0, 0, .1); }
+body.cinema-soft .title-facts > div { border-color: rgba(0, 0, 0, .08); }
+body.cinema-soft .title-facts small, body.cinema-soft .hub-heading > span { color: #6b6774; }
+body.cinema-soft .title-facts strong, body.cinema-soft .hub-heading h2 { color: #17141a; }
+/* Light theme: controls need a visible border on a pale page. */
+body.cinema-soft .os-icon { background: #ffffffdb; border-color: rgba(0, 0, 0, .14); color: #17141a; }
+body.cinema-soft .os-icon:hover { background: #fff; }
+body.cinema-soft .os-icon[aria-pressed="true"] { background: #17141a; border-color: #17141a; color: #fff; }
+body.cinema-soft .os-play { background: #17141a; border-color: #17141a; color: #fff; }
+body.cinema-soft .os-play:hover { background: #2b2733; }
+body.cinema-soft .ds-episode-row.is-pending .ds-episode-row-cta { background: rgba(0, 0, 0, .1); color: #3f3b47; }
+/* Light theme for the generated episode and short-video pages. */
+body.cinema-soft.episode-page .movie-hero, body.cinema-soft.short-video-page .movie-hero { background: linear-gradient(140deg, #ffffffd9, #f4f1f4f2); border-color: rgba(0, 0, 0, .08); }
+body.cinema-soft .seo-episode-link { background: #ffffffb8; border-color: rgba(0, 0, 0, .1); color: #17141a; }
+body.cinema-soft .seo-episode-link:hover { background: #fff; border-color: rgba(0, 0, 0, .22); }
+body.cinema-soft .seo-episode-art { background: #e9e5ea; }
+body.cinema-soft .seo-episode-body strong { color: #17141a; }
+body.cinema-soft .seo-episode-kicker { color: #7b7484; }
+body.cinema-soft .seo-episode-facts { color: #5d5a63; }
+body.cinema-soft .seo-episode-desc { color: #4b4653; }
+body.cinema-soft .seo-episode-cta { background: #17141a; color: #fff; }
+body.cinema-soft .seo-season-chips a { background: #ffffffb0; border-color: rgba(0, 0, 0, .12); color: #4b4653; }
+body.cinema-soft .seo-season-chips a[aria-current="page"], body.cinema-soft .seo-season-chips a[aria-current] { background: #17141a; border-color: #17141a; color: #fff; }
+/* Light theme for the episode wheel used by generated season pages. */
+body.cinema-soft .ds-wheel { background: #ffffffcc; border-color: rgba(0, 0, 0, .1); box-shadow: 0 18px 50px rgba(23, 20, 26, .08); }
+body.cinema-soft .ds-wheel-photo { background: #e9e5ea; box-shadow: 0 14px 40px rgba(23, 20, 26, .12); }
+body.cinema-soft .ds-wheel-badge { background: #ffffffe6; border-color: rgba(0, 0, 0, .12); color: #17141a; }
+body.cinema-soft .ds-wheel-option { color: #5d5a63; }
+body.cinema-soft .ds-wheel-option small { color: #8a6a4e; }
+body.cinema-soft .ds-wheel-option.is-selected { color: #17141a; }
+body.cinema-soft .ds-wheel-details > strong { color: #17141a; }
+body.cinema-soft .ds-wheel-details > p, body.cinema-soft .ds-wheel-status, body.cinema-soft .ds-wheel-help { color: #5d5a63; }
+body.cinema-soft .ds-wheel-actions button { background: #17141a; border-color: #17141a; color: #fff; }
+body.cinema-soft .ds-wheel-marker { background: #b06a34; box-shadow: none; }
+body.cinema-soft .os-info { background: #ffffffe0; border-color: rgba(0, 0, 0, .14); color: #17141a; }
+body.cinema-soft .os-info:hover { background: #fff; }

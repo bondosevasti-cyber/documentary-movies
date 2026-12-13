@@ -305,3 +305,18 @@ body.detail-body.is-watching {
   .watch-center-tools .watch-episodes-button { padding: 0 10px; }
   .watch-eyebrow { margin-bottom: 5px; letter-spacing: .16em; }
 }
+
+/* Phase 18 — settings sheet with the quality control. */
+.watch-settings-dialog { width: min(470px, calc(100vw - 24px)); }
+.watch-settings-block { padding: 15px 0; border-top: 1px solid #ffffff14; }
+.watch-settings-block:first-of-type { padding-top: 2px; border-top: 0; }
+.watch-settings-label { margin: 0 0 11px !important; font-size: 11px !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffff8a !important; }
+.watch-quality { display: flex; flex-wrap: wrap; gap: 8px; }
+.watch-quality-option { padding: 9px 15px; border: 1px solid #ffffff26; border-radius: 999px; background: #ffffff0d; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.watch-quality-option:hover { background: #ffffff1f; border-color: #ffffff45; }
+.watch-quality-option[aria-checked="true"] { background: #f6f4f2; border-color: #f6f4f2; color: #16141a; }
+.watch-settings-note { margin: 11px 0 0 !important; font-size: 12px !important; line-height: 1.6; color: #ffffff8c !important; }
+.watch-settings-block .watch-text-button { margin-top: 1px; }
+.watch-dialog[open] { animation: watch-dialog-in .22s ease both; }
+@keyframes watch-dialog-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .watch-dialog[open] { animation: none; } }

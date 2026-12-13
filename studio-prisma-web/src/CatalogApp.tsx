@@ -5,6 +5,7 @@ import '../../cinema-shell.css';
 import './cinema.css';
 import { AppHeader } from './components/AppHeader';
 import { CatalogSkeleton } from './components/CatalogSkeleton';
+import { DocumentsView } from './components/DocumentsView';
 import { GenreRail } from './components/GenreRail';
 import { HeroCarousel } from './components/HeroCarousel';
 import { MediaCard } from './components/MediaCard';
@@ -20,7 +21,7 @@ const RECENT_LIMIT = 12;
 
 function initialTab(): ActiveNavTab {
   const value = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('section') || 'Home';
-  return isSection(value) || value === 'Watchlist' || value === 'History' || value === 'TV Series' || value === 'Discover' ? value : 'Home';
+  return isSection(value) || value === 'Watchlist' || value === 'History' || value === 'TV Series' || value === 'Discover' || value === 'Documents' ? value : 'Home';
 }
 
 function readSaved(key: string): CatalogItem[] {
@@ -50,11 +51,15 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
   const [history, setHistory] = useState(() => readSaved('prisma-history'));
   const [genre, setGenre] = useState<string | null>(null);
   const home = activeTab === 'Home';
+  const documents = activeTab === 'Documents';
   const section = isSection(activeTab) ? activeTab
     : home || activeTab === 'TV Series' || activeTab === 'Discover' ? 'Movies' : null;
 
   useEffect(() => {
     try { localStorage.setItem('prisma-theme', darkMode ? 'dark' : 'soft'); } catch { /* storage unavailable */ }
+    // The shell paints the page background, so the theme class belongs on <body>.
+    document.body.classList.toggle('cinema-soft', !darkMode);
+    return () => document.body.classList.remove('cinema-soft');
   }, [darkMode]);
 
   const selectTab = (tab: ActiveNavTab) => {
@@ -173,7 +178,7 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
   const filtered = source.filter(item => (!category || item.categories.includes(category))
     && (!['Movies', 'TV Series'].includes(activeTab) || !item.comingSoon));
   const title = isSection(activeTab) ? sectionLabels[activeTab]
-    : { Watchlist: 'შენახული', History: 'ისტორია', 'TV Series': 'სერიალები', Discover: 'აღმოაჩინე', Home: 'კატალოგი', Categories: 'კატეგორიები' }[activeTab];
+    : { Watchlist: 'შენახული', History: 'ისტორია', 'TV Series': 'სერიალები', Discover: 'აღმოაჩინე', Home: 'კატალოგი', Categories: 'კატეგორიები', Documents: 'დოკუმენტები' }[activeTab];
   const savedIds = useMemo(() => new Set(saved.map(item => item.id)), [saved]);
   const fresh = source.filter(item => !item.comingSoon);
   const freshMovies = fresh.filter(item => !item.isSeries);
@@ -199,7 +204,7 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
       {/* One H1 per page: the hero owns it when a hero is rendered. */}
       {!(browsing && featured.length > 0) && <h1 className="sr-only">{BRAND.homeHeading}</h1>}
       <main>
-        {loading ? <CatalogSkeleton /> : error ? (
+        {documents ? <div className="cinema-content without-hero"><DocumentsView /></div> : loading ? <CatalogSkeleton /> : error ? (
           <div className="cinema-status" role="alert">{error}<button type="button" onClick={() => setRetry(value => value + 1)}>ხელახლა ცდა</button></div>
         ) : (
           <>
