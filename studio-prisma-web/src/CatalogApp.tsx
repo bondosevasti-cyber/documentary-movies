@@ -222,15 +222,15 @@ export default function CatalogApp({initialCatalog}: {initialCatalog?: InitialCa
             )}
             <div className={`cinema-content ${browsing && featured.length ? 'with-hero' : 'without-hero'}`}>
               {browsing && recent.length > 0 && <MediaRail eyebrow="განაგრძე" title="ბოლოს გახსნილი" onSeeAll={() => selectTab('History')}>{recent.map(card)}</MediaRail>}
+              {browsing && (home || activeTab === 'Movies') && <TopRankRail title="TOP 10 ფილმები" items={topMovies} onOpen={visit} onSeeAll={() => selectTab('Movies')} />}
+              {browsing && (home || activeTab === 'TV Series') && <TopRankRail title="TOP 10 სერიალები" items={topSeries} onOpen={visit} onSeeAll={() => selectTab('TV Series')} />}
+              {home && !category && <StudioRail items={source} renderCard={card} />}
               {browsing && freshMovies.length > 0 && (
                 <MediaRail eyebrow="კატალოგში დამატებული" title={home ? 'ახლად დამატებული ფილმები' : 'ახალი დამატებული'}>{freshMovies.slice(0, RECENT_LIMIT).map(card)}</MediaRail>
               )}
               {browsing && freshSeries.length > 0 && <MediaRail eyebrow="კატალოგში დამატებული" title="ახალი სერიალები">{freshSeries.slice(0, RECENT_LIMIT).map(card)}</MediaRail>}
               {home && !category && freshMovies.length > RECENT_LIMIT && <MediaRail title="ფილმები" onSeeAll={() => selectTab('Movies')}>{freshMovies.slice(RECENT_LIMIT, RECENT_LIMIT * 2).map(card)}</MediaRail>}
               {home && !category && freshSeries.length > RECENT_LIMIT && <MediaRail title="სერიალები" onSeeAll={() => selectTab('TV Series')}>{freshSeries.slice(RECENT_LIMIT, RECENT_LIMIT * 2).map(card)}</MediaRail>}
-              {browsing && (home || activeTab === 'Movies') && <TopRankRail title="TOP 10 ფილმები" items={topMovies} onOpen={visit} onSeeAll={() => selectTab('Movies')} />}
-              {browsing && (home || activeTab === 'TV Series') && <TopRankRail title="TOP 10 სერიალები" items={topSeries} onOpen={visit} onSeeAll={() => selectTab('TV Series')} />}
-              {home && !category && <StudioRail items={source} renderCard={card} />}
               {home && !category && <TopRankRail eyebrow="მაყურებლის რჩეული" title="მაღალრეიტინგული" items={topRated} onOpen={visit} onSeeAll={() => selectTab('Discover')} />}
               {browsing && comingSoon.length > 0 && <MediaRail eyebrow="ანონსი" title="მალე დაემატება">{comingSoon.map(card)}</MediaRail>}
               {browsing && activeGenre && (

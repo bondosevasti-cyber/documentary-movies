@@ -23,7 +23,7 @@
   if(!(current?.video_url||data.source))return;
   if(push)history.pushState({watch:true},'',(current?.path||data.path)+'?play=1');
   detail.hidden=true;root.hidden=false;document.body.classList.add('is-watching');
-  player.show({title:data.title,heading:title(),position:current?'სეზონი '+current.season+' · ეპიზოდი '+current.episode:'',facts:current?.duration||data.duration||'',art:'',backdrop:current?.thumbnail_url||data.artwork,description:current?.description||data.description,source:current?.video_url||data.source,items:episodes,current,shareUrl:canonical()});
+  player.show({title:data.title,heading:title(),position:current?'სეზონი '+current.season+' · ეპიზოდი '+current.episode:'',facts:current?.duration||data.duration||'',art:data.titleArt||'',backdrop:current?.thumbnail_url||data.artwork,description:current?.description||data.description,source:current?.video_url||data.source,items:episodes,current,shareUrl:canonical()});
  }
  function close(){player.clear();root.hidden=true;detail.hidden=false;document.body.classList.remove('is-watching');history.replaceState({},'',current?.path||data.path);document.getElementById('episode-play').focus({preventScroll:true});}
  const player=createWatchPlayer(root,{onBack:close,onEpisodeSelect(ep){if(DocStreamEpisodes.key(ep)===DocStreamEpisodes.key(current))return;current=ep;sync();show(true);}});

@@ -262,9 +262,24 @@
     const studioContent = `${studioLogo ? `<img src="${escapeHtml(studioLogo)}" alt="${escapeHtml(studio)} — სტუდიის ლოგო" loading="lazy">` : ''}<span>${escapeHtml(studio)}</span>`;
     const person = ([name, role]) => `<article class="movie-person">${createAvatar(name)}<div><strong>${escapeHtml(name)}</strong>${role ? `<p>${escapeHtml(role)}</p>` : ''}</div></article>`;
     const seasons = [...new Set(episodes.map(episode => episode.season))];
-    const seasonPicker = '<div class="movie-season-picker"></div>';
     byId('movie-sections').innerHTML = `
-      ${episodes.length ? `<section class="movie-section"><div class="movie-heading"><div><p class="movie-eyebrow">სეზონები და ეპიზოდები</p><h2>ეპიზოდები</h2></div>${seasonPicker}</div><div class="movie-episode-track"></div></section>` : ''}
+      ${episodes.length ? `<section class="movie-section series-episodes">
+        <div class="movie-heading">
+          <div><p class="movie-eyebrow" data-season-summary aria-live="polite"></p><h2>ეპიზოდები</h2></div>
+          <div class="series-episode-tools">
+            <div class="series-episode-views" role="group" aria-label="ეპიზოდების ხედი">
+              <button type="button" data-episode-view="list" aria-pressed="true" aria-label="სია" title="სია"><i data-lucide="list" aria-hidden="true"></i></button>
+              <button type="button" data-episode-view="grid" aria-pressed="false" aria-label="ბადე" title="ბადე"><i data-lucide="layout-grid" aria-hidden="true"></i></button>
+              <button type="button" data-episode-view="wheel" aria-pressed="false" aria-label="კარუსელი" title="კარუსელი"><i data-lucide="gallery-horizontal" aria-hidden="true"></i></button>
+            </div>
+            <div class="series-season-menu">
+              <button type="button" class="series-season" aria-haspopup="listbox" aria-expanded="false" aria-label="სეზონის არჩევა"><span data-season-name>სეზონი</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+              <div class="series-season-panel" role="listbox" aria-label="სეზონები" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="movie-episode-track" data-view="list"></div>
+      </section>` : ''}
       <section class="movie-facts" aria-label="ფილმის მონაცემები"><dl>${facts.map(([label, content]) => `<div><dt>${label}</dt><dd>${escapeHtml(content)}</dd></div>`).join('')}</dl>
         ${studio || studioLogo ? `<div class="movie-studio"><small>სტუდია</small>${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${studioContent}</a>` : studioContent}</div>` : ''}
       </section>
@@ -277,14 +292,67 @@
       <div id="movie-related"></div>`;
     if (episodes.length) {
       const episodeTrack = document.querySelector('.movie-episode-track');
-      episodeTrack.className = 'movie-episode-track';
-      const picker = document.querySelector('.movie-season-picker');
-      // Wide artwork rows, the arrangement the reference series page uses.
-      const drawEpisodes = season => {
-        DocStreamEpisodes.list(episodeTrack,episodes.filter(ep=>ep.season===season),{fallback:backdrop,onSelect:item=>paintWatch(true,item)});
+      const picker = document.querySelector('.series-season');
+      const seasonPanel = document.querySelector('.series-season-panel');
+      const seasonName = document.querySelector('[data-season-name]');
+      const summary = document.querySelector('[data-season-summary]');
+      const viewButtons = document.querySelectorAll('[data-episode-view]');
+      const bySeason = new Map(seasons.map(season => [season, episodes.filter(episode => episode.season === season)]));
+      let selectedSeason = seasons[0];
+      const seasonLabel = number => bySeason.get(number)?.[0]?.seasonTitle || `სეზონი ${number}`;
+      const setPanelOpen = open => {
+        seasonPanel.hidden = !open;
+        picker.setAttribute('aria-expanded', String(open));
       };
-      DocStreamEpisodes.seasons(picker, episodes, seasons[0], drawEpisodes);
-      drawEpisodes(seasons[0]);
+      const drawEpisodes = () => {
+        const items = bySeason.get(selectedSeason) || [];
+        summary.textContent = `${seasonLabel(selectedSeason)} · ${items.length} ეპიზოდი`;
+        const render = episodeTrack.dataset.view === 'wheel' ? DocStreamEpisodes.wheel : DocStreamEpisodes.list;
+        render(episodeTrack, items, {fallback: backdrop, onSelect: item => paintWatch(true, item)});
+      };
+      const selectSeason = number => {
+        selectedSeason = number;
+        seasonName.textContent = seasonLabel(number);
+        picker.setAttribute('aria-label', `სეზონის არჩევა — ${seasonLabel(number)}`);
+        seasonPanel.querySelectorAll('.series-season-option').forEach(option => {
+          option.setAttribute('aria-selected', String(Number(option.dataset.season) === number));
+        });
+        setPanelOpen(false);
+        drawEpisodes();
+      };
+      seasonPanel.insertAdjacentHTML('afterbegin', `<span class="series-season-panel-title">${seasons.length} სეზონი</span>`);
+      for (const [number, items] of bySeason) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'series-season-option';
+        option.dataset.season = String(number);
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        const art = items[0].thumbnail_url || items[0].fallback || backdrop;
+        option.innerHTML = `<span class="series-season-option-art">${art ? `<img src="${escapeHtml(art)}" alt="" loading="lazy" decoding="async">` : ''}</span>`
+          + `<span class="series-season-option-body"><strong>${escapeHtml(seasonLabel(number))}</strong><small>${items.length} ეპიზოდი</small></span>`
+          + '<i data-lucide="check" class="series-season-check" aria-hidden="true"></i>';
+        option.addEventListener('click', () => selectSeason(number));
+        seasonPanel.append(option);
+      }
+      picker.addEventListener('click', () => setPanelOpen(seasonPanel.hidden));
+      document.addEventListener('click', event => {
+        if (!event.target.closest?.('.series-season-menu')) setPanelOpen(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || seasonPanel.hidden) return;
+        setPanelOpen(false);
+        picker.focus();
+      });
+      selectSeason(seasons[0]);
+      window.lucide?.createIcons();
+      viewButtons.forEach(button => button.addEventListener('click', () => {
+        const previous = episodeTrack.dataset.view;
+        const next = button.dataset.episodeView;
+        episodeTrack.dataset.view = next;
+        viewButtons.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+        if (previous === 'wheel' || next === 'wheel') drawEpisodes();
+      }));
     }
 
     const id = `Movies:${row.id}`;
@@ -489,8 +557,8 @@
     document.title = current ? `${title} — ს${current.season} ე${current.episode}` : `${title} — ყურება`;
     window.scrollTo(0, 0);
     watchPlayer.show({
-      title, heading: current?.title || title, position, facts: position || facts,
-      art: !current ? value(currentRow, 'title_image_url') : '',
+      title, heading: current?.title || title, position, facts,
+      art: value(currentRow, 'title_image_url'),
       backdrop: value(currentRow, 'cover_url', 'photo_url', 'card_url') || posterSrc,
       description: current?.description || value(currentRow, 'description'),
       source: current ? current.video_url : playerEmbed,

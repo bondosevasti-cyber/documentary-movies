@@ -14,7 +14,7 @@ body.is-watching :is(.detail-header, .detail-backdrop, .detail-shell) { display:
 body.cinema-detail { isolation: isolate; background: #0b0a11; color: #fff; font-family: var(--cinema-font); }
 .cinema-detail [hidden] { display: none !important; }
 .cinema-detail :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.cinema-detail .detail-header { height: auto; margin: 0; }
+.cinema-detail .detail-header { height: auto; margin: 0 auto; }
 .cinema-detail .detail-backdrop {
   position: absolute; inset: 0 0 auto; height: min(820px, max(640px, 100svh));
   background-position: center 35%; mask-image: linear-gradient(black 57%, transparent);
@@ -260,6 +260,175 @@ body.cinema-soft .os-icon[aria-pressed="true"] { background: #17141a; border-col
 body.cinema-soft .os-play { background: #17141a; border-color: #17141a; color: #fff; }
 body.cinema-soft .os-play:hover { background: #2b2733; }
 body.cinema-soft .ds-episode-row.is-pending .ds-episode-row-cta { background: rgba(0, 0, 0, .1); color: #3f3b47; }
+
+.series-episodes {
+  --episode-control: #ffffff12;
+  --episode-border: #ffffff30;
+  --episode-line: #ffffff16;
+  --episode-active: #faf7fc;
+  --episode-active-text: #1c1520;
+  --episode-menu: #241e2b;
+  padding-top: clamp(24px, 5vw, 68px);
+}
+.series-episode-tools, .series-episode-views { display: flex; align-items: center; gap: 7px; }
+.series-episode-tools { flex-wrap: wrap; max-width: 100%; }
+.series-episode-views, .series-season {
+  border: 1px solid var(--episode-border);
+  border-radius: 999px;
+  background: var(--episode-control);
+  color: inherit;
+}
+/* Segmented control: round chips, soft hover fill and one white active chip. */
+.series-episode-views { padding: 3px; gap: 3px; }
+.series-episode-views button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+}
+.series-episode-views button:hover { background: #ffffff26; }
+.series-episode-views button:active { transform: scale(.93); }
+.series-episode-views button[aria-pressed="true"] {
+  background: var(--episode-active);
+  color: var(--episode-active-text);
+  box-shadow: 0 2px 10px #0005;
+}
+.series-episode-views button[aria-pressed="true"]:hover { background: var(--episode-active); }
+.series-episode-views svg { width: 17px; height: 17px; }
+/* Season button opens a panel of seasons, each with artwork and an episode count. */
+.series-season-menu { position: relative; display: flex; }
+.series-season {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 5px 13px 5px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.series-season:hover { background: #ffffff26; }
+.series-season svg { width: 15px; height: 15px; opacity: .75; transition: transform .18s ease; }
+.series-season[aria-expanded="true"] svg { transform: rotate(180deg); }
+.series-season-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  width: min(320px, calc(100vw - 40px));
+  padding: 8px;
+  border: 1px solid var(--episode-border);
+  border-radius: 16px;
+  background: #17131cf2;
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 22px 60px #000a;
+}
+.series-season-panel[hidden] { display: none; }
+.series-season-panel-title {
+  display: block;
+  padding: 6px 10px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8f94a1;
+}
+.series-season-option {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #cfd0d8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.series-season-option:hover, .series-season-option:focus-visible { background: #ffffff14; color: #fff; }
+.series-season-option-art {
+  display: block;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #26222e;
+}
+.series-season-option-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.series-season-option-body { display: grid; gap: 3px; min-width: 0; }
+.series-season-option-body strong { overflow: hidden; font-size: 14px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+.series-season-option-body small { font-size: 11.5px; color: #a1a5b1; }
+.series-season-option .series-season-check { width: 16px; height: 16px; opacity: 0; color: #fff; }
+.series-season-option[aria-selected="true"] { background: #ffffff16; color: #fff; }
+.series-season-option[aria-selected="true"] .series-season-check { opacity: 1; }
+.series-episodes .ds-episode-row {
+  grid-template-columns: clamp(190px, 16vw, 265px) minmax(0, 1fr);
+  padding: 12px;
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--episode-line);
+}
+/* Hover shows a soft fill only; the row keeps no outline. */
+.series-episodes .ds-episode-row:is(:hover, :focus-visible) {
+  transform: none;
+  background: var(--episode-control);
+  border-color: transparent;
+  border-bottom-color: var(--episode-line);
+  box-shadow: none;
+}
+.series-episodes .ds-episode-row-art { box-shadow: 0 3px 12px #0004; }
+.series-episodes .ds-episode-row-play { color: white; background: #171420b8; }
+.series-episodes .ds-episode-row[aria-disabled="true"] .ds-episode-row-play { display: none; }
+.movie-episode-track[data-view="grid"] .ds-episode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+}
+.movie-episode-track[data-view="grid"] .ds-episode-row {
+  grid-template-columns: 1fr;
+  align-items: start;
+  align-content: start;
+  background: var(--episode-control);
+  border-color: var(--episode-line);
+}
+body.cinema-soft .series-episodes {
+  --episode-control: #ffffffb5;
+  --episode-border: #21152337;
+  --episode-line: #21152323;
+  --episode-active: #271e2d;
+  --episode-active-text: #fff;
+  --episode-menu: #fff;
+}
+body.cinema-soft .series-episodes .ds-episode-row:hover { background: var(--episode-control); }
+body.cinema-soft .series-episode-views button:hover, body.cinema-soft .series-season:hover { background: rgba(0, 0, 0, .08); }
+body.cinema-soft .series-episode-views button[aria-pressed="true"] { background: var(--episode-active); color: var(--episode-active-text); box-shadow: 0 2px 10px rgba(23, 20, 26, .18); }
+body.cinema-soft .series-season-panel { background: #fffffff5; border-color: rgba(0, 0, 0, .12); box-shadow: 0 22px 60px rgba(23, 20, 26, .16); }
+body.cinema-soft .series-season-option { color: #3a3641; }
+body.cinema-soft .series-season-option:hover, body.cinema-soft .series-season-option:focus-visible { background: rgba(0, 0, 0, .06); color: #17141a; }
+body.cinema-soft .series-season-option-body small, body.cinema-soft .series-season-panel-title { color: #6b6774; }
+body.cinema-soft .series-season-option .series-season-check { color: #17141a; }
+body.cinema-soft .series-season-option[aria-selected="true"] { background: rgba(0, 0, 0, .06); color: #17141a; }
+body.cinema-soft .series-season-option-art { background: #e9e5ea; }
+@media (max-width: 640px) {
+  .series-episodes .movie-heading { flex-wrap: wrap; align-items: start; }
+  .series-episodes .ds-episode-row { grid-template-columns: 1fr; }
+  .series-episodes .ds-episode-row-art img { object-fit: contain; }
+}
 /* Light theme for the generated episode and short-video pages. */
 body.cinema-soft.episode-page .movie-hero, body.cinema-soft.short-video-page .movie-hero { background: linear-gradient(140deg, #ffffffd9, #f4f1f4f2); border-color: rgba(0, 0, 0, .08); }
 body.cinema-soft .seo-episode-link { background: #ffffffb8; border-color: rgba(0, 0, 0, .1); color: #17141a; }

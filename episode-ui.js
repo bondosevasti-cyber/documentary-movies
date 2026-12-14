@@ -69,6 +69,7 @@
       if (href) row.href = href; else row.type = 'button';
       row.className = 'ds-episode-row' + (item.video_url ? '' : ' is-pending') + (key(options.current) === key(item) ? ' is-current' : '');
       row.setAttribute('aria-label', item.title + ' — ' + (item.video_url ? 'ყურება' : 'მალე დაემატება'));
+      if (!href && !item.video_url) row.setAttribute('aria-disabled', 'true');
       var art = document.createElement('span'); art.className = 'ds-episode-row-art';
       // Reference rows keep one landscape frame, even when the artwork is portrait.
       art.style.aspectRatio = '16 / 9';

@@ -1262,14 +1262,14 @@ function crumbsHtml(crumbs: Crumb[], currentIndex = crumbs.length - 1): string {
 
 function headerHtml(): string {
   return `<header class="detail-header os-nav">
-  <a class="cinema-brand" href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><i data-lucide="clapperboard"></i></a>
+  <a class="cinema-brand" href="/" aria-label="${esc(SITE_NAME)} — მთავარი"><span class="brand-word">${esc(SITE_NAME.toUpperCase())}</span></a>
   <nav aria-label="მთავარი ნავიგაცია">
     <a href="/"><i data-lucide="house"></i><span>მთავარი</span></a>
     <a href="/films/"><i data-lucide="film"></i><span>ფილმები</span></a>
     <a href="/series/"><i data-lucide="tv"></i><span>სერიალები</span></a>
     <a href="/videos/"><i data-lucide="video"></i><span>ვიდეოები</span></a>
     <a href="/articles/"><i data-lucide="file-text"></i><span>სტატიები</span></a>
-    <a href="/documents.html"><i data-lucide="file-text"></i><span>დოკუმენტები</span></a>
+    <a href="/documents.html"><i data-lucide="book-open"></i><span>e-book</span></a>
   </nav>
 </header>
 <nav class="os-mobile-nav" aria-label="მობილური ნავიგაცია">
@@ -1278,7 +1278,7 @@ function headerHtml(): string {
   <a href="/series/" aria-label="სერიალები"><i data-lucide="tv"></i></a>
   <a href="/videos/" aria-label="ვიდეოები"><i data-lucide="video"></i></a>
   <a href="/articles/" aria-label="სტატიები"><i data-lucide="file-text"></i></a>
-  <a href="/documents.html" aria-label="დოკუმენტები"><i data-lucide="file-text"></i></a>
+  <a href="/documents.html" aria-label="e-book"><i data-lucide="book-open"></i></a>
 </nav>`;
 }
 
@@ -1481,7 +1481,7 @@ function episodePage(media: Media, episode: Episode): string {
  const description=(episode.description||`${episode.title} — ${media.titleKa}, სეზონი ${episode.season}, ეპიზოდი ${episode.number}.`)+(episode.videoUrl?'':' ვიდეო ჯერ არ არის ხელმისაწვდომი.');
  const url=SITE_URL+episode.path;
  const head=renderHead({title:titleTag,description:truncate([`სეზონი ${episode.season} · ეპიზოდი ${episode.number}`,episode.duration,episode.languages.length?'აუდიო: '+episode.languages.join(', '):'',description].filter(Boolean).join(' · '),158),canonical:url,image:episode.socialImage||media.socialImage||DEFAULT_OG_IMAGE,imageAlt:`${episode.title} — ${media.titleKa}`,ogType:'video.episode',robots:!media.noindex&&episode.indexable?'index,follow,max-image-preview:large,max-video-preview:-1':'noindex,follow',json:episodeJsonLd(media,episode)});
- const data={site:SITE_URL,title:media.titleKa,path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,artwork_aspect:ep.artworkAspect,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
+ const data={site:SITE_URL,title:media.titleKa,titleArt:clean(media.row.title_image_url),path:media.path,description,artwork:media.backdrop,socialImage:episode.socialImage,episodes:media.episodes.map(ep=>({season:ep.season,seasonTitle:ep.seasonTitle,artwork_aspect:ep.artworkAspect,episode:ep.number,title:ep.title,description:ep.description,duration:ep.duration,audio_languages:ep.languages,thumbnail_url:ep.image||media.backdrop,video_url:ep.videoUrl,path:ep.path,socialImage:ep.socialImage}))};
  const body=`${headerHtml()}<main class="detail-shell" id="detail-content">${crumbsHtml([{name:'მთავარი',url:SITE_URL+'/'},{name:media.titleKa,url:media.url},{name:`სეზონი ${episode.season}`,url:media.url+`season-${episode.season}/`},{name:episode.title,url}])}<section class="movie-hero"><div class="movie-copy"><div class="movie-kicker"><span class="cinema-badge">DOCSTREAM</span><span id="episode-position">სეზონი ${episode.season} · ეპიზოდი ${episode.number}</span></div><h1 class="detail-title" id="episode-heading">${esc(episode.title)}</h1><p class="movie-tagline"><span lang="ka">${esc(media.titleKa)}</span>${media.titleEn && media.titleEn !== media.titleKa ? ` · <span lang="en">${esc(media.titleEn)}</span>` : ''}</p>${dubbingBadgeHtml(media.id)}<div class="movie-meta" id="episode-facts">${episode.duration?`<span>${esc(episode.duration)}</span>`:''}${episode.languages.length?`<span>${esc(episode.languages.join(', '))}</span>`:''}</div><p class="detail-description" id="episode-description">${esc(description)}</p><div class="movie-actions"><button type="button" class="os-play" id="episode-play" ${episode.videoUrl?'':'disabled'}>▶ ${episode.videoUrl?'ყურება':'მალე დაემატება'}</button><button type="button" class="os-info" id="episode-share">გაზიარება</button><span id="episode-share-status" role="status"></span></div></div><aside class="movie-preview"><div class="movie-preview-still episode-page-art"><img id="episode-page-art" src="${esc(episode.image||media.backdrop)}" width="1200" height="675" alt="${esc(episode.title)}" decoding="async"></div></aside></section><section class="movie-section"><h2>ამ სეზონის ეპიზოდები</h2><div id="episode-related">${staticEpisodeCards(media,episode.season,episode)}</div></section>${episode.videoUrl?`<noscript><iframe src="${esc(episode.videoUrl)}" title="${esc(episode.title)}" allowfullscreen></iframe></noscript>`:''}${footerHtml()}</main><div class="watch-shell" id="watch-shell" role="region" aria-label="ვიდეოს პლეერი" hidden></div><script type="application/json" id="episode-page-data">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
  return documentHtml({head,bodyClass:'detail-body cinema-detail episode-page',body,scripts:'<script src="/watch-player.js"></script><script src="/episode-player-page.js"></script>'});
 }

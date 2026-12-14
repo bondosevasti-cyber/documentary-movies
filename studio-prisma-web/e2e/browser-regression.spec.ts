@@ -41,7 +41,7 @@ test.describe('desktop navigation and motion', () => {
     await expect(shell).not.toHaveClass(/cinema-soft/);
     await page.getByRole('button', { name: 'ფონის შეცვლა' }).click();
     await expect(shell).toHaveClass(/cinema-soft/);
-    await page.getByRole('navigation', { name: 'მთავარი ნავიგაცია' }).getByRole('button', { name: 'დოკუმენტები' }).click();
+    await page.getByRole('navigation', { name: 'მთავარი ნავიგაცია' }).getByRole('button', { name: 'e-book' }).click();
     await expect(page).toHaveURL(/documents\.html$/);
     await expect(page.locator('h1')).toContainText('დოკუმენტები');
   });

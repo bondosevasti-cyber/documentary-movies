@@ -27,22 +27,58 @@
         :root { color-scheme: dark; }
         body { background: #07080b; color: #e9ebf3; font-family: 'Noto Sans Georgian', 'Open Sans', sans-serif; }
         header { position: sticky; top: 0; z-index: 30; background: rgba(7, 8, 11, .88); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255, 255, 255, .07); }
-        .docs-hero { padding: 130px 24px 40px; text-align: center; background: radial-gradient(60% 60% at 50% 0%, rgba(227, 27, 35, .16), transparent 70%); }
-        .docs-hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 5vw, 48px); margin: 0 0 10px; }
-        .docs-hero p { color: #9aa0ad; font-size: 17px; margin: 0; }
+        .docs-hero {
+            position: relative;
+            margin: 26px auto 0;
+            max-width: 1280px;
+            min-height: clamp(240px, 26vw, 320px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 40px 24px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 22px;
+            overflow: hidden;
+            text-align: center;
+            background: #101013 url('/images/ebook-hero.webp') center / cover no-repeat;
+        }
+        .docs-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(9, 9, 11, .72), rgba(9, 9, 11, .92));
+        }
+        .docs-hero > * { position: relative; z-index: 1; }
+        .docs-hero-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 6px; }
+        .docs-hero-stats span { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .74); font-size: 12px; }
+        .docs-hero-stats b { color: #fff; font-size: 14px; margin-right: 6px; }
+        .docs-hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 5vw, 54px); letter-spacing: -.04em; margin: 0; }
+        .docs-hero p { color: #c3c7d1; font-size: 16px; margin: 0; max-width: 56ch; }
         .docs-shell { max-width: 1280px; margin: 0 auto; padding: 10px 24px 80px; }
         .docs-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 26px 0 22px; }
         .docs-count { color: #9aa0ad; font-size: 14px; }
         .docs-search { flex: 1 1 260px; max-width: 380px; }
         .docs-search input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: #101218; color: #e9ebf3; font-size: 15px; font-family: inherit; }
         .docs-search input:focus { outline: 2px solid rgba(227, 27, 35, .6); outline-offset: 1px; }
-        .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-content: start; min-height: 260px; }
-        .doc-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 16px; background: #101218; border: 1px solid rgba(255, 255, 255, .08); transition: border-color .2s ease, transform .2s ease; }
-        .doc-card:hover { border-color: rgba(227, 27, 35, .55); transform: translateY(-3px); }
+        .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px 18px; align-content: start; min-height: 260px; }
+        .doc-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #121214; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 16px 40px -34px #000; transition: border-color .2s ease, transform .2s ease, box-shadow .25s ease; }
+        .doc-card:hover { border-color: rgba(255, 255, 255, .24); transform: translateY(-4px); box-shadow: 0 26px 50px -34px #000; }
+        .doc-cover { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; aspect-ratio: 4 / 3; padding: 18px; background: linear-gradient(150deg, #3a1d20, #141013 68%); }
+        .doc-cover::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(115deg, #ffffff0e 0 1px, transparent 1px 26px); opacity: .55; }
+        .doc-cover::after { content: ""; position: absolute; inset: auto -30% -55% -10%; height: 90%; border-radius: 50%; background: radial-gradient(closest-side, #ffffff2e, transparent); }
+        .doc-card.tone-1 .doc-cover { background: linear-gradient(150deg, #1c2a37, #0e1216 68%); }
+        .doc-card.tone-2 .doc-cover { background: linear-gradient(150deg, #35291a, #16110c 68%); }
+        .doc-card.tone-3 .doc-cover { background: linear-gradient(150deg, #2a2136, #120f18 68%); }
+        .doc-cover-word { position: absolute; top: 16px; right: 18px; color: #ffffff70; font-size: 10px; font-weight: 800; letter-spacing: .34em; text-transform: uppercase; }
+        .doc-cover-title { position: relative; z-index: 1; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.28; letter-spacing: -.02em; text-shadow: 0 4px 18px #0008; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .doc-cover-foot { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding-top: 9px; border-top: 1px dashed #ffffff2b; color: #ffffffa6; font-size: 11px; }
+        .doc-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
         .doc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .doc-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .1em; font-weight: 700; color: #ff686d; text-transform: uppercase; }
+        .doc-badge { position: absolute; z-index: 1; top: 14px; left: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; border: 1px solid #ffffff2e; background: #0009; font-size: 10px; letter-spacing: .1em; font-weight: 800; color: #fff; text-transform: uppercase; }
         .doc-category { font-size: 12px; color: #9aa0ad; }
-        .doc-title { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 600; }
+        .doc-title { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 650; }
         .doc-desc { margin: 0; color: #a5abb7; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
         .doc-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #7d8391; font-size: 12px; margin-top: auto; }
         .doc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -52,7 +88,7 @@
         .doc-download { border: 1px solid rgba(255, 255, 255, .16); color: #e9ebf3; }
         .doc-download:hover { border-color: rgba(255, 255, 255, .35); }
         .docs-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #9aa0ad; }
-        @media (max-width: 700px) { .docs-hero { padding-top: 110px; } .docs-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) { .docs-hero { margin-top: 16px; border-radius: 18px; min-height: 0; padding: 28px 18px; } .docs-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 
@@ -76,6 +112,7 @@
     <div class="docs-hero">
         <h1>დოკუმენტები</h1>
         <p>PDF ბიბლიოთეკა — წიგნები და კვლევები, ბრაუზერშივე წასაკითხად</p>
+        <div class="docs-hero-stats" id="documents-stats"></div>
     </div>
 
     <section class="docs-intro" style="max-width:900px;margin:0 auto 28px;padding:0 24px;line-height:1.7">
@@ -136,31 +173,38 @@
             return KA_MONTHS[date.getMonth()] + ' ' + date.getFullYear();
         }
 
-        function card(doc) {
+        function card(doc, index) {
             const article = document.createElement('article');
-            article.className = 'doc-card';
+            article.className = 'doc-card tone-' + (index % 4);
 
-            const top = document.createElement('div');
-            top.className = 'doc-top';
+            const cover = document.createElement('div');
+            cover.className = 'doc-cover';
+            const word = document.createElement('span');
+            word.className = 'doc-cover-word';
+            word.textContent = 'e-book';
+            word.setAttribute('aria-hidden', 'true');
             const badge = document.createElement('span');
             badge.className = 'doc-badge';
             badge.textContent = 'PDF';
-            const category = document.createElement('span');
-            category.className = 'doc-category';
-            category.textContent = doc.category || '';
-            top.append(badge, category);
+            const coverTitle = document.createElement('h2');
+            coverTitle.className = 'doc-cover-title';
+            coverTitle.textContent = doc.title || 'უსათაურო დოკუმენტი';
+            const coverFoot = document.createElement('span');
+            coverFoot.className = 'doc-cover-foot';
+            coverFoot.textContent = doc.category || 'DocStream';
+            cover.append(word, badge, coverTitle, coverFoot);
+            article.appendChild(cover);
 
-            const title = document.createElement('h2');
-            title.className = 'doc-title';
-            title.textContent = doc.title || 'უსათაურო დოკუმენტი';
+            const body = document.createElement('div');
+            body.className = 'doc-body';
 
-            article.append(top, title);
+            article.appendChild(body);
 
             if (doc.description) {
                 const desc = document.createElement('p');
                 desc.className = 'doc-desc';
                 desc.textContent = doc.description;
-                article.appendChild(desc);
+                body.appendChild(desc);
             }
 
             const meta = document.createElement('div');
@@ -175,7 +219,7 @@
                 span.textContent = text;
                 meta.appendChild(span);
             });
-            if (bits.length) article.appendChild(meta);
+            if (bits.length) body.appendChild(meta);
 
             const actions = document.createElement('div');
             actions.className = 'doc-actions';
@@ -191,7 +235,7 @@
             download.download = doc.file_name || '';
             download.textContent = 'ჩამოტვირთვა';
             actions.append(read, download);
-            article.appendChild(actions);
+            body.appendChild(actions);
 
             return article;
         }
@@ -211,7 +255,7 @@
                 container.appendChild(empty);
                 return;
             }
-            visible.forEach(doc => container.appendChild(card(doc)));
+            visible.forEach((doc, index) => container.appendChild(card(doc, index)));
         }
 
         async function loadDocuments() {
@@ -225,6 +269,11 @@
                 if (error) throw error;
                 documents = data || [];
                 render();
+                const stats = document.getElementById('documents-stats');
+                const pages = documents.reduce((sum, doc) => sum + (Number(doc.page_count) || 0), 0);
+                const bits = [`<span><b>${documents.length}</b>წიგნი</span>`];
+                if (pages) bits.push(`<span><b>${pages}</b>გვერდი</span>`);
+                stats.innerHTML = documents.length ? bits.join('') : '';
             } catch (err) {
                 console.error('Documents load error:', err.message);
                 container.replaceChildren();

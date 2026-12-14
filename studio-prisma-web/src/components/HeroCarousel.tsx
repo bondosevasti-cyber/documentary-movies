@@ -1,7 +1,7 @@
 import { BRAND } from '../../brand';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Bookmark, Calendar, ChevronLeft, ChevronRight, Film, Info, Play, Star, Tv, Video } from 'lucide-react';
-import { imageAlt, type CatalogItem } from '../data/catalog';
+import type { CatalogItem } from '../data/catalog';
 import { markHeroImageNode, markHeroMediaReady, useHeroMediaReady } from '../lib/hero-priority';
 
 import { MOBILE_HERO_MEDIA } from '../lib/featured';
@@ -59,7 +59,6 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
   const current = items[index];
   const paused = hovering || focused || hidden || reduced;
   const titleSize = titleSizes.get(current?.titleImageUrl || '');
-  const titleReady = !current?.titleImageUrl || current.hideHeroTitle || titleSizes.has(current.titleImageUrl);
 
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -84,7 +83,10 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
   retained.current.add(current.id);
   if (mediaReady && items[(index + 1) % count]) retained.current.add(items[(index + 1) % count].id);
   const go = (next: number) => setIndex((next + count) % count);
-  const upcoming = Array.from({ length: Math.min(3, count - 1) }, (_, step) => (index + step + 1) % count);
+  const upcoming = Array.from({ length: Math.min(3, count - 1) }, (_, offset) => {
+    const position = (index + offset + 1) % count;
+    return { item: items[position], position };
+  });
 
   const backdrop = (item: CatalogItem, position: number, ambient: boolean) => {
     const active = position === index;
@@ -135,14 +137,7 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
           <div className="os-hero-shade" />
         </div>
         <span className="hero-watermark" aria-hidden="true">{BRAND.name.toUpperCase()}</span>
-        {/* Wide screens get the reference's pair of circular edge arrows. */}
-        {count > 1 && (
-          <div className="hero-nav">
-            <button type="button" className="hero-nav-arrow" aria-label="წინა" onClick={() => go(index - 1)}><ChevronLeft size={20} /></button>
-            <button type="button" className="hero-nav-arrow" aria-label="შემდეგი" onClick={() => go(index + 1)}><ChevronRight size={20} /></button>
-          </div>
-        )}
-        <div className="os-hero-inner" style={titleReady ? undefined : { visibility: 'hidden' }}>
+        <div className="os-hero-inner">
           <div className="os-hero-copy">
             <div key={current.id} className="hero-reveal">
               <div className="hero-kicker">
@@ -154,7 +149,7 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
                 <span className="hero-kicker-facts">{current.topPosition ? `#${current.topPosition} ტრენდული` : 'რჩეული'}</span>
               </div>
               {current.titleImageUrl && !current.hideHeroTitle
-                ? <h1>{mediaReady && <img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" />}<span className={mediaReady ? 'sr-only' : 'hero-title-text'}>{current.title.split('|')[0].trim()}</span></h1>
+                ? <h1 className="hero-logo-slot">{mediaReady && titleSize && <img className="hero-title-image" width={titleSize?.width} height={titleSize?.height} src={current.titleImageUrl} alt="" fetchPriority="high" decoding="async" />}<span className={mediaReady && titleSize ? 'sr-only' : 'hero-title-text'}>{current.title.split('|')[0].trim()}</span></h1>
                 : <h1 className={current.hideHeroTitle ? 'sr-only' : ''}>{current.title.split('|')[0].trim()}</h1>}
               <div className="hero-metadata">
                 {current.rating > 0 && <span className="hero-score" aria-label={`შეფასება ${current.rating.toFixed(1)} 10-დან`}>
@@ -182,20 +177,27 @@ export function HeroCarousel({ items, mobileBackdrops, savedIds, actionLabel, on
                     </button>
                   ))}
                 </div>
+                <button type="button" className="hero-nav-arrow hero-arrow" aria-label="წინა სათაური" onClick={() => go(index - 1)}><ChevronLeft size={17} /></button>
+                <button type="button" className="hero-nav-arrow hero-arrow" aria-label="შემდეგი სათაური" onClick={() => go(index + 1)}><ChevronRight size={17} /></button>
               </div>
             )}
           </div>
           {upcoming.length > 0 && (
-            <div className="os-upnext">
-              <p className="eyebrow">შემდეგი</p>
-              <div>
-                {upcoming.map(position => {
-                  const item = items[position];
-                  const image = item.backdropUrl || item.thumbnailUrl;
+            <div className="hero-upcoming" role="group" aria-label="შემდეგი სათაურები">
+              <p className="eyebrow">შემდეგი სათაურები</p>
+              <div className="hero-upcoming-track">
+                {upcoming.map(({ item, position }) => {
+                  const artwork = item.thumbnailUrl || item.backdropUrl;
+                  const title = item.title.split('|')[0].trim();
                   return (
-                    <button type="button" key={item.id} onClick={() => go(position)}>
-                      <span className="upnext-art">{mediaReady && image && <img src={image} alt={imageAlt(item, 'backdrop')} loading="lazy" fetchPriority="low" decoding="async" />}</span>
-                      <span className="upnext-title">{item.title.split('|')[0].trim()}</span>
+                    <button type="button" key={item.id} onClick={() => go(position)} aria-label={`გამოჩენა: ${title}`}>
+                      <span className="hero-upcoming-art">
+                        {mediaReady && artwork && <picture>
+                          <source media="(min-width: 981px)" srcSet={artwork} />
+                          <img src={BRAND.logo} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                        </picture>}
+                      </span>
+                      <span className="hero-upcoming-title">{title}</span>
                     </button>
                   );
                 })}

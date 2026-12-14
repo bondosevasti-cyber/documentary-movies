@@ -1,5 +1,5 @@
 import { BRAND } from '../../brand';
-import { Bookmark, ChevronDown, Clock, Compass, Film, House, Moon, Search, Sun, Tv, FileText, UserRound, Video } from 'lucide-react';
+import { Bookmark, BookOpen, Clock, Compass, Film, House, Moon, Search, Sun, Tv, FileText, UserRound, Video } from 'lucide-react';
 import type { ActiveNavTab } from '../types';
 
 const links = [
@@ -20,21 +20,21 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
 }) {
   return (
     <>
-      <header className={`os-nav ${scrolled ? 'is-scrolled' : ''}`}>
+      <header className={`os-nav catalog-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <button type="button" className="cinema-brand" onClick={() => onSelect('Home')} aria-label={`${BRAND.name} — მთავარი`}>
-          <img src={BRAND.logo} width={30} height={30} alt={`${BRAND.name} — ${BRAND.nameKa}`} />
+          <span className="brand-word">{BRAND.name.toUpperCase()}</span>
         </button>
         <nav aria-label="მთავარი ნავიგაცია">
           {links.map(({ id, label, Icon }) => (
-            <button type="button" key={id} onClick={() => onSelect(id)} aria-current={active === id ? 'page' : undefined}>
-              <Icon size={14} /><span>{label}</span>
+            <button type="button" key={id} onClick={() => onSelect(id)} aria-label={label} aria-current={active === id ? 'page' : undefined}>
+              <Icon aria-hidden="true" /><span className="nav-label">{label}</span>
             </button>
           ))}
-          <button type="button" onClick={() => onSelect('Discover')} aria-current={active === 'Discover' ? 'page' : undefined}>
-            <span>აღმოაჩინე</span><ChevronDown size={13} />
+          <button type="button" onClick={() => onSelect('Discover')} aria-label="აღმოაჩინე" aria-current={active === 'Discover' ? 'page' : undefined}>
+            <Compass aria-hidden="true" /><span className="nav-label">აღმოაჩინე</span>
           </button>
-          <button type="button" onClick={() => onSelect('Documents')} aria-current={active === 'Documents' ? 'page' : undefined}>
-            <FileText size={14} /><span>დოკუმენტები</span>
+          <button type="button" onClick={() => onSelect('Documents')} aria-label="e-book" aria-current={active === 'Documents' ? 'page' : undefined}>
+            <BookOpen aria-hidden="true" /><span className="nav-label">e-book</span>
           </button>
         </nav>
         <div className="nav-tools">
@@ -46,6 +46,7 @@ export function AppHeader({ active, scrolled, dark, onSelect, onSearch, onToggle
               if ((event.target as Element).closest('button')) event.currentTarget.closest('details')?.removeAttribute('open');
             }}>
               <button type="button" className="nav-discover" onClick={() => onSelect('Discover')}><Compass size={15} />აღმოაჩინე</button>
+              <button type="button" className="nav-discover" onClick={() => onSelect('Documents')}><BookOpen size={15} />e-book</button>
               <button type="button" onClick={() => onSelect('Watchlist')}><Bookmark size={15} />შენახული</button>
               <button type="button" onClick={() => onSelect('History')}><Clock size={15} />ისტორია</button>
               <button type="button" onClick={() => window.dispatchEvent(new Event('docstream:tv-mode'))}><Tv size={15} />TV რეჟიმი</button>

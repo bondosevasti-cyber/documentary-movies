@@ -21,14 +21,24 @@ function legacyAssets(): Plugin {
   return {
     name: 'prisma-legacy-assets',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         let file: string;
         try { file = decodeURIComponent((req.url || '').split('?')[0]).replace(/^\//, ''); } catch { return next(); }
         if(file==='episode-wheel.js'){req.url='/src/episode-wheel.tsx';return next();}
         if (!allowed.has(file)) return next();
         const types: Record<string, string> = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpeg': 'image/jpeg'};
-        res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
-        res.end(read(file));
+        try {
+          const data = read(file);
+          // The legacy movie page can now import the React episode carousel.
+          // Let Vite inject its development preamble before that import runs.
+          const body = file === 'watch_movie.html'
+            ? await server.transformIndexHtml(req.url || '/watch_movie.html', data.toString())
+            : data;
+          res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+          res.end(body);
+        } catch (error) {
+          next(error);
+        }
       });
     },
     generateBundle() {

@@ -295,3 +295,6 @@ html.tv-mode #docstream-tv-toast.is-visible {
     transition: none;
   }
 }
+
+/* The player owns the remote while open; its Back button returns to the TV navigation. */
+html.tv-mode body.is-watching #docstream-tv-badge { display:none; }
