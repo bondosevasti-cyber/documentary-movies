@@ -1404,7 +1404,7 @@ function filmPage(media: Media, shell: string, related: Media[] = []): string {
   html = swap(html, '<div class="detail-status" id="detail-status" role="status">იტვირთება…</div>',
     '<div class="detail-status" id="detail-status" role="status" hidden></div>', 'status');
   html = swap(html, '<main class="detail-shell" id="detail-content" hidden>',
-    `<main class="detail-shell" id="detail-content">${crumbsHtml(mediaCrumbs(media))}`, 'content');
+    `<main class="detail-shell" id="detail-content">`, 'content');
   html = swap(html, '<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true"></div>',
     `<div class="detail-backdrop" id="detail-backdrop" aria-hidden="true" style="background-image:url('${esc(media.backdrop).replace(/'/g, '%27')}')"></div>`, 'backdrop');
   html = swap(html, '<span id="movie-kicker"></span>', `<span id="movie-kicker">${esc(kicker)}</span>`, 'kicker');
