@@ -75,3 +75,49 @@ html.tv-mode .ds-wheel-stage{height:480px}html.tv-mode .ds-wheel[data-aspect="9/
   .watch-episode-dialog .ds-episode-row-desc { display: none; }
   .watch-episode-dialog .ds-episode-list { max-height: 58vh; }
 }
+
+/* Size each thumbnail from its own image, including mixed-format seasons. */
+body :is(.ds-episode-row-art, .ds-episode-art, .seo-episode-art, .episode-page-art):has(img) {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: auto !important;
+  margin-inline: auto;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+body :is(.ds-episode-row-art, .ds-episode-art, .seo-episode-art, .episode-page-art) img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(48dvh, 380px);
+  object-fit: contain;
+  object-position: center;
+  margin: auto;
+}
+.movie-episode-track[data-view="list"] .ds-episode-row-art img { max-height: min(38dvh, 255px); }
+body .ds-wheel .ds-wheel-art-space .ds-wheel-photo:has(img) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: auto !important;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.ds-wheel .ds-wheel-photo img {
+  position: static;
+  grid-area: 1 / 1;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(46dvh, 420px);
+  min-width: 0;
+  object-fit: contain;
+}
+@media (max-width:760px) {
+  .ds-wheel .ds-wheel-photo img { max-height: min(42dvh, 270px); }
+}

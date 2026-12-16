@@ -403,3 +403,31 @@ test('single-season series uses the same four independent views', async ({page})
     await expect(page.locator('.ds-episode-row')).toHaveCount(view === 'wheel' ? 0 : 4);
   }
 });
+
+for (const slug of ['love-death-robots', 'dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026']) {
+  test('uncropped episode artwork ' + slug, async ({ page }) => {
+    await isolate(page);
+    await page.goto('/series/' + slug + '/');
+    async function checkImage(selector: string) {
+      const image = page.locator(selector).first();
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => {
+        const style = getComputedStyle(img);
+        return img.naturalWidth > 0 && img.clientHeight > 0 && style.objectFit === 'contain'
+          && Math.abs(img.clientWidth - img.clientHeight * img.naturalWidth / img.naturalHeight) < 2;
+      })).toBe(true);
+    }
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({width, height: 850});
+      for (const view of ['list','grid','carousel','wheel']) {
+        await page.locator(`[data-episode-view="${view}"]`).click();
+        await checkImage(view === 'wheel' ? '.ds-wheel-photo img' : '.ds-episode-row-art img');
+      }
+    }
+    await page.locator('.ds-wheel-activate').click();
+    await page.locator('[data-watch="episodes"]').click();
+    await checkImage('.deck-card.selected img');
+    await page.setViewportSize({width:1440,height:900});
+    await checkImage('.deck-card.selected img');
+  });
+}

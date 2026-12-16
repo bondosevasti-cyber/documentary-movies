@@ -71,19 +71,11 @@
       row.setAttribute('aria-label', item.title + ' — ' + (item.video_url ? 'ყურება' : 'მალე დაემატება'));
       if (!href && !item.video_url) row.setAttribute('aria-disabled', 'true');
       var art = document.createElement('span'); art.className = 'ds-episode-row-art';
-      // Reference rows keep one landscape frame, even when the artwork is portrait.
-      art.style.aspectRatio = '16 / 9';
       var src = imageURL(item.thumbnail_url || item.poster_url || item.image_url || item.fallback || options.fallback);
       if (src) {
         var img = document.createElement('img');
         img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.width = Number(item.artwork_width) || 480; img.height = Number(item.artwork_height) || 270;
-        // Episodes without their own still reuse the title artwork; moving the
-        // crop keeps neighbouring rows from looking like the same picture.
-        if (!(item.thumbnail_url || item.poster_url || item.image_url)) {
-          var crops = ['50% 30%', '32% 45%', '68% 35%', '50% 65%', '24% 55%', '76% 52%'];
-          img.style.objectPosition = crops[index % crops.length];
-        }
         img.onerror = function () { img.remove(); art.classList.add('is-empty'); };
         art.append(img);
       } else art.classList.add('is-empty');
