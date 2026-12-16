@@ -489,6 +489,24 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   let deckItems = [];
   let deckIndex = 0;
 
+  // Each neighbour advances by its own width, even in mixed-format seasons.
+  function positionDeck() {
+    const cards = Array.from(element('episode-list').children);
+    if (!episodeDialog.open || !cards[deckIndex]) return;
+    const widths = cards.map(card => card.offsetWidth);
+    cards[deckIndex].style.setProperty('--shift', '0px');
+    for (const direction of [-1, 1]) {
+      let edge = widths[deckIndex] * .5;
+      for (let i = deckIndex + direction; cards[i]; i += direction) {
+        const width = widths[i];
+        const center = edge + width * .31;
+        cards[i].style.setProperty('--shift', direction * center + 'px');
+        edge = center + width * .39;
+      }
+    }
+  }
+  new ResizeObserver(positionDeck).observe(element('episode-list'));
+
   function selectCard(index, focus = false) {
     deckIndex = Math.max(0, Math.min(index, deckItems.length - 1));
     const cards = element('episode-list').children;
@@ -497,7 +515,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       const offset = i - deckIndex;
       const distance = Math.abs(offset);
       const card = cards[i];
-      card.style.setProperty('--offset', String(offset));
+      card.style.setProperty('--tilt', Math.sign(offset) * -9 + 'deg');
       card.style.setProperty('--depth', String(Math.min(distance, 3)));
       card.style.zIndex = String(4 - Math.min(distance, 3));
       card.inert = distance > 2;
@@ -506,6 +524,7 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       card.setAttribute('aria-disabled', String(!offset && !deckItems[i].video_url));
       pages[i].setAttribute('aria-pressed', String(!offset));
     }
+    positionDeck();
     element('deck-prev').disabled = deckIndex === 0;
     element('deck-next').disabled = deckIndex >= cards.length - 1;
     if (focus) cards[deckIndex]?.focus({preventScroll:true});
@@ -529,16 +548,25 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
       const art = DocStreamEpisodes.imageURL(item.thumbnail_url || item.fallback || movie.backdrop);
       if (art) {
         const img = document.createElement('img');
+        img.onload = () => {
+          if (!card.isConnected || !img.naturalHeight) return;
+          card.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
+          positionDeck();
+        };
         img.alt = ''; img.loading = 'lazy'; img.src = art;
         img.onerror = () => img.remove();
         card.append(img);
       }
+      const caption = document.createElement('span');
+      caption.className = 'deck-caption';
+      card.append(caption);
+      card.title = item.title;
       const line = (tag, name, text) => {
-        const el = document.createElement(tag); el.className = name; el.textContent = text; card.append(el);
+        const el = document.createElement(tag); el.className = name; el.textContent = text; (name === 'deck-badge' ? card : caption).append(el);
       };
       if (current) line('span', 'deck-badge', '● მიმდინარე');
-      line('small', 'deck-meta', [`ე${number}`, DocStreamEpisodes.duration(item), item.video_url ? '' : 'მალე დაემატება'].filter(Boolean).join(' · '));
-      line('strong', 'deck-title', `${number}. ${item.title}`);
+      line('small', 'deck-meta', [`ეპიზოდი ${number}`, DocStreamEpisodes.duration(item), item.video_url ? '' : 'მალე დაემატება'].filter(Boolean).join(' · '));
+      line('strong', 'deck-title', item.title);
       if (item.description) line('span', 'deck-description', item.description);
       if (item.video_url) line('span', 'deck-play', '▶');
       card.onclick = () => {
@@ -584,22 +612,30 @@ function createWatchPlayer(root, { onBack, onEpisodeSelect }) {
   // The wheel walks the carousel: one card per gesture step, with a short
   // lock so a trackpad's momentum does not skip several episodes at once.
   let wheelDelta = 0;
-  let wheelLock = 0;
-  deckStage.addEventListener('wheel', event => {
-    if (event.target.closest('[data-watch="episode-numbers"]')) return;
-    const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
-    const delta = vertical ? event.deltaY : event.deltaX;
+  let lastWheel = -Infinity;
+  let lastStep = -Infinity;
+  let lastDirection = 0;
+  episodeDialog.addEventListener('wheel', event => {
+    if (event.ctrlKey || !episodeDialog.open) return;
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const strip = event.target.closest('.ds-season-selector,.deck-pages');
+    if (horizontal && strip && strip.scrollWidth > strip.clientWidth) return;
+    const delta = (horizontal ? event.deltaX : event.deltaY)
+      * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? deckStage.clientHeight : 1);
     if (!delta) return;
-    if (event.cancelable) event.preventDefault();
+    event.preventDefault();
     const now = performance.now();
-    if (now < wheelLock) return;
+    const direction = Math.sign(delta);
+    const fresh = now - lastWheel > 120 || direction !== lastDirection;
+    lastWheel = now;
+    lastDirection = direction;
+    if (fresh) wheelDelta = 0;
+    else if (now - lastStep < 280 || Math.abs(delta) < 3) return;
     wheelDelta += delta;
-    if (Math.abs(wheelDelta) < 24) return;
-    const step = wheelDelta > 0 ? 1 : -1;
+    if (Math.abs(wheelDelta) < 18) return;
     wheelDelta = 0;
-    wheelLock = now + 240;
-    if ((step > 0 && deckIndex >= deckItems.length - 1) || (step < 0 && deckIndex === 0)) return;
-    deckStep(step);
+    lastStep = now;
+    deckStep(direction);
   }, {passive:false});
   episodeDialog.addEventListener('close',()=>{if(panelOpener?.isConnected)panelOpener.focus({preventScroll:true});else element('episodes').focus({preventScroll:true});});
   function selectAdjacent(direction) {

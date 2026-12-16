@@ -378,25 +378,50 @@ body.detail-body.is-watching {
 .watch-deck .ds-season-selector button[aria-pressed=true] { background:white; color:#171717; }
 .watch-deck .ds-season-selector small { display:none; }
 .deck-stage { position:relative; overflow:hidden; margin:12px 0; --card-width:min(30vw,55vh,720px); }
-.deck-cards { position:relative; height:calc(var(--card-width) * 9 / 16 + 12px); }
-.deck-card {
-  position:absolute; top:50%; left:50%; width:var(--card-width); aspect-ratio:16/9; appearance:none;
-  padding:clamp(12px,1vw,22px); display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
-  text-align:left; isolation:isolate; overflow:hidden; border:1px solid #ffffff30; border-radius:clamp(12px,1vw,24px);
-  background:#202023; color:white; font:inherit; cursor:pointer;
-  transform:translate(-50%,-50%) translateX(calc(var(--offset) * 74%)) scale(calc(1 - var(--depth) * .10));
-  filter:brightness(calc(1 - var(--depth) * .32)); transition:transform .32s ease, filter .32s ease;
+.deck-cards {
+  --art-height: min(44dvh, 490px);
+  --caption: 106px;
+  position: relative;
+  height: calc(var(--art-height) + var(--caption) + 12px);
 }
-.deck-card[inert] { visibility:hidden; }
-.deck-card.selected { border-color:#ffffffba; }
-.deck-card img, .deck-card::before { position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; }
-.deck-card::before { content:""; z-index:-1; background:linear-gradient(transparent 20%,#0004 50%,#0a0a0af5); }
-.deck-badge { position:absolute; top:12px; left:12px; border-radius:20px; padding:5px 10px; background:white; color:#151515; font-size:11px; font-weight:700; }
-.deck-meta, .deck-description { color:#ddd; font-size:clamp(10px,.8vw,16px); }
-.deck-description, .deck-title { max-width:82%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.deck-title { margin:.35em 0; font-size:clamp(14px,1.1vw,24px); }
-.deck-play { position:absolute; right:3%; bottom:6%; display:grid; place-items:center; width:10%; aspect-ratio:1; border-radius:50%; background:white; color:black; }
-.deck-card:not(.selected) :is(.deck-badge,.deck-description,.deck-play,.deck-meta) { opacity:0; }
+.deck-card {
+  position:absolute; left:50%; top:50%; padding:0; appearance:none;
+  width:min(76vw, max(210px, var(--art-height) * var(--ratio, 1.7778)));
+  border:0; border-radius:16px; overflow:hidden; text-align:left;
+  background:#18181bc9; color:white; cursor:pointer; font:inherit;
+  transform:translate(-50%,-50%) translateX(var(--shift,0px)) perspective(1000px)
+    rotateY(var(--tilt)) scale(calc(1 - var(--depth) * .105));
+  filter:brightness(calc(1 - var(--depth) * .29));
+  box-shadow:0 12px 36px #0006;
+}
+.deck-card[inert] { opacity:0; pointer-events:none; }
+.deck-card.selected { outline:1px solid #ffffff80; }
+.deck-card img {
+  display:block; width:100%; height:auto; max-height:var(--art-height);
+  object-fit:contain; margin:auto;
+}
+.deck-badge { position:absolute; top:10px; left:10px; border-radius:20px; padding:5px 10px; background:white; color:#151515; font-size:11px; font-weight:700; }
+.deck-caption {
+  display:flex; flex-direction:column; justify-content:center; position:relative;
+  height:var(--caption); padding:8px 14px; gap:4px;
+  background:linear-gradient(120deg,#28282cef,#121215f5);
+}
+.deck-caption:has(.deck-play) { padding-right:60px; }
+.deck-meta,.deck-description { font-size:12px; color:#bcbcc3; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.deck-title { font-size:clamp(14px,1vw,19px); line-height:1.32; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.deck-play { position:absolute; right:12px; top:50%; translate:0 -50%; display:grid; place-items:center; width:38px; aspect-ratio:1; border-radius:50%; background:white; color:black; }
+.deck-card:not(.selected) :is(.deck-play,.deck-description,.deck-meta) { display:none; }
+.deck-card:not(.selected) .deck-caption { padding-right:14px; }
+@media(prefers-reduced-motion:no-preference) {
+  .deck-card { transition:transform .42s cubic-bezier(.22,.75,.22,1),filter .36s,opacity .25s; }
+  .deck-card.selected .deck-caption { animation:deck-caption-in .32s ease-out; }
+  @keyframes deck-caption-in { from { opacity:.45; transform:translateY(6px); } }
+}
+@media(max-height:540px) {
+  .deck-cards { --art-height: min(38dvh, max(90px, 95dvh - 230px)); --caption:48px; }
+  .deck-card .deck-description,.deck-card .deck-meta { display:none; }
+  .deck-title { font-size:13px; }
+}
 .deck-stage > button { position:absolute; z-index:5; top:50%; transform:translateY(-50%); background:#242424bf; }
 /* Keep the vertical centring on press, or the button jumps away under the pointer. */
 .deck-stage > button:active { transform:translateY(-50%) scale(.94); }
@@ -455,36 +480,3 @@ body.detail-body.is-watching {
 .watch-preferences .pref-row[aria-pressed=true] { border-color:#ffffff70; }
 
 .watch-stage[data-before-play] .watch-transport :is([data-watch="play"],[data-watch="mute"]) { display:inline-grid; }
-
-/* Keep the navigation slots stable while each image retains its own shape. */
-.deck-stage { --art-height: min(43dvh, calc(var(--card-width) * 1.15)); }
-.deck-cards { height: calc(var(--art-height) + 104px); }
-.deck-cards .deck-card {
-  height: calc(var(--art-height) + 92px);
-  aspect-ratio: auto;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  transform: translate(-50%,-50%) translateX(calc(var(--offset) * 103%)) scale(calc(1 - var(--depth) * .10));
-}
-.deck-card::before { display: none; }
-.deck-card img {
-  inset: 0 0 92px;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: var(--art-height);
-  margin: auto;
-  object-fit: contain;
-}
-.deck-card .deck-play { bottom: 12px; width: clamp(30px, 10%, 56px); }
-.deck-card .deck-badge { top: 4px; left: 4px; }
-.deck-card :is(.deck-title,.deck-meta,.deck-description) { max-width: calc(100% - 64px); }
-@media(max-height:480px) {
-  .deck-stage { --art-height: 32dvh; }
-  .deck-card .deck-description, .deck-card .deck-meta { display:none; }
-  .deck-cards { height: calc(var(--art-height) + 56px); }
-  .deck-cards .deck-card { height: calc(var(--art-height) + 48px); }
-  .deck-card img { bottom: 48px; }
-}

@@ -431,3 +431,27 @@ for (const slug of ['love-death-robots', 'dinozavrebi-tavi-1-aghzeveba-the-dinos
     await checkImage('.deck-card.selected img');
   });
 }
+
+test('mixed episode sizes stay centered while scrolling the player menu', async ({page}) => {
+  await isolate(page);
+  await page.goto('/series/love-death-robots/?play=1&season=1&episode=1');
+  await page.locator('[data-watch="episodes"]').click();
+  await page.locator('.deck-card img').evaluateAll(images => images.slice(0, 3).forEach((img, i) => {
+    const size = i === 1 ? '1600 900' : '900 1600';
+    (img as HTMLImageElement).src = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+'"><rect width="100%" height="100%" fill="gray"/></svg>');
+  }));
+  const active = page.locator('.deck-card.selected');
+  await page.locator('.deck-head').hover();
+  for (const [dx,dy,index] of [[0,100,1],[0,-100,0],[100,0,1]]) {
+    await page.mouse.wheel(dx,dy);
+    await expect(page.locator('.deck-pages [aria-pressed=true]')).toHaveText(String(index+1));
+    await expect.poll(() => active.evaluate((card, i) => {
+      const img = card.querySelector('img')!.getBoundingClientRect();
+      const label = card.querySelector('.deck-caption')!.getBoundingClientRect();
+      return Math.abs(img.width/img.height - (i ? 16/9 : 9/16)) < .01 &&
+        Math.abs(img.left-label.left)<1 && Math.abs(img.width-label.width)<1 &&
+        Math.abs(img.left+img.width/2-innerWidth/2)<1;
+    }, index)).toBe(true);
+  }
+});
