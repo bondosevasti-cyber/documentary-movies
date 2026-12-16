@@ -270,7 +270,8 @@
             <div class="series-episode-views" role="group" aria-label="ეპიზოდების ხედი">
               <button type="button" data-episode-view="list" aria-pressed="true" aria-label="სია" title="სია"><i data-lucide="list" aria-hidden="true"></i></button>
               <button type="button" data-episode-view="grid" aria-pressed="false" aria-label="ბადე" title="ბადე"><i data-lucide="layout-grid" aria-hidden="true"></i></button>
-              <button type="button" data-episode-view="wheel" aria-pressed="false" aria-label="კარუსელი" title="კარუსელი"><i data-lucide="gallery-horizontal" aria-hidden="true"></i></button>
+              <button type="button" data-episode-view="carousel" aria-pressed="false" aria-label="კარუსელი" title="კარუსელი"><i data-lucide="gallery-horizontal" aria-hidden="true"></i></button>
+              <button type="button" data-episode-view="wheel" aria-pressed="false" aria-label="ბორბალი" title="ბორბალი"><i data-lucide="rotate-3d" aria-hidden="true"></i></button>
             </div>
             <div class="series-season-menu">
               <button type="button" class="series-season" aria-haspopup="listbox" aria-expanded="false" aria-label="სეზონის არჩევა"><span data-season-name>სეზონი</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>

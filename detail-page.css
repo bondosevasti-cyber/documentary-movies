@@ -454,3 +454,26 @@ body.cinema-soft .ds-wheel-actions button { background: #17141a; border-color: #
 body.cinema-soft .ds-wheel-marker { background: #b06a34; box-shadow: none; }
 body.cinema-soft .os-info { background: #ffffffe0; border-color: rgba(0, 0, 0, .14); color: #17141a; }
 body.cinema-soft .os-info:hover { background: #fff; }
+
+.series-episodes .ds-wheel {
+  background: var(--episode-control);
+  border-color: var(--episode-line);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+.series-episodes .ds-wheel-stage { height: auto; min-height: clamp(280px, 32vw, 410px); }
+.movie-episode-track[data-view="carousel"] .ds-episode-list {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 12px;
+  scrollbar-color: var(--episode-border) transparent;
+}
+.movie-episode-track[data-view="carousel"] .ds-episode-row {
+  flex: 0 0 min(88%, 350px);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  scroll-snap-align: start;
+  background: var(--episode-control);
+}

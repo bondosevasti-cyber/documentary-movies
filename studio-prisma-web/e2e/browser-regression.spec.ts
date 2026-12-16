@@ -159,18 +159,33 @@ test.describe('series seasons and episodes', () => {
     await isolate(page);
     await page.goto('/series/love-death-robots/');
     await expect(page.locator('#detail-title')).toHaveText('სიყვარული, სიკვდილი და რობოტები');
-    const seasons = page.locator('.ds-season-selector button');
+    const views = page.locator('[data-episode-view]');
+    await expect(views).toHaveCount(4);
+    for (const width of [320, 900, 1440, 2048]) {
+      await page.setViewportSize({width, height: 900});
+      expect(await page.locator('.brand-word').first().evaluate(el => {
+        const header = el.closest('header')!;
+        const nav = header.querySelector('nav')!;
+        const next = nav.clientWidth ? nav : header.querySelector('.nav-tools')!;
+        return el.getBoundingClientRect().right <= next.getBoundingClientRect().left;
+      })).toBe(true);
+    }
+    const seasons = page.locator('.series-season-option');
     await expect(seasons).toHaveCount(4);
-    const firstSeasonOptions = await page.locator('[role="option"]').count();
+    await expect(page.locator('.ds-episode-row')).toHaveCount(18);
+    await page.locator('.series-season').click();
     await seasons.nth(1).click();
-    await expect(page.locator('[role="option"]')).toHaveCount(8);
-    expect(firstSeasonOptions).not.toBe(8);
-
-    // Season 2 has no playable episode in the catalogue; switch back to the
-    // season that does, then select an available episode from it.
-    await seasons.nth(0).click();
-    await expect(page.locator('[role="option"]')).toHaveCount(firstSeasonOptions);
-    const available = page.locator('[role="option"]:not([aria-disabled="true"])');
+    await expect(page.locator('.ds-episode-row')).toHaveCount(8);
+    await page.locator('.series-season').click();
+    await seasons.first().click();
+    await views.nth(1).click();
+    await expect(page.locator('.movie-episode-track')).toHaveAttribute('data-view', 'grid');
+    await views.nth(2).click();
+    expect(await page.locator('.ds-episode-list').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    await views.nth(3).click();
+    await expect(page.locator('.ds-wheel')).toHaveCSS('backdrop-filter', /blur/);
+    await expect(page.locator('.ds-episode-list')).toHaveCount(0);
+    const available = page.locator('.ds-wheel [role="option"]:not([aria-disabled="true"])');
     await expect(available.first()).toBeVisible();
     await available.nth(1).click();
     await expect(page.locator('.ds-wheel-activate')).toBeEnabled();
@@ -375,4 +390,16 @@ test('admin video categories preserve punctuation and use normal selection contr
   await categoryButton.dispatchEvent('click');
   await expect(page.locator('#video-category-hidden')).toHaveValue(category);
   await expect(categoryButton).toHaveClass(/active/);
+});
+
+test('single-season series uses the same four independent views', async ({page}) => {
+  await isolate(page);
+  await page.goto('/series/dinozavrebi-tavi-1-aghzeveba-the-dinosaurs-2026/');
+  await expect(page.locator('[data-episode-view]')).toHaveCount(4);
+  for (const view of ['wheel', 'carousel', 'grid', 'list']) {
+    await page.locator(`[data-episode-view="${view}"]`).click();
+    await expect(page.locator('[data-episode-view][aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.locator('.ds-wheel')).toHaveCount(view === 'wheel' ? 1 : 0);
+    await expect(page.locator('.ds-episode-row')).toHaveCount(view === 'wheel' ? 0 : 4);
+  }
 });

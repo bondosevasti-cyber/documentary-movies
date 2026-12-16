@@ -2205,6 +2205,11 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
       throw new Error('Invalid publication revision');
   }
   const shell = readFileSync(path.resolve(projectDir, '..', 'watch_movie.html'), 'utf8');
+  // Keep the header and episode controls in sync even with cached, unversioned assets.
+  const versions = new Map(['cinema-shell.css', 'detail-page.css', 'detail-page.js', 'episode-ui.css', 'episode-ui.js', 'watch-player.css', 'watch-player.js'].map(file =>
+    [file, createHash('sha256').update(readFileSync(path.resolve(projectDir, '..', file))).digest('hex').slice(0, 12)] as const));
+  const versionDetail = (html: string) => html.replace(/(src|href)="\/([\w.-]+)"/g, (original, attr, file) =>
+    versions.has(file) ? `${attr}="/${file}?v=${versions.get(file)}"` : original);
   const publishedSlugs = await readPublishedSlugs();
   const lock = { ...publishedSlugs, ...readSlugLock(projectDir) };
   const fixture = readFixture();
@@ -2246,7 +2251,7 @@ export async function generateSeo({ projectDir, outDir }: GenerateOptions): Prom
   for(const item of articles)item.socialImage=await social({key:item.path,title:item.title,subtitle:'სტატია · DocStream',artwork:[item.image,DEFAULT_OG_IMAGE]});
 
   for (const item of media) {
-    write(outDir, `${item.path.slice(1)}index.html`, filmPage(item, shell, relatedMedia(media, item)));
+    write(outDir, `${item.path.slice(1)}index.html`, versionDetail(filmPage(item, shell, relatedMedia(media, item))));
     for(const number of new Set(item.episodes.map(ep=>ep.season)))write(outDir,`${item.path.slice(1)}season-${number}/index.html`,seasonPage(item,number));
     for (const episode of item.episodes) {
       write(outDir, `${episode.path.slice(1)}index.html`, episodePage(item, episode));
