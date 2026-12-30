@@ -1,5 +1,6 @@
 import {inject, type BeforeSend} from '@vercel/analytics';
 import {privacyOptOut, publicRoute} from './privacy';
+import {startGA4} from './ga4';
 
 declare global { interface Window { __docstreamAnalytics?: boolean } }
 export function startAnalytics() {
@@ -43,3 +44,4 @@ function startExistingCloudflare() {
 }
 startExistingCloudflare();
 startAnalytics();
+startGA4();
